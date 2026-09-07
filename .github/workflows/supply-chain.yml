@@ -80,7 +80,7 @@ jobs:
 
       # Pin the contract toolchain (1.88); cargo-cyclonedx invokes cargo
       # metadata under it.
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: dtolnay/rust-toolchain@1.120.0
 
       # Pinned via `cargo install --locked` (cargo-cyclonedx is not in the
       # taiki-e prebuilt manifest). --locked keeps the tool's own build
