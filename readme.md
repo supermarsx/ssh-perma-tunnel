@@ -1,5 +1,8 @@
 # ssh-perma-tunnel (`spt`)
 
+[![Try playground](docs-book/src/assets/try-playground.svg)](https://supermarsx.github.io/ssh-perma-tunnel/demo/)
+[![50 compatibility scenarios](docs-book/src/assets/compatibility-scenarios.svg)](https://supermarsx.github.io/ssh-perma-tunnel/demo/compatibility.html)
+
 [![CI](https://github.com/supermarsx/ssh-perma-tunnel/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/supermarsx/ssh-perma-tunnel/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](license.md)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-dea584?logo=rust&logoColor=white&style=flat-square)](rust-toolchain.toml)
@@ -13,8 +16,6 @@ drift.
 It is client-side tunnel infrastructure. Bring an existing SSH2 or SSH3 server;
 `spt` connects to it, supervises the forwards, reports status, and integrates
 with the host service manager.
-
-[**▶ Try the terminal demo**](https://supermarsx.github.io/ssh-perma-tunnel/demo/) · [**Explore 50 compatibility scenarios**](https://supermarsx.github.io/ssh-perma-tunnel/demo/compatibility.html)
 
 ![spt command-line help screenshot](docs/assets/readme-spt-help.svg)
 

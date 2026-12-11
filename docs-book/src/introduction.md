@@ -1,5 +1,8 @@
 # Introduction
 
+[![Try playground](assets/try-playground.svg)](demo/index.html)
+[![50 compatibility scenarios](assets/compatibility-scenarios.svg)](demo/compatibility.html)
+
 **`spt`** (`ssh-perma-tunnel`) is a single Rust command-line tool that
 establishes and maintains **permanent SSH tunnels** — local, remote (reverse),
 and dynamic port forwards that survive network drops, host restarts, service
@@ -58,7 +61,7 @@ tooling.
 ## How to read this book
 
 - New here? Start with the [Architecture Overview](architecture.md), then
-  [Installation](installation.md) and [Quick Start](quick-start.md). To try the workflow first, open the [Interactive Playground](playground.md).
+  [Installation](installation.md) and [Quick Start](quick-start.md).
 - Writing config? The [Configuration Overview](configuration-overview.md)
   explains structure and precedence; the
   [Configuration Reference](configuration-reference.md) documents every table
