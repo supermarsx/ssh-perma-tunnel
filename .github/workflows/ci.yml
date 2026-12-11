@@ -21,7 +21,7 @@
 #                                                       ubuntu-latest + cross
 #                                                       + QEMU if unavailable)
 #   x86_64-apple-darwin             macos-13            yes (Intel)
-#   aarch64-apple-darwin            macos-14            yes (Apple Silicon)
+#   aarch64-apple-darwin            macos-15            yes (Apple Silicon)
 #   x86_64-pc-windows-msvc          windows-2025-vs2026      yes
 #   aarch64-pc-windows-msvc         windows-11-arm      yes (preview, 2025;
 #                                                       fall back to
@@ -302,10 +302,10 @@ jobs:
           # x86_64-apple-darwin (macos-13 / Intel) dropped: GitHub's Intel-Mac
           # runner is being retired and was hanging the run indefinitely
           # (queued with no runner assigned). macos-latest is ARM, so there is
-          # no native substitute. Re-add via cross-compile on macos-14 if Intel
+          # no native substitute. Re-add via cross-compile on macos-15 if Intel
           # coverage is needed.
           - target: aarch64-apple-darwin
-            runner: macos-14
+            runner: macos-15
             cross: false
             can_test: true
           - target: x86_64-pc-windows-msvc
@@ -378,7 +378,7 @@ jobs:
       # (exit code 143 mid-compile, no test ever ran). Cap `cargo build`
       # parallelism to 2 rustc workers on aarch64-linux only — peak memory
       # drops by ~half, wall time goes up ~25%. Other runners (x86_64-linux
-      # 16 GB, macos-14 14 GB, windows 16 GB) keep the default `nproc`
+      # 16 GB, macos-15 14 GB, windows 16 GB) keep the default `nproc`
       # parallelism since they don't hit the ceiling.
       - name: cargo test (native)
         if: ${{ matrix.can_test && !matrix.cross && env.SPT_FORCE_CROSS != '1' }}
@@ -413,7 +413,7 @@ jobs:
           - { target: x86_64-unknown-linux-gnu, runner: ubuntu-latest, cross: false, os: linux }
           - { target: aarch64-unknown-linux-gnu, runner: ubuntu-24.04-arm, cross: false, os: linux }
           # x86_64-apple-darwin (macos-13 / Intel) dropped — retired runner.
-          - { target: aarch64-apple-darwin, runner: macos-14, cross: false, os: macos }
+          - { target: aarch64-apple-darwin, runner: macos-15, cross: false, os: macos }
           - { target: x86_64-pc-windows-msvc, runner: windows-2025-vs2026, cross: false, os: windows }
           - { target: aarch64-pc-windows-msvc, runner: windows-11-arm, cross: false, os: windows }
     runs-on: ${{ matrix.runner }}
@@ -490,7 +490,7 @@ jobs:
         include:
           - { target: x86_64-unknown-linux-gnu, runner: ubuntu-latest, os: linux }
           - { target: aarch64-unknown-linux-gnu, runner: ubuntu-24.04-arm, os: linux }
-          - { target: aarch64-apple-darwin, runner: macos-14, os: macos }
+          - { target: aarch64-apple-darwin, runner: macos-15, os: macos }
           - { target: x86_64-pc-windows-msvc, runner: windows-2025-vs2026, os: windows }
           - { target: aarch64-pc-windows-msvc, runner: windows-11-arm, os: windows }
     runs-on: ${{ matrix.runner }}
