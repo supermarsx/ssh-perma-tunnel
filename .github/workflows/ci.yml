@@ -410,7 +410,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: x86_64-unknown-linux-gnu, runner: ubuntu-latest, cross: false, os: linux }
+          - { target: x86_64-unknown-linux-gnu, runner: ubuntu-24.04, cross: false, os: linux }
           - { target: aarch64-unknown-linux-gnu, runner: ubuntu-24.04-arm, cross: false, os: linux }
           # x86_64-apple-darwin (macos-13 / Intel) dropped — retired runner.
           - { target: aarch64-apple-darwin, runner: macos-15, cross: false, os: macos }
@@ -876,7 +876,7 @@ jobs:
       - name: Stage Linux binaries for Docker build context
         shell: bash
         run: |
-          # scripts/docker/Dockerfile COPYs `dist/spt-${TARGETARCH}` where
+          # scripts/docker/Dockerfile.release copies `dist/spt-${TARGETARCH}` where
           # TARGETARCH is buildx's per-platform variable (amd64|arm64). The
           # `binary-*` artifacts uploaded by the `build` matrix were uploaded
           # with a single path matching one file, so upload-artifact v4+
@@ -916,20 +916,42 @@ jobs:
           owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           image="ghcr.io/${owner}/spt"
           build_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          # Pass version / revision / date through as build-args so the
-          # `org.opencontainers.image.*` LABELs in scripts/docker/Dockerfile
-          # carry the right values on the published image.
-          docker buildx build \
-            --platform linux/amd64,linux/arm64 \
-            --file scripts/docker/Dockerfile \
-            --sbom=true --provenance=mode=min \
-            --build-arg VERSION="${TAG}" \
-            --build-arg REVISION="${GITHUB_SHA}" \
-            --build-arg BUILD_DATE="${build_date}" \
-            --tag "${image}:${VERSION}" \
-            --tag "${image}:latest" \
-            --push \
-            .
+          args=(
+            --file scripts/docker/Dockerfile.release
+            --build-arg "VERSION=${TAG}"
+            --build-arg "REVISION=${GITHUB_SHA}"
+            --build-arg "BUILD_DATE=${build_date}"
+          )
+
+          # Test the actual GNU release payload in its runtime image on both
+          # platforms. The separate Docker workflow builds a different binary.
+          for arch in amd64 arm64; do
+            smoke="spt-release-smoke:${arch}"
+            docker buildx build "${args[@]}" --platform "linux/${arch}" \
+              --sbom=false --provenance=false --load --tag "$smoke" .
+            docker run --rm --network none --platform "linux/${arch}" "$smoke" --version
+          done
+
+          versioned="${image}:${VERSION}"
+          docker buildx build "${args[@]}" --platform linux/amd64,linux/arm64 \
+            --sbom=true --provenance=mode=min --tag "$versioned" --push .
+
+          # Validate the exact registry digests and attached predicates before
+          # moving latest. No registry tag is used to select the smoke image.
+          index=$(docker buildx imagetools inspect --raw "$versioned")
+          for arch in amd64 arm64; do
+            platform=$(jq -er --arg arch "$arch" \
+              '[.manifests[] | select(.platform.os == "linux" and .platform.architecture == $arch)] | if length == 1 then .[0].digest else error("expected exactly one platform manifest") end' \
+              <<< "$index")
+            docker run --rm --network none --platform "linux/${arch}" "${image}@${platform}" --version
+            attestation=$(jq -er --arg digest "$platform" \
+              '[.manifests[] | select(.annotations["vnd.docker.reference.digest"] == $digest and .annotations["vnd.docker.reference.type"] == "attestation-manifest")] | if length == 1 then .[0].digest else error("expected exactly one attestation manifest") end' \
+              <<< "$index")
+            docker buildx imagetools inspect --raw "${image}@${attestation}" | jq -e \
+              '[.layers[].annotations["in-toto.io/predicate-type"]] | (index("https://spdx.dev/Document") != null) and (any(.[]; type == "string" and startswith("https://slsa.dev/provenance/")))' >/dev/null
+          done
+
+          docker buildx imagetools create --tag "${image}:latest" "$versioned"
 
   # ===========================================================================
   # t7-CCI: Phase C additions
