@@ -433,7 +433,7 @@ async fn stats_live_emits_at_least_one_tick() {
 /// End-to-end: a client that calls `events_subscribe` over the loopback wire
 /// receives the `spt/event` JSON-RPC notification frames the binary's
 /// `BroadcastMcpNotifier` (here the test broadcast) publishes — the consumer
-/// half of the mcp_notify event sink. Mirrors `stats_live_emits_at_least_one_tick`.
+/// half of the `mcp_notify` event sink. Mirrors `stats_live_emits_at_least_one_tick`.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn events_subscribe_emits_spt_event_frame() {
     let (tmp, orch, _proto, task, events_tx) = spawn_live_bridge(CFG).await;

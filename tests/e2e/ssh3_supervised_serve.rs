@@ -231,7 +231,7 @@ impl TunnelProtocol for Ssh3DenyProtocol {
 /// The supervisor brings an `ssh3` profile to `Active` and opens its declared
 /// local-TCP forward over the supervised ssh3 session; a byte payload
 /// round-trips through that supervisor-managed forward. Covers the supervisor
-/// path (connect → auth → open forwards → run_active) for the ssh3 backend,
+/// path (connect → auth → open forwards → `run_active`) for the ssh3 backend,
 /// which the direct-session ssh3 e2e never exercises.
 #[tokio::test]
 async fn ssh3_supervised_local_tcp_round_trips() {

@@ -121,7 +121,7 @@ pub mod fixtures {
     #[must_use]
     pub fn sample_bind_addrs() -> Vec<BindAddr> {
         vec![
-            BindAddr::Tcp(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 22)),
+            BindAddr::Tcp(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 22)),
             BindAddr::Tcp(SocketAddr::new(IpAddr::V6(Ipv6Addr::LOCALHOST), 8080)),
             BindAddr::TcpHostPort {
                 host: "bastion.example.com".into(),

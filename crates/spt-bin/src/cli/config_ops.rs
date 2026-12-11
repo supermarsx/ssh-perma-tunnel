@@ -186,7 +186,7 @@ pub async fn reload(global: &GlobalOpts, args: groups::config::ConfigReload) -> 
             println!("{}", serde_json::to_string(&result).unwrap_or_default());
         }
         OutputFormat::Yaml => {
-            let s = serde_yaml::to_string(&result)
+            let s = serde_saphyr::to_string(&result)
                 .map_err(|e| Error::RuntimeFailure(format!("yaml: {e}")))?;
             print!("{s}");
         }
@@ -553,7 +553,7 @@ fn emit_report(
             }
         }
         OutputFormat::Yaml => {
-            let s = serde_yaml::to_string(&envelope)
+            let s = serde_saphyr::to_string(&envelope)
                 .map_err(|e| Error::RuntimeFailure(format!("yaml: {e}")))?;
             print!("{s}");
         }

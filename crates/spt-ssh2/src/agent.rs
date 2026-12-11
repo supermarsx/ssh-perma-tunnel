@@ -379,7 +379,7 @@ mod tests {
     use super::*;
 
     /// `connect_path` on Unix must reject a non-existent socket with
-    /// AuthFailed (not a panic, not InvalidConfig).
+    /// `AuthFailed` (not a panic, not `InvalidConfig`).
     #[cfg(unix)]
     #[tokio::test]
     async fn unix_connect_path_missing_socket() {

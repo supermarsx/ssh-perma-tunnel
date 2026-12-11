@@ -183,7 +183,7 @@ pub async fn status(global: &GlobalOpts, args: StatusApiShowArgs) -> Result<()> 
             println!("{}", serde_json::to_string_pretty(&payload).unwrap());
         }
         OutputFormat::Yaml => {
-            // Hand-spell — avoid a serde_yaml round-trip for this tiny shape.
+            // Hand-spell — avoid a YAML serializer round-trip for this tiny shape.
             println!("enabled: {}", api.enabled);
             println!("bind: {}", api.bind);
             println!("tls: {}", api.tls.enabled);
@@ -381,8 +381,8 @@ pub async fn status_overview(global: &GlobalOpts, cmd: StatusCmd) -> Result<()> 
             );
         }
         OutputFormat::Yaml => {
-            // Reuse the JSON structure through serde_yaml for a faithful machine dump.
-            let yaml = serde_yaml::to_string(&report.to_json())
+            // Reuse the JSON structure through the YAML serializer for a faithful machine dump.
+            let yaml = serde_saphyr::to_string(&report.to_json())
                 .unwrap_or_else(|e| format!("# yaml render failed: {e}\n"));
             print!("{yaml}");
         }

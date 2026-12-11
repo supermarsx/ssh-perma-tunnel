@@ -68,7 +68,7 @@ impl ServerHandler for UdsServerHandler {
     async fn auth_publickey(
         &mut self,
         _user: &str,
-        _key: &russh::keys::ssh_key::PublicKey,
+        _key: server::VerifiedPublicKey<'_>,
     ) -> std::result::Result<Auth, Self::Error> {
         Ok(Auth::Accept)
     }
@@ -76,9 +76,11 @@ impl ServerHandler for UdsServerHandler {
     async fn channel_open_session(
         &mut self,
         _channel: Channel<server::Msg>,
+        reply: server::ChannelOpenHandle,
         _session: &mut server::Session,
-    ) -> std::result::Result<bool, Self::Error> {
-        Ok(true)
+    ) -> std::result::Result<(), Self::Error> {
+        reply.accept().await;
+        Ok(())
     }
 
     async fn streamlocal_forward(
@@ -118,7 +120,7 @@ impl client::Handler for ClientHandlerAcceptAll {
 
     async fn check_server_key(
         &mut self,
-        _server_public_key: &russh::keys::ssh_key::PublicKey,
+        _server_public_key: &russh::keys::PublicKeyOrCertificate,
     ) -> std::result::Result<bool, Self::Error> {
         Ok(true)
     }
@@ -140,6 +142,7 @@ fn pinning() -> Preferred {
                 hash: Some(HashAlg::Sha512),
             },
         ]),
+        host_key_certificates: Cow::Borrowed(&[]),
         cipher: Cow::Owned(vec![russh::cipher::AES_256_CTR]),
         mac: Cow::Owned(vec![russh::mac::HMAC_SHA256]),
         compression: Preferred::DEFAULT.compression,
@@ -358,10 +361,10 @@ async fn drop_sends_cancel_streamlocal_forward() {
 /// Concurrent registration of 10 distinct UDS paths all succeed.
 ///
 /// **Note on naming**: the plan calls this "concurrent open: 10 parallel
-/// local_uds succeed". As documented in the module header, russh 0.46's
+/// `local_uds` succeed". As documented in the module header, russh 0.46's
 /// server has no inbound `direct-streamlocal` channel-type, so we
 /// exercise the closest analogue: 10 concurrent `streamlocal-forward`
-/// global requests (remote_uds direction) which the server fully
+/// global requests (`remote_uds` direction) which the server fully
 /// supports. This still validates the parallel-open path through
 /// the shared `client::Handle` mutex.
 #[tokio::test]
@@ -411,7 +414,7 @@ async fn concurrent_open_ten_parallel_succeed() {
 /// `SSH_OPEN_ADMINISTRATIVELY_PROHIBITED`. We assert the rejection
 /// surfaces as a clean `Error::RuntimeFailure` on the client.
 ///
-/// This is the documented pivot from "local_uds positive russh
+/// This is the documented pivot from "`local_uds` positive russh
 /// roundtrip" — see module header.
 #[tokio::test]
 async fn local_uds_against_russh_server_returns_clean_error() {

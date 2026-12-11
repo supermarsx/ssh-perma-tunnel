@@ -42,10 +42,10 @@
 # ---------------------------------------------------------------------------
 # Stage 1 — builder
 # ---------------------------------------------------------------------------
-# rust:1.88 matches the workspace MSRV (rust-version = "1.88"). The full image
+# rust:1.89 matches the workspace MSRV (rust-version = "1.89"). The full image
 # (not -slim) already carries the C toolchain that `ring`/build scripts use, so
 # we avoid an apt step entirely; ca-certificates is present for the registry.
-FROM rust:1.88-bookworm AS builder
+FROM rust:1.89-bookworm AS builder
 
 # Build deps for the DEFAULT feature set. The default build links libdbus
 # (spt-secrets' keyring sync-secret-service backend) and libgssapi (spt-auth-sspi

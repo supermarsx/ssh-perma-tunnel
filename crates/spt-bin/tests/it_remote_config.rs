@@ -55,7 +55,7 @@ async fn fresh_fetch_writes_cache() {
 /// A sealed (SPTENC1) body fetches successfully and the fingerprint pin
 /// verifies the *sealed* bytes (the client unseals after fetch). This proves
 /// the pin covers the ciphertext you intended to host — decrypt happens at the
-/// consumer boundary (`config pull` / poll apply_cb), not inside `fetch`.
+/// consumer boundary (`config pull` / poll `apply_cb`), not inside `fetch`.
 #[tokio::test]
 async fn fetch_pins_and_returns_sealed_body() {
     use secrecy::ExposeSecret as _;

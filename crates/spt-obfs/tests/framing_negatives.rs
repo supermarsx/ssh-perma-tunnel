@@ -665,9 +665,8 @@ async fn meek_non_2xx_status_surfaces_handshake_error() {
         };
         let mut t = MeekHttpTransport::new(cfg, Arc::new(NoopAuditHook)).unwrap();
         t.set_simulated_status(code);
-        let err = match t.connect("ssh.example:22").await {
-            Ok(_) => panic!("non-2xx status {code} must error"),
-            Err(e) => e,
+        let Err(err) = t.connect("ssh.example:22").await else {
+            panic!("non-2xx status {code} must error")
         };
         let msg = format!("{err}");
         assert!(

@@ -116,7 +116,7 @@ pub(crate) fn emit<T: serde::Serialize>(
             Ok(true)
         }
         OutputFormat::Yaml => {
-            let s = serde_yaml::to_string(value)
+            let s = serde_saphyr::to_string(value)
                 .map_err(|e| Error::RuntimeFailure(format!("serialize yaml: {e}")))?;
             print!("{s}");
             Ok(true)

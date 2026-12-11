@@ -346,13 +346,24 @@ fn netsh_quote_breakout_cannot_inject_second_name_token() {
 fn newline_payload_cannot_inject_extra_line() {
     let evil = rule_with_id("x\naccept comment \"spt:evil");
     for (planner_name, script) in [
-        ("nft", NftPlanner::new().plan(&[evil.clone()]).script),
+        (
+            "nft",
+            NftPlanner::new().plan(std::slice::from_ref(&evil)).script,
+        ),
         (
             "iptables",
-            IptablesPlanner::new().plan(&[evil.clone()]).script,
+            IptablesPlanner::new()
+                .plan(std::slice::from_ref(&evil))
+                .script,
         ),
-        ("pf", PfPlanner::new().plan(&[evil.clone()]).script),
-        ("netsh", NetshPlanner::new().plan(&[evil.clone()]).script),
+        (
+            "pf",
+            PfPlanner::new().plan(std::slice::from_ref(&evil)).script,
+        ),
+        (
+            "netsh",
+            NetshPlanner::new().plan(std::slice::from_ref(&evil)).script,
+        ),
     ] {
         assert!(
             !script.contains("spt:evil"),

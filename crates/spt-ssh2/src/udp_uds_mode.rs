@@ -46,7 +46,7 @@ where
 mod tests {
     use crate::udp_tcp_framed::{read_frame, write_frame};
 
-    /// "uds_bridge positive russh roundtrip" — full integration against a
+    /// "`uds_bridge` positive russh roundtrip" — full integration against a
     /// streamlocal-capable mock russh server is out of scope here
     /// (`testing::RusshTestServer` does not implement
     /// `channel_open_direct_streamlocal` on its handler). We instead drive

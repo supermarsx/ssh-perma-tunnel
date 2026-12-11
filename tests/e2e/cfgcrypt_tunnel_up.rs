@@ -453,7 +453,7 @@ async fn x25519_publish_fetch_decrypt_tunnel_up() {
 // Negatives
 // =============================================================================
 
-/// Wrong PSK → `decrypt_if_sealed` errors (InvalidConfig class); no tunnel.
+/// Wrong PSK → `decrypt_if_sealed` errors (`InvalidConfig` class); no tunnel.
 #[tokio::test]
 async fn wrong_psk_fails_decrypt_no_tunnel() {
     let (server, cleartext) = server_and_cleartext().await;

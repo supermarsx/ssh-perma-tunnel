@@ -446,7 +446,7 @@ async fn russh_backend_remote_forward_bridges_server_to_client() {
     server.shutdown().await;
 }
 
-/// Regression guard for the reverse-forward DoS (`remote_loop` ignored
+/// Regression guard for the reverse-forward `DoS` (`remote_loop` ignored
 /// `max_connections`). With `max_connections = 2`, driving 5 concurrent inbound
 /// connections to the server-bound remote port must land at most 2 concurrent
 /// bridges at the local target; the surplus inbound channels are closed by the

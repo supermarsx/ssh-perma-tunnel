@@ -120,7 +120,7 @@ mod tests {
         let a = BindAddr::parse("127.0.0.1:53").unwrap();
         assert_eq!(
             a,
-            BindAddr::Tcp(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 53))
+            BindAddr::Tcp(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 53))
         );
     }
 

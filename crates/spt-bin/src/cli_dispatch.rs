@@ -6003,11 +6003,16 @@ async fn benchmark_run(global: &GlobalOpts, args: groups::benchmark::BenchmarkRu
         args.driver,
         chrono::Utc::now().format("%Y%m%dT%H%M%S")
     );
-    let json_path = write_report(&report_base, &run_id, &[result.clone()], ReportFormat::Json)?;
+    let json_path = write_report(
+        &report_base,
+        &run_id,
+        std::slice::from_ref(&result),
+        ReportFormat::Json,
+    )?;
     let md_path = write_report(
         &report_base,
         &run_id,
-        &[result.clone()],
+        std::slice::from_ref(&result),
         ReportFormat::Markdown,
     )?;
 

@@ -290,7 +290,7 @@ async fn udp_max_flows_caps_admission() {
     assert_eq!(t.rejected_full_count(), 1);
 }
 
-/// `max_flows = 0` is explicitly *unbounded*: far more than DEFAULT_MAX_FLOWS
+/// `max_flows = 0` is explicitly *unbounded*: far more than `DEFAULT_MAX_FLOWS`
 /// distinct flows are all admitted with zero rejections. This is the
 /// power-user escape hatch and must NOT silently apply the default cap.
 #[tokio::test]

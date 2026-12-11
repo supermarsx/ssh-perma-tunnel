@@ -505,7 +505,7 @@ mod tests {
     /// lead with `X25519MLKEM768`, so TLS 1.3 negotiates the hybrid group.
     /// (quinn 0.11 does not expose the negotiated `NamedGroup`, so the
     /// completed handshake with PQ-first on both ends is the regression
-    /// signal; the kx_groups ORDERING is asserted directly above.)
+    /// signal; the `kx_groups` ORDERING is asserted directly above.)
     ///
     /// Gated on `testing` (⊃ `server`) so `quic_server_config_from_rustls` is
     /// compiled; `cargo test -p spt-ssh3` activates it via the self dev-dep.

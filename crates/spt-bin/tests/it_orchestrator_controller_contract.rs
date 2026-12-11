@@ -117,7 +117,7 @@ async fn orchestrator_session_drain_happy_path_returns_report() {
 /// `OrchestratorController::stats_subscribe` delegates to
 /// `Orchestrator::stats_subscribe`, which is infallible — it returns a
 /// `broadcast::Receiver<StatsTick>` directly. Pins the override's
-/// "wired, not NotImplemented" contract from the supervisor side.
+/// "wired, not `NotImplemented`" contract from the supervisor side.
 #[tokio::test]
 async fn orchestrator_stats_subscribe_returns_receiver() {
     let orch = spawn_orchestrator();

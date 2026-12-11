@@ -288,7 +288,7 @@ mod tests {
         let mut found = false;
         for rec in lookup.answers() {
             if let RData::A(a) = &rec.data {
-                assert_eq!(a.0, Ipv4Addr::new(127, 0, 0, 1));
+                assert_eq!(a.0, Ipv4Addr::LOCALHOST);
                 found = true;
             }
         }

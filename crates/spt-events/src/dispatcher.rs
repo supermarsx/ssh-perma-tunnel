@@ -1306,9 +1306,8 @@ mod tests {
             spool_root: path,
             ..DispatcherConfig::default()
         };
-        let err = match build_for_test(Vec::new(), HashMap::new(), cfg) {
-            Ok(_) => panic!("expected an IO error"),
-            Err(e) => e,
+        let Err(err) = build_for_test(Vec::new(), HashMap::new(), cfg) else {
+            panic!("expected an IO error")
         };
         assert!(err.kind() != std::io::ErrorKind::NotFound);
     }

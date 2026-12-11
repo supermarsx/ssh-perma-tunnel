@@ -97,7 +97,7 @@ impl RotatingFileAppender {
             if !candidate.exists() {
                 break candidate;
             }
-            counter = counter.checked_add(1).unwrap_or(u32::MAX);
+            counter = counter.saturating_add(1);
             if counter == u32::MAX {
                 break self
                     .dir

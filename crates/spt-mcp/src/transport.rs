@@ -903,7 +903,7 @@ mod tests {
     }
 
     /// An over-long line (no newline within the cap) is rejected rather than
-    /// buffered unbounded — the pre-auth memory-exhaustion DoS mitigation.
+    /// buffered unbounded — the pre-auth memory-exhaustion `DoS` mitigation.
     #[tokio::test]
     async fn read_line_capped_rejects_overlong_line() {
         let cursor = std::io::Cursor::new(vec![b'a'; 4096]);
@@ -928,7 +928,7 @@ mod tests {
 
     /// An over-long frame must close the connection rather than allocate
     /// without bound: `read_frame` surfaces the cap error and the run loop
-    /// propagates it (E8-F15 + DoS hardening).
+    /// propagates it (E8-F15 + `DoS` hardening).
     #[tokio::test]
     async fn overlong_frame_closes_connection() {
         let cursor = std::io::Cursor::new(vec![b'x'; 8192]);
@@ -941,7 +941,7 @@ mod tests {
 
     /// The loopback transport caps concurrent connections: with the cap set to
     /// 1, a second peer is accepted then immediately closed by the server
-    /// (local FD/memory-exhaustion DoS mitigation).
+    /// (local FD/memory-exhaustion `DoS` mitigation).
     #[tokio::test]
     async fn loopback_connection_cap_drops_excess_peers() {
         use crate::audit::NoopAuditSink;

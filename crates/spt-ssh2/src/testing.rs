@@ -246,6 +246,7 @@ pub fn wincng_libssh2_compatible_preferred() -> russh::Preferred {
                 hash: Some(HashAlg::Sha512),
             },
         ]),
+        host_key_certificates: Cow::Borrowed(&[]),
         cipher: Cow::Owned(vec![russh::cipher::AES_256_CTR]),
         mac: Cow::Owned(vec![russh::mac::HMAC_SHA256]),
         compression: russh::Preferred::DEFAULT.compression,
@@ -566,13 +567,17 @@ impl russh::server::Handler for TestHandler {
     async fn auth_publickey(
         &mut self,
         _user: &str,
-        key: &russh::keys::ssh_key::PublicKey,
+        key: russh::server::VerifiedPublicKey<'_>,
     ) -> std::result::Result<russh::server::Auth, Self::Error> {
         self.inner.auth_attempts.fetch_add(1, Ordering::Relaxed);
         if self.any_pubkey {
             return Ok(russh::server::Auth::Accept);
         }
-        if self.authorized_pubkeys.iter().any(|k| pubkey_eq(k, key)) {
+        if self
+            .authorized_pubkeys
+            .iter()
+            .any(|k| pubkey_eq(k, key.public_key))
+        {
             return Ok(russh::server::Auth::Accept);
         }
         Ok(russh::server::Auth::reject())
@@ -595,12 +600,14 @@ impl russh::server::Handler for TestHandler {
     async fn channel_open_session(
         &mut self,
         _channel: russh::Channel<russh::server::Msg>,
+        reply: russh::server::ChannelOpenHandle,
         _session: &mut russh::server::Session,
-    ) -> std::result::Result<bool, Self::Error> {
+    ) -> std::result::Result<(), Self::Error> {
         self.inner
             .channel_opens_session
             .fetch_add(1, Ordering::Relaxed);
-        Ok(true)
+        reply.accept().await;
+        Ok(())
     }
 
     async fn channel_open_direct_tcpip(
@@ -610,8 +617,9 @@ impl russh::server::Handler for TestHandler {
         port_to_connect: u32,
         _originator_address: &str,
         _originator_port: u32,
+        reply: russh::server::ChannelOpenHandle,
         _session: &mut russh::server::Session,
-    ) -> std::result::Result<bool, Self::Error> {
+    ) -> std::result::Result<(), Self::Error> {
         use tokio::io::AsyncWriteExt as _;
 
         self.inner
@@ -641,14 +649,15 @@ impl russh::server::Handler for TestHandler {
             .map(|ip| ip.is_loopback())
             .unwrap_or(false);
         if !is_loopback_target {
-            return Ok(true);
+            reply.accept().await;
+            return Ok(());
         }
 
         let target = format!("{host_to_connect}:{port_to_connect}");
         let Ok(stream) = tokio::net::TcpStream::connect(&target).await else {
             // Reject the channel open so the client surfaces a clean
             // `direct-tcpip` failure instead of stranding the channel.
-            return Ok(false);
+            return Ok(());
         };
 
         // Mark this channel ID as "owned by the pipe" so the `data`
@@ -660,6 +669,7 @@ impl russh::server::Handler for TestHandler {
         let chan_id_u32: u32 = channel.id().into();
         self.piped_channels.lock().insert(chan_id_u32);
 
+        reply.accept().await;
         tokio::spawn(async move {
             // Pipe each direction on its OWN task. A single select!-loop that
             // services both directions deadlocks under full-duplex echo volume:
@@ -686,7 +696,7 @@ impl russh::server::Handler for TestHandler {
             let _ = down.await;
         });
 
-        Ok(true)
+        Ok(())
     }
 
     async fn tcpip_forward(

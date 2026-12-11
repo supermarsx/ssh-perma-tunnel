@@ -17,7 +17,7 @@
 #
 # MSRV note: this workflow does not `cargo update` — `cargo audit` reads the
 # committed Cargo.lock as-is, so the report reflects the deps we actually ship.
-# (The old "never cargo update" rule was an MSRV-1.85 artifact; MSRV is now 1.88
+# (The old "never cargo update" rule was an MSRV-1.85 artifact; MSRV is now 1.89
 # and targeted updates are sanctioned — but they belong in a PR with a green
 # build/clippy/test gate, not silently inside this advisory-only scan.)
 # =============================================================================

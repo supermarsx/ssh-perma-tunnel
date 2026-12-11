@@ -193,9 +193,8 @@ async fn gssapi_dispatch_surfaces_unsupported_backend_marker() {
         }],
     );
     let res = proto.connect(&endpoint, &auth).await;
-    let err = match res {
-        Ok(_) => panic!("Gssapi must not authenticate against a russh test server"),
-        Err(e) => e,
+    let Err(err) = res else {
+        panic!("Gssapi must not authenticate against a russh test server");
     };
     let msg = format!("{err}");
     assert!(
@@ -232,9 +231,8 @@ async fn sspi_dispatch_surfaces_unsupported_backend_marker() {
         }],
     );
     let res = proto.connect(&endpoint, &auth).await;
-    let err = match res {
-        Ok(_) => panic!("Sspi must not authenticate against a russh test server"),
-        Err(e) => e,
+    let Err(err) = res else {
+        panic!("Sspi must not authenticate against a russh test server");
     };
     let msg = format!("{err}");
     assert!(

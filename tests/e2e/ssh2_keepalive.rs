@@ -71,7 +71,7 @@ async fn keepalive_invocations_recorded_on_session() {
 /// russh handshake now completes — but russh 0.46's `Handler` trait still
 /// does **not** surface the `keepalive@openssh.com` global request. russh's
 /// dispatcher swallows it (`server/encrypted.rs:986` default-arm
-/// REQUEST_FAILURE) before user code runs.
+/// `REQUEST_FAILURE`) before user code runs.
 /// `RunningRusshServer::keepalive_packet_count()` therefore proxies
 /// channel-data callbacks rather than literal keepalives. A faithful
 /// keepalive-count test would need either an upstream russh patch exposing

@@ -206,7 +206,7 @@ pub enum StatusApiAuthMode {
 /// Default bind for [`StatusApiConfig::bind`] (`127.0.0.1:9617`).
 #[must_use]
 pub fn default_bind() -> SocketAddr {
-    SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 9617)
+    SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 9617)
 }
 
 /// Default rate limit for [`StatusApiConfig::rate_limit_rps`] (~1 rps).

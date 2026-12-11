@@ -695,9 +695,8 @@ async fn transport_for_with_secret_injects_shadowsocks_password() {
     let res = tokio::time::timeout(Duration::from_millis(500), no_pw.connect(&target))
         .await
         .expect("connect should not hang");
-    let err = match res {
-        Ok(_) => panic!("missing password must fail closed"),
-        Err(e) => e,
+    let Err(err) = res else {
+        panic!("missing password must fail closed")
     };
     assert!(
         err.to_string().contains("password not resolved"),

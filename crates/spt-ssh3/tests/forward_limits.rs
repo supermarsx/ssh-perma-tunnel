@@ -265,7 +265,7 @@ async fn remote_forward_ok_true_when_local_dial_succeeds() {
 
 /// E3-F3: with a `max_forwards` cap of 1, the first inbound open (to a live
 /// target, so it occupies a permit) succeeds, and a second concurrent open must
-/// be rejected with `ok:false` "max_forwards reached" — proving the cap is
+/// be rejected with `ok:false` "`max_forwards` reached" — proving the cap is
 /// enforced rather than cosmetic.
 #[tokio::test]
 async fn max_forwards_cap_rejects_inbound_past_limit() {

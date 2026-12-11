@@ -199,9 +199,8 @@ mod tests {
         let p = Ssh3Protocol::new(cfg);
         let endpoint = Endpoint::new("127.0.0.1", 1);
         let res = p.connect(&endpoint, &dummy_auth()).await;
-        let err = match res {
-            Ok(_) => panic!("expected validation error"),
-            Err(e) => e,
+        let Err(err) = res else {
+            panic!("expected validation error")
         };
         assert!(matches!(err, Error::InvalidConfig(_)));
         assert!(logs_contain("EXPERIMENTAL"));

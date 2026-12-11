@@ -105,7 +105,7 @@ mod tests {
     use super::*;
     use tokio::io::duplex;
 
-    /// "tcp_framed positive roundtrip both backends" — the codec is transport-
+    /// "`tcp_framed` positive roundtrip both backends" — the codec is transport-
     /// agnostic, so exercising it over `tokio::io::duplex()` demonstrates the
     /// behaviour both backends see. The libssh2 backend hands us an
     /// `AsyncChannel` (implementing `AsyncRead+AsyncWrite`) and the russh

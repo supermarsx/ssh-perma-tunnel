@@ -299,10 +299,7 @@ mod guard_tests {
 
     #[test]
     fn anonymous_non_loopback_rejected() {
-        let c = cfg(
-            IpAddr::V4(Ipv4Addr::new(0, 0, 0, 0)),
-            StatusApiAuthMode::None,
-        );
+        let c = cfg(IpAddr::V4(Ipv4Addr::UNSPECIFIED), StatusApiAuthMode::None);
         let err = reject_anonymous_non_loopback(&c).expect_err("0.0.0.0 + none must be rejected");
         match err {
             spt_core::Error::InvalidConfig(msg) => {
@@ -342,7 +339,7 @@ mod guard_tests {
         // authenticated. Only `auth.mode = none` is guarded.
         let c = StatusApiConfig {
             enabled: true,
-            bind: SocketAddr::new(IpAddr::V4(Ipv4Addr::new(0, 0, 0, 0)), 9617),
+            bind: SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 9617),
             auth: StatusApiAuthConfig {
                 mode: StatusApiAuthMode::Bearer {
                     token_from: spt_secrets::SecretRef::new("api", "token")

@@ -1326,7 +1326,7 @@ mod readonly_enforcement_tests {
     /// funnels through `FuseFs::readonly_reject`, which returns `EROFS` when
     /// the mount was created read-only and `None` otherwise. This pins the
     /// enforcement decision on a real `FuseFs` built from a live (mock)
-    /// client, so a read_only mount can never silently accept writes.
+    /// client, so a `read_only` mount can never silently accept writes.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn readonly_mount_rejects_writes() {
         let root = tempdir().expect("tempdir");

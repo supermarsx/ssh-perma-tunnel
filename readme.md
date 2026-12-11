@@ -5,7 +5,7 @@
 
 [![CI](https://github.com/supermarsx/ssh-perma-tunnel/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/supermarsx/ssh-perma-tunnel/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](license.md)
-[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-dea584?logo=rust&logoColor=white&style=flat-square)](rust-toolchain.toml)
+[![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-dea584?logo=rust&logoColor=white&style=flat-square)](rust-toolchain.toml)
 [![Release](https://img.shields.io/github/v/release/supermarsx/ssh-perma-tunnel?sort=semver&style=flat-square)](https://github.com/supermarsx/ssh-perma-tunnel/releases)
 
 `spt` is a single command-line tool for running permanent SSH tunnels. It keeps
@@ -67,7 +67,7 @@ Package-specific verification and install notes live in
 
 ### From source
 
-Requires Rust 1.88 or newer, pinned by [rust-toolchain.toml](rust-toolchain.toml).
+Requires Rust 1.89 or newer, pinned by [rust-toolchain.toml](rust-toolchain.toml).
 
 ```sh
 cargo build --release -p spt-bin

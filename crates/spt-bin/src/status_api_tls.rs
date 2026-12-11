@@ -396,7 +396,7 @@ mod tests {
     fn cfg_with_auth(tls_enabled: bool, auth: StatusApiAuthMode) -> StatusApiConfig {
         StatusApiConfig {
             enabled: true,
-            bind: SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0),
+            bind: SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0),
             read_only: true,
             expose_metrics: true,
             rate_limit_rps: 1.0,
@@ -418,7 +418,7 @@ mod tests {
     async fn anonymous_non_loopback_plain_rejected() {
         // auth = none + 0.0.0.0 + plain HTTP -> refuse to start.
         let mut cfg = cfg_with_auth(false, StatusApiAuthMode::None);
-        cfg.bind = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(0, 0, 0, 0)), 0);
+        cfg.bind = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
         let src: Arc<dyn StateSnapshotSource> = Arc::new(spt_status_api::InMemorySource::new());
         let result = launch(&cfg, src, &empty_resolver(), None).await;
         match result {
@@ -536,9 +536,8 @@ mod tests {
         );
         let src: Arc<dyn StateSnapshotSource> = Arc::new(spt_status_api::InMemorySource::new());
         let result = launch(&cfg, src, &empty_resolver(), None).await;
-        let err = match result {
-            Ok(_) => panic!("expected InvalidConfig error, got Ok"),
-            Err(e) => e,
+        let Err(err) = result else {
+            panic!("expected InvalidConfig error, got Ok")
         };
         match err {
             Error::InvalidConfig(msg) => {
@@ -562,9 +561,8 @@ mod tests {
         };
         let src: Arc<dyn StateSnapshotSource> = Arc::new(spt_status_api::InMemorySource::new());
         let result = launch(&cfg, src, &empty_resolver(), None).await;
-        let err = match result {
-            Ok(_) => panic!("expected InvalidConfig error, got Ok"),
-            Err(e) => e,
+        let Err(err) = result else {
+            panic!("expected InvalidConfig error, got Ok")
         };
         match err {
             Error::InvalidConfig(msg) => {

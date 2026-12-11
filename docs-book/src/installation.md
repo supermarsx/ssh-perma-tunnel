@@ -130,7 +130,7 @@ FUSE). See [Docker](docker.md) for the full deployment guide.
 
 ## Building from source
 
-The minimum supported Rust version (MSRV) is **1.88**, pinned by
+The minimum supported Rust version (MSRV) is **1.89**, pinned by
 [`rust-toolchain.toml`](../../rust-toolchain.toml). Install Rust via
 [rustup](https://rustup.rs/), then:
 

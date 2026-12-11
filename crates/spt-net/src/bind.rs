@@ -219,11 +219,8 @@ mod tests {
 
     #[test]
     fn specific_ip_passes_through() {
-        let addrs = resolve_bind(
-            &BindMode::SpecificIp(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1))),
-            22,
-        )
-        .unwrap();
+        let addrs =
+            resolve_bind(&BindMode::SpecificIp(IpAddr::V4(Ipv4Addr::LOCALHOST)), 22).unwrap();
         assert_eq!(
             addrs,
             vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 22)]

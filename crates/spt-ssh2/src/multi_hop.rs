@@ -225,7 +225,7 @@ mod tests {
         assert_eq!(HopKind::default(), HopKind::Ssh);
     }
 
-    /// SOCKS5 mid-hop failure surfaces as a typed RuntimeFailure. Exercises
+    /// SOCKS5 mid-hop failure surfaces as a typed `RuntimeFailure`. Exercises
     /// the same error path the `open_chained_session_with_kind` SOCKS5 arm
     /// hits, without requiring a live SSH session at the outer side.
     #[tokio::test]

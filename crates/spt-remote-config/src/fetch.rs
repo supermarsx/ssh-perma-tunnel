@@ -590,8 +590,8 @@ mod tests {
         assert_eq!(c.etag.as_deref(), Some("\"v1\""));
     }
 
-    /// A redirect/downgrade-style transport rejection (HttpError::Redirect)
-    /// with no cache and fallback enabled surfaces as NoCacheFallback (the
+    /// A redirect/downgrade-style transport rejection (`HttpError::Redirect`)
+    /// with no cache and fallback enabled surfaces as `NoCacheFallback` (the
     /// HTTPS->HTTP downgrade rejection itself lives in the fetcher; here we
     /// assert the high-level fetch routes the rejection, not silently follows).
     #[tokio::test]
@@ -623,7 +623,7 @@ mod tests {
         );
     }
 
-    /// An InvalidUrl transport error (e.g. the fetcher's defence-in-depth
+    /// An `InvalidUrl` transport error (e.g. the fetcher's defence-in-depth
     /// non-HTTPS check fired) with fallback disabled propagates as Fetch.
     #[tokio::test]
     async fn invalid_url_transport_error_propagates() {
@@ -639,7 +639,7 @@ mod tests {
         ));
     }
 
-    /// Oversized body (BodyTooLarge) WITH a valid cache and fallback enabled
+    /// Oversized body (`BodyTooLarge`) WITH a valid cache and fallback enabled
     /// falls back to the cache rather than hard-failing.
     #[tokio::test]
     async fn oversized_body_with_cache_falls_back() {
@@ -672,9 +672,9 @@ mod tests {
         ));
     }
 
-    /// Conditional-GET round-trip: a fresh 200 records the server ETag; a
+    /// Conditional-GET round-trip: a fresh 200 records the server `ETag`; a
     /// subsequent fetch sends it back as If-None-Match and the server's 304
-    /// reuses the cache. Verifies the ETag actually flows both directions.
+    /// reuses the cache. Verifies the `ETag` actually flows both directions.
     #[tokio::test]
     async fn conditional_get_etag_round_trip() {
         let d = tempdir().unwrap();
@@ -725,7 +725,7 @@ mod tests {
     }
 
     /// Cache READ failure: a body file that exists but is unreadable surfaces
-    /// as CacheIo (fail-closed) rather than being treated as "no cache".
+    /// as `CacheIo` (fail-closed) rather than being treated as "no cache".
     #[cfg(unix)]
     #[tokio::test]
     async fn cache_read_failure_surfaces_as_cache_io() {
@@ -768,7 +768,7 @@ mod tests {
         }
     }
 
-    /// Cache WRITE failure during a fresh 200 persist surfaces as CacheIo: we
+    /// Cache WRITE failure during a fresh 200 persist surfaces as `CacheIo`: we
     /// point the state dir at a path that is a FILE, so creating the cache file
     /// underneath it fails.
     #[tokio::test]
@@ -790,7 +790,7 @@ mod tests {
     }
 
     /// A non-500 unexpected status (e.g. 418) with fallback enabled and a
-    /// usable cache is still a hard BadStatus — only >=500 routes to fallback.
+    /// usable cache is still a hard `BadStatus` — only >=500 routes to fallback.
     #[tokio::test]
     async fn teapot_status_does_not_fall_back() {
         let d = tempdir().unwrap();

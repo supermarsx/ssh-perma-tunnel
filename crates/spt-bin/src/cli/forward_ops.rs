@@ -437,7 +437,7 @@ pub async fn show(global: &GlobalOpts, args: ForwardShowArgs) -> Result<()> {
             println!("{s}");
         }
         OutputFormat::Yaml => {
-            let s = serde_yaml::to_string(&view)
+            let s = serde_saphyr::to_string(&view)
                 .map_err(|e| Error::RuntimeFailure(format!("serialize yaml: {e}")))?;
             print!("{s}");
         }
@@ -910,7 +910,7 @@ pub async fn test(global: &GlobalOpts, args: ForwardTestArgs) -> Result<()> {
             println!("{s}");
         }
         OutputFormat::Yaml => {
-            let s = serde_yaml::to_string(&report)
+            let s = serde_saphyr::to_string(&report)
                 .map_err(|e| Error::RuntimeFailure(format!("serialize: {e}")))?;
             print!("{s}");
         }

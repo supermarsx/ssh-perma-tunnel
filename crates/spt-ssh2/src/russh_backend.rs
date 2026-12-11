@@ -91,14 +91,19 @@ impl client::Handler for ClientHandler {
 
     async fn check_server_key(
         &mut self,
-        server_public_key: &russh::keys::ssh_key::PublicKey,
+        server_public_key: &russh::keys::PublicKeyOrCertificate,
     ) -> std::result::Result<bool, Self::Error> {
         // Map the russh-typed key into our `ssh_key::PublicKey` and run the
         // configured trust policy. We must NOT collapse every `Ok(_)` to
         // accept — `HostKeyOutcome::NotFound` means no source recorded the
         // host (non-strict + no TOFU) and the supervisor must refuse the
         // connection rather than silently trust an unknown server.
-        let outcome = match russh_key_to_ssh_key(server_public_key)
+        let russh::keys::PublicKeyOrCertificate::PublicKey { key, .. } = server_public_key else {
+            *self.trust_failure.lock() =
+                Some("SSH host certificates are not supported by this trust policy".into());
+            return Ok(false);
+        };
+        let outcome = match russh_key_to_ssh_key(key)
             .and_then(|key| self.trust.verify(&self.host, self.port, &key))
         {
             Ok(o) => o,
@@ -144,6 +149,7 @@ impl client::Handler for ClientHandler {
         connected_port: u32,
         _originator_address: &str,
         _originator_port: u32,
+        reply: client::ChannelOpenHandle,
         _session: &mut client::Session,
     ) -> std::result::Result<(), Self::Error> {
         let exact = RemoteForwardKey {
@@ -160,7 +166,10 @@ impl client::Handler for ClientHandler {
         };
 
         if let Some(tx) = sender {
-            if tx.send(ForwardedTcpip { channel }).await.is_err() {
+            if let Ok(permit) = tx.reserve().await {
+                reply.accept().await;
+                permit.send(ForwardedTcpip { channel });
+            } else {
                 warn!(
                     target: "spt_ssh2::russh",
                     address = %escape_control(connected_address),
@@ -169,7 +178,6 @@ impl client::Handler for ClientHandler {
                 );
             }
         } else {
-            let _ = channel.close().await;
             warn!(
                 target: "spt_ssh2::russh",
                 address = %escape_control(connected_address),
@@ -184,6 +192,7 @@ impl client::Handler for ClientHandler {
         &mut self,
         channel: russh::Channel<client::Msg>,
         socket_path: &str,
+        reply: client::ChannelOpenHandle,
         _session: &mut client::Session,
     ) -> std::result::Result<(), Self::Error> {
         // Mirror `server_channel_open_forwarded_tcpip`: route the server-opened
@@ -203,7 +212,10 @@ impl client::Handler for ClientHandler {
         };
 
         if let Some(tx) = sender {
-            if tx.send(ForwardedStreamlocal { channel }).await.is_err() {
+            if let Ok(permit) = tx.reserve().await {
+                reply.accept().await;
+                permit.send(ForwardedStreamlocal { channel });
+            } else {
                 warn!(
                     target: "spt_ssh2::russh",
                     socket_path = %escape_control(socket_path),
@@ -211,7 +223,6 @@ impl client::Handler for ClientHandler {
                 );
             }
         } else {
-            let _ = channel.close().await;
             warn!(
                 target: "spt_ssh2::russh",
                 socket_path = %escape_control(socket_path),

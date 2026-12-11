@@ -550,7 +550,7 @@ async fn remote_udp_forward_flood_bounded_by_semaphore() {
 
 /// M5 (UDS path): a peer flooding `RemoteUdsForwardRequest` frames is bounded
 /// by the same `inbound_forward_limit` semaphore. With `max_forwards = 1` one
-/// request is ACKed `ok:true` (binds the listener, holds the permit) and the
+/// request is `ACKed` `ok:true` (binds the listener, holds the permit) and the
 /// over-cap request is rejected `ok:false` — so across two requests we observe
 /// exactly one accept and one rejection (ACK order races, but content does
 /// not).

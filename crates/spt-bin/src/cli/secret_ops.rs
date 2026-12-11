@@ -142,7 +142,7 @@ pub async fn list(global: &GlobalOpts, args: SecretListArgs) -> Result<()> {
                 .iter()
                 .map(|r| format!("secret://{}/{}", r.ns(), r.name()))
                 .collect();
-            let y = serde_yaml::to_string(&strs)
+            let y = serde_saphyr::to_string(&strs)
                 .map_err(|e| Error::RuntimeFailure(format!("encode list: {e}")))?;
             print!("{y}");
         }
