@@ -26,6 +26,7 @@ have been uploaded.
 See the [installation guide](https://supermarsx.github.io/ssh-perma-tunnel/installation.html#package-managers)
 for commands. Release CI uses [the release renderer](../scripts/release/render-package-managers.py)
 to refresh the tap, bucket, and local inputs from checksummed native packages.
+For automated registry submissions see [catalog publishing](catalog-publishing.md).
 The source definitions below are maintainer inputs and legacy templates, not
 installable catalog entries.
 

@@ -1,0 +1,164 @@
+name: Package catalogs
+
+# GitHub suppresses release events created using the repository GITHUB_TOKEN.
+# Reconcile on completion of trusted main CI, even if a later Docker step failed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/package-catalogs.yml'
+      - 'scripts/release/stage-catalog-submission.py'
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Published stable tag YY.N (empty uses the latest)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spt-public-package-catalogs
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: >-
+      github.repository == 'supermarsx/ssh-perma-tunnel' &&
+      (((github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'workflow_run' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+         (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.stage.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/release
+            packaging/choco
+          sparse-checkout-cone-mode: true
+      - name: Test release selection and trust checks
+        run: python3 scripts/release/test-stage-catalog-submission.py
+      - id: stage
+        name: Verify published release digests and stage manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          version="$(python3 scripts/release/stage-catalog-submission.py \
+            --tag "$REQUESTED_TAG" --output catalog)"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verified-package-inputs
+          path: catalog/
+          if-no-files-found: error
+
+  winget:
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: verified-package-inputs
+          path: catalog
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '9.0.x'
+      - name: Submit WinGet manifest if not already listed or pending
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_CREATE_GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $title = "New version: Mariana.spt version $env:VERSION"
+          if ($env:VERSION -notmatch '^0\.\d+\.\d+$') { throw 'Invalid package version.' }
+          $check = Invoke-WebRequest -SkipHttpErrorCheck -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } `
+            -Uri "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/m/Mariana/spt/$env:VERSION"
+          if ($check.StatusCode -eq 200) {
+            "WinGet $env:VERSION is already in the Microsoft repository." >> $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          if ($check.StatusCode -ne 404) { throw "WinGet upstream lookup failed: $($check.StatusCode)." }
+          $query = 'repo:microsoft/winget-pkgs is:pr in:title "Mariana.spt" "' + $env:VERSION + '"'
+          $result = gh api -X GET search/issues -f "q=$query" -f per_page=100
+          if ($LASTEXITCODE -ne 0) { throw 'WinGet PR lookup failed.' }
+          $prior = ($result | ConvertFrom-Json).items | Where-Object { $_.title -eq $title }
+          $pending = $prior | Where-Object { $_.state -eq 'open' } | Select-Object -First 1
+          if ($pending) {
+            "WinGet $env:VERSION is awaiting review: $($pending.html_url)" >> $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          if ($prior) { throw 'A prior submission for this version was closed. Review it before retrying.' }
+          if (-not $env:WINGET_CREATE_GITHUB_TOKEN) {
+            throw 'Add the WINGET_CREATE_GITHUB_TOKEN Actions secret before submitting to Microsoft.'
+          }
+          $manifest = (Resolve-Path catalog/winget).Path
+          if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget validate --manifest $manifest
+            if ($LASTEXITCODE -ne 0) { throw 'WinGet manifest validation failed.' }
+          }
+          $tool = Join-Path $env:RUNNER_TEMP 'wingetcreate.exe'
+          Invoke-WebRequest 'https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe' -OutFile $tool
+          if ((Get-FileHash $tool -Algorithm SHA256).Hash -ne '63d980ba79e97042395bd6eb5992c2db9e01e9e7a8a22958a95c288f27310413') {
+            throw 'Unexpected WinGetCreate download hash.'
+          }
+          & $tool submit --no-open --prtitle $title $manifest
+          if ($LASTEXITCODE -ne 0) { throw 'WinGetCreate failed to submit the package.' }
+          "WinGet $env:VERSION was submitted for Microsoft review; it is not yet a catalog listing." >> $env:GITHUB_STEP_SUMMARY
+
+  chocolatey:
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: verified-package-inputs
+          path: catalog
+      - name: Pack and submit Chocolatey if not already listed
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:VERSION -notmatch '^0\.\d+\.\d+$') { throw 'Invalid package version.' }
+          $url = "https://community.chocolatey.org/api/v2/Packages(Id='spt',Version='$env:VERSION')"
+          $listed = Invoke-WebRequest -Uri $url -SkipHttpErrorCheck
+          if ($listed.StatusCode -eq 200) {
+            if ($listed.Content -notmatch '<d:ProjectUrl>https://github\.com/supermarsx/ssh-perma-tunnel</d:ProjectUrl>') {
+              throw 'The Chocolatey ID/version exists but its project URL is different or unverified.'
+            }
+            "Chocolatey $env:VERSION already exists for SSH Permanent Tunnel." >> $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          if ($listed.StatusCode -ne 404) { throw "Chocolatey feed lookup failed: $($listed.StatusCode)." }
+          $nuspec = (Resolve-Path catalog/chocolatey/spt.nuspec).Path
+          $out = Join-Path $env:RUNNER_TEMP 'chocolatey'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          choco pack $nuspec --outputdirectory $out
+          if ($LASTEXITCODE -ne 0) { throw 'Chocolatey pack failed.' }
+          $package = Join-Path $out "spt.$env:VERSION.nupkg"
+          if (-not (Test-Path -LiteralPath $package)) { throw 'Chocolatey did not produce the expected package.' }
+          if (-not $env:CHOCOLATEY_API_KEY) {
+            throw 'Add the maintainer CHOCOLATEY_API_KEY Actions secret before submitting to Chocolatey.'
+          }
+          choco push $package --source 'https://push.chocolatey.org/' --api-key=$env:CHOCOLATEY_API_KEY
+          if ($LASTEXITCODE -ne 0) { throw 'Chocolatey push failed or this version is already in moderation. Check the maintainer queue before retrying.' }
+          "Chocolatey $env:VERSION was submitted for moderation; approval is not yet verified." >> $env:GITHUB_STEP_SUMMARY
