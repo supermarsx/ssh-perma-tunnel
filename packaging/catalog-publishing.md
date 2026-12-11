@@ -1,53 +1,52 @@
-# Publishing SPT to package managers
+# Project-owned Windows package sources
 
-The source of truth is the latest **published, non-prerelease** GitHub Release.
-The package version is the full Rust/MSI version, e.g. `0.26.58` for tag
-`26.58`. The catalog publisher checks GitHub's SHA-256 digest for every native
-asset before it creates any submission inputs. It does not publish binaries
-built from a branch or from a pull request.
+The catalog is published from this Git repository. It consumes only stable
+public releases from the project allowlist and uses the exact GitHub asset URL
+and SHA-256 digest. The Pages workflow refreshes it when this repo's trusted CI
+finishes, and every two hours to pick up releases from the other repos. It does
+not need a personal access token or a Chocolatey Community API key.
 
-| Manager | What changes on a release | How an installed copy upgrades |
-|---------|---------------------------|--------------------------------|
-| Homebrew | Release CI commits the new formula to the project tap. | `brew update && brew upgrade supermarsx/spt/spt` |
-| Scoop | Release CI commits the new manifest to the project bucket. | `scoop update; scoop update spt` |
-| WinGet | The **Package catalogs** workflow opens one versioned PR in Microsoft's catalog. | After Microsoft merges it: `winget upgrade --id Mariana.spt --exact --source winget` |
-| Chocolatey | **Package catalogs** packs and submits the native MSI wrapper for moderation. | After Chocolatey lists it: `choco upgrade spt` |
-| APT / DNF | New `.deb` and `.rpm` assets ship on GitHub Releases. | Download and install the new package. No signed APT or DNF repository is configured. |
+| Package | Windows distribution |
+|---------|----------------------|
+| `Mariana.DeskSwitcheroo` | x64 per-user MSI |
+| `Mariana.SynologyDriveSync` | Native x64 and ARM64 portable Windows CLI |
+| `Mariana.sortOfRemoteNG` | Native x64 and ARM64 machine-wide MSI |
+| `Mariana.spt` | Native x64 and ARM64 machine-wide MSI |
+| Mailwoman | Not indexed until a supported Windows desktop release exists |
 
-Catalog refresh is automatic once publishing is enabled. Users still control
-when their computers install an update. Do not mix the application's own
-self-updater with a package-manager-owned install.
+## Chocolatey 2.0+
 
-## One-time maintainer setup
+In an elevated shell as the intended Windows user, add the project's
+[NuGet v3 feed](https://supermarsx.github.io/ssh-perma-tunnel/package-feed/chocolatey/index.json):
 
-In [this repository's Actions secrets](https://github.com/supermarsx/ssh-perma-tunnel/settings/secrets/actions),
-set these two repository secrets. Never paste either value into an issue, a PR,
-or a chat.
+```powershell
+$feed = 'https://supermarsx.github.io/ssh-perma-tunnel/package-feed/chocolatey/index.json'
+choco source add --name=mariana --source=$feed
+choco search mariana.spt --exact --source=$feed
+choco install mariana.spt --source=$feed
+choco upgrade mariana.spt --source=$feed
+```
 
-- `WINGET_CREATE_GITHUB_TOKEN`: a [GitHub classic personal access token](https://github.com/microsoft/winget-create/blob/main/doc/token.md)
-  with the `public_repo` scope, from the account that will maintain a fork
-  and submit PRs to `microsoft/winget-pkgs`. Don't use a private-repository
-  scope or the workflow's repository-only default token.
-- `CHOCOLATEY_API_KEY`: the Chocolatey community account's
-  [maintainer API key](https://docs.chocolatey.org/en-us/create/commands/push/).
-  The account must own or be permitted to publish under the package ID `spt`.
+Namespaced package IDs have the same spelling as above, ignoring case. To use
+a Chocolatey folder source, download the matching package from the feed's
+`nupkg/` directory and configure a local directory containing the `.nupkg`
+files instead. No Chocolatey Community account is involved.
 
-After adding the secrets, open the repository's **Package catalogs** workflow
-on `main` and choose **Run workflow**. Leave the tag empty for the latest
-stable release, or enter an already published tag to retry that release.
-Thereafter the workflow runs when main-branch CI finishes. The catalog jobs
-are independent of each other and cannot stop a GitHub Release from shipping.
-WinGet's existing catalog entry and pending PR are checked before submitting.
-Chocolatey may reject repeats while a package is in moderation: check the
-maintainer queue, then retry after review rather than ignoring the error.
+## WinGet
 
-## Confirm listing
+WinGet cannot add a raw Git URL or static manifest folder as a package source.
+[The read-only REST Worker](feed/worker.mjs) translates the same GitHub Pages
+[catalog JSON](https://supermarsx.github.io/ssh-perma-tunnel/package-feed/catalog.json)
+into the WinGet protocol. It reads public JSON only, and clients need no key.
+Install using the HTTPS gateway, not the GitHub clone URL.
 
-A successful submission is not the same as a live catalog listing.
+```powershell
+winget source add --name mariana --type Microsoft.Rest --arg https://<gateway-host>
+winget search --source mariana
+winget install --id Mariana.spt --exact --source mariana
+winget upgrade --id Mariana.spt --exact --source mariana
+```
 
-- WinGet: `winget show --id Mariana.spt --exact --source winget --version 0.26.58`
-- Chocolatey: `choco search spt --exact --all-versions --source https://community.chocolatey.org/api/v2/`
-
-Substitute the release version, then test installing and upgrading with the
-native manager. For Linux repository-backed automatic updates, a signed APT or
-DNF index and hosting/trust configuration are still required.
+The Windows clients control when they install an available upgrade. GitHub
+Releases still provide standalone installers. Signed APT and DNF repositories
+are outside this Windows feed.

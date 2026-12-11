@@ -26,7 +26,15 @@ on:
     branches: [main]
     paths:
       - 'docs-book/**'
+      - 'packaging/feed/**'
       - '.github/workflows/docs.yml'
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  schedule:
+    # Releases in the other repos need no cross-repo write token or dispatch.
+    - cron: '21 */2 * * *'
   # Allow a manual rebuild/redeploy from the Actions tab.
   workflow_dispatch: {}
 
@@ -43,8 +51,72 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  package-feed:
+    if: >-
+      github.repository == 'supermarsx/ssh-perma-tunnel' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')))
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: packaging/feed
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Collect stable package assets by GitHub digest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m unittest discover -s packaging/feed -p 'test_*.py'
+          if ($LASTEXITCODE -ne 0) { throw 'Package generation tests failed.' }
+          python packaging/feed/collect.py --out package-feed
+          if ($LASTEXITCODE -ne 0) { throw 'Release catalog generation failed.' }
+          python packaging/feed/generate_chocolatey.py package-feed/catalog.json choco-src
+          if ($LASTEXITCODE -ne 0) { throw 'Chocolatey source generation failed.' }
+      - name: Pack and index Chocolatey packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $packages = (New-Item -ItemType Directory -Force choco-nupkg).FullName
+          $inputs = @(Get-ChildItem choco-src -Filter '*.nuspec' -File -Recurse)
+          if ($inputs.Count -lt 4) { throw 'Expected at least four package inputs.' }
+          foreach ($input in $inputs) {
+            choco pack $input.FullName --outputdirectory $packages
+            if ($LASTEXITCODE -ne 0) { throw "Chocolatey could not pack $($input.Name)." }
+          }
+          if (@(Get-ChildItem $packages -Filter '*.nupkg').Count -ne $inputs.Count) {
+            throw 'Chocolatey package count mismatch.'
+          }
+          $tool = Join-Path $env:RUNNER_TEMP 'sleet'
+          dotnet tool install Sleet --version 8.0.0 --tool-path $tool --source https://api.nuget.org/v3/index.json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install pinned NuGet feed generator.' }
+          $cfg = Join-Path $env:RUNNER_TEMP 'mariana-sleet.json'
+          @{ sources = @(@{
+            name = 'mariana'; type = 'local'
+            path = Join-Path $PWD 'package-feed/chocolatey'
+            baseURI = 'https://supermarsx.github.io/ssh-perma-tunnel/package-feed/chocolatey/'
+          }) } | ConvertTo-Json -Depth 5 | Set-Content -Path $cfg -Encoding utf8
+          & (Join-Path $tool 'sleet.exe') push $packages -c $cfg -s mariana
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path package-feed/chocolatey/index.json)) {
+            throw 'Could not build the static NuGet v3 feed.'
+          }
+          Copy-Item $packages package-feed/nupkg -Recurse
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-package-feed
+          path: package-feed/
+          if-no-files-found: error
+
   build:
     name: mdbook build
+    needs: package-feed
     runs-on: ubuntu-latest
     # `configure-pages` with `enablement: true` calls the Pages REST API to
     # create the site on first run, which needs `pages: write` (the top-level
@@ -78,6 +150,11 @@ jobs:
           for file in demo/index.html demo/terminal.mjs demo/terminal-model.mjs demo/compatibility.html; do
             test -s "docs-book/book/$file" || { echo "::error::Missing deployed asset: $file"; exit 1; }
           done
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-package-feed
+          path: docs-book/book/package-feed
 
       # Configure Pages (emits the base_path the build was rendered against) and
       # upload the rendered site as the Pages artifact consumed by `deploy`.
@@ -113,3 +190,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  verify-package-feed:
+    needs: deploy
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - name: Verify the public feed through Chocolatey
+        shell: pwsh
+        run: |
+          $base = 'https://supermarsx.github.io/ssh-perma-tunnel/package-feed'
+          $index = Invoke-RestMethod "$base/chocolatey/index.json"
+          if (-not $index.resources) { throw 'Missing NuGet v3 resources.' }
+          $catalog = Invoke-RestMethod "$base/catalog.json"
+          if (@($catalog.packages).Count -lt 4) { throw 'Incomplete Windows catalog.' }
+          foreach ($package in $catalog.packages) {
+            $id = $package.id.ToLowerInvariant()
+            $found = choco search $id --exact --source "$base/chocolatey/index.json" --limit-output
+            if ($LASTEXITCODE -ne 0 -or -not ($found | Select-String -Quiet -Pattern "^$([Regex]::Escape($id))\|")) {
+              throw "Chocolatey did not find $id on the hosted feed."
+            }
+          }
