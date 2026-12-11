@@ -1081,7 +1081,7 @@ jobs:
             packaging/nix
             scripts/package
           filter: blob:none
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - run: bash scripts/package/test-nix.sh
