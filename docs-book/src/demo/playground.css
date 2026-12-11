@@ -1,0 +1,59 @@
+/* Colors and fonts come from the same mdBook assets as the docs. */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  color-scheme: var(--color-scheme);
+  --pg-line: var(--quote-border);
+  --pg-surface: var(--table-alternate-bg);
+  --pg-code: var(--quote-bg);
+  --pg-muted: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  --pg-link: color-mix(in srgb, var(--links) 72%, var(--fg));
+  --pg-positive: #8ed3b1;
+  --pg-caution: #e6c287;
+  --pg-negative: #f0a6b0;
+  font: 16px/1.55 "Open Sans", sans-serif;
+}
+.light, .rust {
+  --pg-positive: #246548;
+  --pg-caution: #774b00;
+  --pg-negative: #9c2c3c;
+}
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg); }
+a { color: var(--pg-link); text-underline-offset: .17em; }
+a:hover { text-decoration-thickness: .13em; }
+h1, h2, h3 { line-height: 1.25; }
+h1 { margin: .25rem 0 .65rem; font-size: clamp(1.9rem, 3.8vw, 2.45rem); }
+h2 { font-size: 1.17rem; margin: 0; }
+h3 { font-size: 1.06rem; }
+.eyebrow {
+  margin: 0;
+  color: var(--pg-muted);
+  font-size: .73rem;
+  font-weight: 650;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.brand { font: 700 1rem var(--mono-font); color: var(--fg); text-decoration: none; }
+.brand span:first-child { color: var(--pg-link); }
+.mast { min-height: 3.2rem; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; border-bottom: 1px solid var(--pg-line); }
+.brand span:first-child { margin-right: .25rem; }
+.brand-label { color: var(--pg-muted); font-weight: 400; }
+nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+nav a { font-size: .88rem; text-decoration: none; }
+nav a:hover, nav [aria-current] { text-decoration: underline; }
+@media (max-width: 32rem) { .mast { padding-block: .55rem; } }
+button, input, select {
+  border: 1px solid var(--pg-line);
+  border-radius: 2px;
+  min-height: 2.35rem;
+  color: var(--fg);
+  font: inherit;
+  font-size: .84rem;
+  padding: .38rem .55rem;
+}
+input, select { background: var(--bg); }
+input::placeholder { color: var(--pg-muted); }
+button { background: var(--pg-surface); cursor: pointer; }
+button:hover:not(:disabled), button[aria-pressed="true"], button.primary { border-color: var(--pg-link); }
+button[aria-pressed="true"], button.primary { background: var(--pg-code); font-weight: 650; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid var(--pg-link); outline-offset: 3px; }

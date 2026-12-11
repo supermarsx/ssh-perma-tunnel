@@ -1,28 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="navy">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Compatibility checker · SPT demo</title>
   <meta name="description" content="Check SPT against 30 real deployment needs and see which have prerequisites or need another tool.">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="playground.css">
+  <script src="playground-theme.js"></script>
   <link rel="stylesheet" href="compatibility.css">
   <script type="module" src="compatibility.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#scenarios">Skip to scenarios</a>
   <header class="mast">
-    <a class="brand" href="index.html"><span aria-hidden="true">&gt;_</span> spt<span class="brand-label"> / playground</span></a>
+    <a class="brand" href="../index.html"><span aria-hidden="true">&gt;_</span> spt<span class="brand-label"> / playground</span></a>
     <nav aria-label="Playground">
       <a href="index.html">Terminal demo</a>
-      <a aria-current="page" href="compatibility.html">Compatibility</a>
-      <a href="../introduction.html">Docs</a>
+      <a aria-current="page" href="compatibility.html">30-scenario checker</a>
+      <a href="../playground.html">Docs</a>
     </nav>
   </header>
   <main>
     <section class="intro" aria-labelledby="title">
-      <p class="eyebrow"><span aria-hidden="true">●</span> 30 deployment scenarios</p>
-      <h1 id="title">Will SPT fit<br>your setup?</h1>
+      <p class="eyebrow">30 deployment scenarios</p>
+      <h1 id="title">Will SPT fit your setup?</h1>
       <p class="lede">Pick the requirements you actually need. See what works, what needs extra setup, and where a different tool makes more sense.</p>
       <p class="privacy">Runs in this browser. No network probes, connections, or config uploads.</p>
     </section>

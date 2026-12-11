@@ -1,22 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="navy">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>SPT terminal playground</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="playground.css">
+  <script src="playground-theme.js"></script>
   <link rel="stylesheet" href="terminal.css">
   <script type="module" src="terminal.mjs"></script>
 </head>
 <body>
   <main>
-    <nav aria-label="Playground">
-      <a class="brand" href="../index.html"><span>_</span> spt</a>
-      <a href="../playground.html">Documentation</a>
-      <a class="nav-cta" href="compatibility.html">30-scenario checker <span aria-hidden="true">↗</span></a>
-    </nav>
+    <div class="mast">
+      <a class="brand" href="../index.html"><span aria-hidden="true">&gt;_</span> spt<span class="brand-label"> / playground</span></a>
+      <nav aria-label="Playground">
+        <a aria-current="page" href="index.html">Terminal demo</a>
+        <a href="compatibility.html">30-scenario checker</a>
+        <a href="../playground.html">Docs</a>
+      </nav>
+    </div>
     <header>
-      <p class="eyebrow"><span class="dot"></span> BROWSER-ONLY DEMO</p>
+      <p class="eyebrow">Browser-only demo</p>
       <h1>Keep a tunnel alive.</h1>
       <p class="lead">Try SPT’s real command syntax with a sample SSH2 local TCP forward. Validate the TOML, start the supervisor, then drop and restore the simulated connection.</p>
     </header>

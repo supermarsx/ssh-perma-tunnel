@@ -1,52 +1,44 @@
-*{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#0b1119;--panel:#111a25;--border:#2b3a4b;--text:#e5edf4;--muted:#acbaca;--accent:#66f2bb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font:16px/1.53 system-ui,sans-serif}
-body{margin:0;background:radial-gradient(ellipse at 92% -20%,#19383e 0%,transparent 55%),var(--bg);color:var(--text);min-height:100vh}
-main{width:min(1200px,100% - 3rem);margin:auto}
-nav{display:flex;align-items:center;gap:1.15rem;min-height:4rem;border-bottom:1px solid var(--border);font-size:.92rem}
-a{color:var(--accent);text-underline-offset:.2em}
-nav a{text-decoration:none}
-nav a:hover{text-decoration:underline}
-.brand{font:800 1.15rem var(--mono);letter-spacing:-.08em;color:var(--text)}
-.brand span{color:var(--accent)}
-.nav-cta{margin-left:auto}
-header{margin:2.7rem 0 2rem}
-.eyebrow,.tag,.state{font:700 .75rem var(--mono);letter-spacing:.075em}
-.eyebrow{color:var(--accent)}
-.dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--accent);margin-right:.45rem}
-h1{font-size:clamp(2.4rem,6.1vw,4.7rem);line-height:1.02;letter-spacing:-.065em;margin:.55rem 0 .8rem}
-.lead,p{margin:0}
-.lead{font-size:clamp(1rem,2.1vw,1.22rem);max-width:45rem;color:var(--muted)}
-.workspace{display:grid;grid-template-columns:1.08fr .92fr;gap:1rem}
-.pane{min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:1rem;overflow:hidden}
-.bar,.commands,.events,.config-tools,form{display:flex;align-items:center;gap:.45rem;padding:.7rem 1rem;flex-wrap:wrap}
-.bar{justify-content:space-between;border-bottom:1px solid var(--border);min-height:3.25rem}
-h2{font:750 1rem var(--mono);margin:0}
-.state,.tag{padding:.32rem .55rem;border-radius:999px;background:#1f2c3a;color:var(--muted)}
-.state[data-state=connected]{background:#153d31;color:var(--accent)}
-.state[data-state=reconnecting]{background:#483923;color:#ffdf91}
-button,input{font:inherit;color:inherit}
-button{border:1px solid var(--border);padding:.43rem .62rem;background:#1b2938;border-radius:.55rem;font-size:.84rem;min-height:2.55rem;cursor:pointer}
-button:hover:not(:disabled){border-color:var(--accent)}
-button:disabled{opacity:.52;cursor:not-allowed}
-button.primary{background:var(--accent);color:#08241b;border-color:var(--accent);font-weight:750}
-:focus-visible{outline:2px solid #adf9df;outline-offset:3px}
-.screen,pre{font:500 .84rem/1.48 var(--mono);background:#080e15;margin:0;padding:1rem;overflow:auto}
-.screen{height:20rem;border-block:1px solid var(--border)}
-.screen p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 .4rem;color:#c4d2df}
-.screen .prompt{color:var(--accent);margin-top:.7rem}
-form{flex-wrap:nowrap}
-form label{font:800 1rem var(--mono);color:var(--accent)}
-input{padding:.4rem .55rem;background:#080e15;border:1px solid var(--border);border-radius:.5rem;min-width:0}
-form input{width:100%;font:.83rem var(--mono);min-height:2.55rem}
-.events{border-top:1px solid var(--border)}
-.events button:last-child{margin-left:auto}
-.config>p{margin:.8rem 1rem;color:var(--muted);font-size:.9rem}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:0 1rem .7rem}
-.fields label{min-width:0;color:var(--muted);font-size:.82rem}
-.fields input{display:block;width:100%;margin-top:.22rem}
-pre{height:19.1rem;border-block:1px solid var(--border);white-space:pre-wrap;overflow-wrap:anywhere;color:#b8e3d2}
-.config-tools{font-size:.88rem}
-#copy-state{font-size:.82rem;color:var(--muted)}
-footer{color:var(--muted);font-size:.86rem;padding:1.25rem 0 2rem;max-width:52rem}
-@media(max-width:820px){.workspace{grid-template-columns:1fr}}
-@media(max-width:500px){main{width:calc(100% - 1.3rem)}header{margin:1.7rem 0 1.35rem}nav{gap:.65rem;font-size:.79rem}.bar,.commands,.events,.config-tools,form{padding:.65rem}.screen,pre{padding:.7rem}.screen{height:15rem}}
+main { width: min(73rem, 100% - 3rem); margin: auto; }
+header { margin: 1.6rem 0 1.45rem; }
+p { margin: 0; }
+.lead { max-width: 46rem; color: var(--pg-muted); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 1rem; }
+.pane { background: var(--pg-surface); border: 1px solid var(--pg-line); }
+.bar, .commands, .events, .config-tools, form { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; padding: .6rem .8rem; }
+.bar { justify-content: space-between; border-bottom: 1px solid var(--pg-line); }
+.bar h2 { font-family: var(--mono-font); font-size: .98rem; }
+.state, .tag { color: var(--pg-muted); font: 600 .73rem var(--mono-font); }
+.state[data-state=connected] { color: var(--pg-positive); }
+.state[data-state=reconnecting] { color: var(--pg-caution); }
+.screen, pre {
+  font: .83rem/1.52 var(--mono-font);
+  background: var(--pg-code);
+  margin: 0;
+  padding: .85rem;
+  overflow: auto;
+  border-block: 1px solid var(--pg-line);
+}
+.screen { height: 18.5rem; }
+.screen p { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: .35rem; }
+.screen .prompt { color: var(--pg-link); margin-top: .6rem; }
+form { flex-wrap: nowrap; }
+form label { font: 700 1rem var(--mono-font); color: var(--pg-link); }
+input { min-width: 0; }
+form input { width: 100%; font-family: var(--mono-font); }
+.events { border-top: 1px solid var(--pg-line); }
+.events button:last-child { margin-left: auto; }
+.config > p { margin: .7rem .8rem; color: var(--pg-muted); font-size: .86rem; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 0 .8rem .7rem; }
+.fields label { min-width: 0; color: var(--pg-muted); font-size: .8rem; }
+.fields input { display: block; width: 100%; margin-top: .2rem; }
+pre { height: 18.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.config-tools, footer, #copy-state { font-size: .85rem; }
+#copy-state, footer { color: var(--pg-muted); }
+footer { margin-top: 1.2rem; padding-block: .9rem 1.6rem; border-top: 1px solid var(--pg-line); }
+footer p { max-width: 52rem; }
+@media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
+@media (max-width: 500px) {
+  main { width: calc(100% - 1.4rem); }
+  .bar, .commands, .events, .config-tools, form, .screen, pre { padding: .55rem; }
+  .screen { height: 14rem; }
+}
