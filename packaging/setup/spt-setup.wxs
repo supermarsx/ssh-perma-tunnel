@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
+  <Bundle Name="spt"
+          Manufacturer="Mariana"
+          Version="$(var.Version)"
+          UpgradeCode="{38463C7B-3C2A-4E20-B74A-E51FA48403EA}"
+          Compressed="yes"
+          IconSourceFile="$(var.BundleIcon)"
+          HelpUrl="https://github.com/supermarsx/ssh-perma-tunnel/issues"
+          UpdateUrl="https://github.com/supermarsx/ssh-perma-tunnel/releases/latest">
+    <BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.HyperlinkLicense">
+      <bal:WixStandardBootstrapperApplication
+          LicenseUrl="https://github.com/supermarsx/ssh-perma-tunnel/blob/main/license.md"
+          ShowVersion="yes"
+          SuppressOptionsUI="yes" />
+    </BootstrapperApplicationRef>
+    <Chain>
+      <!-- Use the exact standalone MSI; do not duplicate payload ownership or install logic. -->
+      <MsiPackage Id="SptMsi" SourceFile="$(var.SptMsi)" Compressed="yes"
+                  DisplayInternalUI="no" Visible="no" Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>

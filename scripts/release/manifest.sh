@@ -34,7 +34,7 @@
 #       {
 #         "name":      "<filename>",
 #         "kind":      "package|binary|checksum|signature|sbom|notes|other",
-#         "format":    "deb|rpm|pkg|msi|tar.gz|zip|json|xml|asc|minisig|md|...",
+#         "format":    "deb|rpm|pkg|msi|exe|tar.gz|zip|json|xml|asc|minisig|md|...",
 #         "target":    "<rust target triple>" | null,
 #         "os":        "linux|macos|windows" | null,
 #         "arch":      "amd64|arm64|universal" | null,
@@ -162,6 +162,10 @@ classify() {
     *.deb)    printf 'package|deb|%s|%s|%s|application/vnd.debian.binary-package' "$target" "$os" "$arch"; return ;;
     *.rpm)    printf 'package|rpm|%s|%s|%s|application/x-rpm' "$target" "$os" "$arch"; return ;;
     *.pkg)    printf 'package|macos-pkg|%s|%s|%s|application/x-newton-compatible-pkg' "$target" "$os" "$arch"; return ;;
+    *-windows-x64-setup.exe)
+      printf 'package|exe|x86_64-pc-windows-msvc|windows|amd64|application/vnd.microsoft.portable-executable'; return ;;
+    *-windows-arm64-setup.exe)
+      printf 'package|exe|aarch64-pc-windows-msvc|windows|arm64|application/vnd.microsoft.portable-executable'; return ;;
     *.msi)    printf 'package|msi|%s|%s|%s|application/x-msi' "$target" "$os" "$arch"; return ;;
     *.tar.gz) printf 'package|tar-gz|%s|%s|%s|application/gzip' "$target" "$os" "$arch"; return ;;
     *.zip)    printf 'package|zip|%s|%s|%s|application/zip' "$target" "$os" "$arch"; return ;;

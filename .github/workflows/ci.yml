@@ -477,7 +477,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # package — turn each built binary into distributable artifacts (tarball,
-  # deb/rpm, pkg, zip/msi). Downstream of `build`; consumes the uploaded binary
+  # deb/rpm, pkg, zip/msi/setup). Downstream of `build`; consumes the uploaded binary
   # so it never recompiles. Linux packaging tools are installed from pinned
   # crates.io versions instead of mutable prebuilt-tool installer tags.
   # ---------------------------------------------------------------------------
@@ -619,6 +619,19 @@ jobs:
         if: ${{ matrix.os == 'windows' }}
         shell: pwsh
         run: ./scripts/package/pack-msi-windows.ps1 ${{ matrix.target }}
+      - name: Build and smoke-test Setup EXE (Windows)
+        if: ${{ matrix.os == 'windows' }}
+        shell: pwsh
+        run: |
+          $setup = ./scripts/package/pack-setup-windows.ps1 ${{ matrix.target }}
+          ./scripts/package/test-setup-windows.ps1 ${{ matrix.target }} -Setup $setup
+      - name: Upload Setup logs on failure (Windows)
+        if: ${{ failure() && matrix.os == 'windows' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: setup-logs-${{ matrix.target }}
+          path: ${{ runner.temp }}/spt-setup-*.log
+          if-no-files-found: ignore
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
@@ -788,6 +801,16 @@ jobs:
       - name: Generate SBOM
         shell: bash
         run: bash scripts/sbom/gen-sbom.sh
+      - name: Require both Windows Setup executables
+        shell: bash
+        run: |
+          for arch in x64 arm64; do
+            setup="dist/${RELEASE_CARGO_VERSION}/spt-${RELEASE_CARGO_VERSION}-windows-${arch}-setup.exe"
+            if [[ ! -s "$setup" ]]; then
+              echo "::error::Release is missing $setup"
+              exit 1
+            fi
+          done
       - name: Build release manifest
         shell: bash
         run: bash scripts/release/manifest.sh
@@ -828,7 +851,7 @@ jobs:
           # generated checksums / SBOM / manifest / signatures.
           mapfile -t assets < <(find dist -type f \( \
               -name '*.tar.gz' -o -name '*.deb' -o -name '*.rpm' -o -name '*.pkg' \
-              -o -name '*.msi' -o -name '*.zip' -o -name '*.sha256' \
+              -o -name '*.msi' -o -name '*.zip' -o -name '*-setup.exe' -o -name '*.sha256' \
               -o -name '*.sha256sums' -o -name '*sbom*' -o -name '*.spdx.*' \
               -o -name '*.minisig' -o -name '*manifest*.json' \) | sort -u)
           echo "release assets:"; printf '  %s\n' "${assets[@]}"

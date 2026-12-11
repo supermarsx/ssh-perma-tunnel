@@ -56,7 +56,7 @@ Download the latest release from
 |----------|----------|
 | Linux | `.deb`, `.rpm`, and tarball artifacts |
 | macOS | `.pkg` |
-| Windows | `.msi` and `.zip` |
+| Windows (x64 and ARM64) | Setup EXE, standalone MSI, and portable ZIP |
 | Docker | `ghcr.io/supermarsx/spt:<version>` |
 
 Package-specific verification and install notes live in

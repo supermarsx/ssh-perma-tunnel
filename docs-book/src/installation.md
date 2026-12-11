@@ -13,8 +13,8 @@ CI produces signed release artifacts for exactly these five targets:
 | `x86_64-unknown-linux-gnu`    | Linux x86\_64 (glibc)           | deb, rpm, tar.gz   |
 | `aarch64-unknown-linux-gnu`   | Linux aarch64 (glibc)           | deb, rpm, tar.gz   |
 | `aarch64-apple-darwin`        | macOS Apple Silicon             | pkg, tar.gz        |
-| `x86_64-pc-windows-msvc`      | Windows x86\_64                 | msi, zip           |
-| `aarch64-pc-windows-msvc`     | Windows arm64                   | msi, zip           |
+| `x86_64-pc-windows-msvc`      | Windows x86\_64                 | Setup EXE, MSI, ZIP |
+| `aarch64-pc-windows-msvc`     | Windows arm64                   | Setup EXE, MSI, ZIP |
 
 Two notes on absent targets:
 
@@ -79,16 +79,23 @@ sudo launchctl load -w /Library/LaunchDaemons/com.mariana.spt.plist
 
 For a per-user (LaunchAgent) install see [Service Management](service.md).
 
-### Windows — msi
+### Windows — Setup EXE, MSI, or ZIP
 
-Run the installer (`spt-26.46.msi`) as an administrator. It places the binary
-in `%PROGRAMFILES%\spt\spt.exe` and registers the service with the Service
-Control Manager (start type: Automatic, recovery: restart on failure). Start it
-from an elevated PowerShell:
+Choose the x64 or ARM64 download for your Windows device. Run
+`spt-<version>-windows-<arch>-setup.exe` for the setup wizard, or use the matching
+standalone MSI for Windows Installer deployment. Both install the same release
+binary in `%ProgramFiles%\spt` and prompt for administrator rights. The Setup EXE
+embeds the MSI and does not download it during installation.
 
 ```powershell
-Start-Service spt
+.\spt-<version>-windows-<arch>-setup.exe -install -quiet -norestart
+.\spt-<version>-windows-<arch>-setup.exe -uninstall -quiet -norestart
 ```
+
+Replace the placeholders with the actual filename. Use the same installer type
+for updates, and uninstall through Windows Installed Apps. Use the ZIP if you
+want to extract the binary without installing it. Reopen your shell after
+installing; if `spt` is not on PATH, invoke it from the install directory.
 
 ### Community package managers
 

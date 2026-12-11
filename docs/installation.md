@@ -65,11 +65,13 @@ at `/Library/LaunchDaemons/com.mariana.spt.plist`. Load:
 A user-scope (LaunchAgent) install is also available — see
 [Service Integration](service-integration.md).
 
-## Windows (msi)
+## Windows (Setup EXE, MSI, or ZIP)
 
-The installer registers the service via SCM. Open an elevated PowerShell:
-
-    Start-Service spt
+Download the x64 or ARM64 package from [GitHub Releases](https://github.com/supermarsx/ssh-perma-tunnel/releases/latest).
+The offline `-setup.exe` wraps the matching MSI and presents an installation wizard.
+The standalone MSI and portable ZIP remain available. Both installers place
+`spt.exe` in `%ProgramFiles%\spt`; use the same installer type for upgrades.
+For quiet deployment, see the [installation guide](https://supermarsx.github.io/ssh-perma-tunnel/installation.html).
 
 ## Building from source
 
