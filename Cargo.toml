@@ -266,29 +266,9 @@ x509-parser = "0.18"
 # t9-Bump: was `=0.11.19`; the edition2024 concern is moot under the current
 # MSRV (1.88). Bumped to 0.11.22 (latest stable).
 lettre = { version = "0.11.22", default-features = false, features = ["smtp-transport", "tokio1-rustls", "builder", "aws-lc-rs", "webpki-roots"] }
-# `web-push` 0.11 transitively pulls in `chumsky → stacker` (and lettre also
-# pulls `chumsky` independently — `psm` is hand-pinned to 0.1.27 in the
-# lockfile). For the WebPush sink we use `web-push-native` instead: it is a
-# focused RFC 8030 + RFC 8291 (ECE/aes128gcm) + RFC 8292 (VAPID/ES256)
-# implementation with rust-version 1.65 and no chumsky/parser deps. Pairs
-# with our existing reqwest transport for the actual HTTPS POST.
-web-push-native = { version = "0.4", default-features = false, features = ["vapid"] }
-# `jwt-simple` is pulled by `web-push-native` for VAPID ES256 signing.
-# t-msrv-russh Phase 4: the `=0.12.9` pin existed ONLY for MSRV 1.85 (it was
-# kept in lockstep with the `superboring =0.1.5` pin below). MSRV is now 1.88,
-# so the pin is relaxed to the `0.12` line (latest compatible, currently
-# 0.12.16). Targeted `cargo update -p jwt-simple` is sanctioned.
-jwt-simple = { version = "0.12", default-features = false, features = ["pure-rust"] }
-# `superboring` is `jwt-simple`'s `pure-rust` backend.
-# t-msrv-russh Phase 4: the `=0.1.5` pin existed ONLY for MSRV 1.85. The old
-# binding constraint was `superboring 0.1.6+` → `aes-keywrap ^0.9.0` →
-# `u*::is_multiple_of` (stabilized in Rust 1.87). With MSRV now 1.88 that floor
-# is satisfied, so the pin is relaxed past 0.1.5. It is capped at `>=0.1.6,
-# <0.1.9` (currently resolves 0.1.8): superboring 0.1.9 added an `ml-dsa`
-# feature that drops a PRE-RELEASE crypto dep (`ml-dsa 0.1.0-rc.x`) into the
-# graph. We do NOT ship RC crypto, so we stay on the last pre-ml-dsa line.
-# Revisit when ml-dsa cuts a stable 0.1.x release.
-superboring = ">=0.1.6, <0.1.9"
+# Keep Web Push and its VAPID signer on the same RustCrypto generation.
+web-push-native = { version = "0.6", default-features = false, features = ["vapid"] }
+jwt-simple = { version = "0.15.3", default-features = false, features = ["pure-rust"] }
 # t9-Bump: was `=1.0.3` (edition2024 concern, moot under MSRV 1.88) — bumped to 1.0.4.
 blake2b_simd = "1.0.4"
 h3 = "0.0.6"

@@ -291,13 +291,12 @@ impl WebPushSink {
 
         let auth_bytes = Base64UrlUnpadded::decode_vec(&sub.auth_secret)
             .map_err(|e| SinkError::Config(WebPushConfigError::Auth(e.to_string()).to_string()))?;
-        if auth_bytes.len() != 16 {
-            return Err(SinkError::Config(
+        let ua_auth = Auth::try_from(auth_bytes.as_slice()).map_err(|_| {
+            SinkError::Config(
                 WebPushConfigError::Auth(format!("expected 16 bytes, got {}", auth_bytes.len()))
                     .to_string(),
-            ));
-        }
-        let ua_auth = Auth::clone_from_slice(&auth_bytes);
+            )
+        })?;
 
         let request = WebPushBuilder::new(endpoint_uri, ua_public, ua_auth)
             .with_valid_duration(self.ttl)
@@ -421,13 +420,11 @@ mod tests {
     /// Generate a Subscription whose private side we keep so the test can
     /// decrypt the ciphertext that the sink produces.
     fn fresh_subscription() -> (Subscription, P256Secret, [u8; 16]) {
-        use web_push_native::p256::elliptic_curve::sec1::ToEncodedPoint;
-        let mut auth = [0u8; 16];
-        getrandom_fill(&mut auth);
-        let sk = P256Secret::random(&mut rand_compat::RngAdapter);
+        use web_push_native::p256::elliptic_curve::{sec1::ToSec1Point, Generate};
+        let auth = Auth::generate();
+        let sk = P256Secret::generate();
         let pk = sk.public_key();
-        let p256dh =
-            Base64UrlUnpadded::encode_string(pk.as_affine().to_encoded_point(false).as_bytes());
+        let p256dh = Base64UrlUnpadded::encode_string(&pk.to_sec1_point(false).to_bytes());
         let auth_b64 = Base64UrlUnpadded::encode_string(&auth);
         (
             Subscription {
@@ -438,40 +435,6 @@ mod tests {
             sk,
             auth,
         )
-    }
-
-    /// Use the OS RNG via the same `rand_core::OsRng` that `web-push-native`
-    /// itself depends on, so we don't introduce a new dev-dep.
-    fn getrandom_fill(buf: &mut [u8]) {
-        use web_push_native::p256::elliptic_curve::rand_core::RngCore;
-        let mut rng = web_push_native::p256::elliptic_curve::rand_core::OsRng;
-        rng.fill_bytes(buf);
-    }
-
-    /// Adapter so `P256Secret::random` accepts the `OsRng` from the
-    /// upstream crate without us pulling in a `rand`-version that would
-    /// disagree with `p256`'s own.
-    mod rand_compat {
-        use web_push_native::p256::elliptic_curve::rand_core::{CryptoRng, OsRng, RngCore};
-        pub struct RngAdapter;
-        impl CryptoRng for RngAdapter {}
-        impl RngCore for RngAdapter {
-            fn next_u32(&mut self) -> u32 {
-                OsRng.next_u32()
-            }
-            fn next_u64(&mut self) -> u64 {
-                OsRng.next_u64()
-            }
-            fn fill_bytes(&mut self, dest: &mut [u8]) {
-                OsRng.fill_bytes(dest);
-            }
-            fn try_fill_bytes(
-                &mut self,
-                dest: &mut [u8],
-            ) -> Result<(), web_push_native::p256::elliptic_curve::rand_core::Error> {
-                OsRng.try_fill_bytes(dest)
-            }
-        }
     }
 
     fn fresh_vapid() -> VapidIdentity {
@@ -542,7 +505,6 @@ mod tests {
     async fn webpush_emits_aes128gcm_post_with_vapid_and_decryptable_body() {
         let t = Arc::new(RecordingTransport::new());
         let (sub, ua_secret, ua_auth) = fresh_subscription();
-        let ua_auth_ga = Auth::clone_from_slice(&ua_auth);
 
         let sink = WebPushSink::new(
             "mobile",
@@ -576,12 +538,35 @@ mod tests {
         assert_eq!(header("topic"), Some("alerts"));
         assert!(header("ttl").is_some());
         let auth = header("authorization").expect("vapid Authorization header");
-        assert!(auth.starts_with("vapid t="), "auth = {auth}");
-        assert!(auth.contains(", k="), "auth = {auth}");
+        use web_push_native::jwt_simple::prelude::{
+            Audiences, ECDSAP256PublicKeyLike, ES256PublicKey, NoCustomClaims,
+        };
+        let (token, key) = auth
+            .strip_prefix("vapid t=")
+            .and_then(|value| value.split_once(", k="))
+            .expect("VAPID token and key");
+        let key = Base64UrlUnpadded::decode_vec(key).unwrap();
+        assert_eq!(
+            key,
+            sink.vapid
+                .keypair
+                .public_key()
+                .public_key()
+                .to_bytes_uncompressed()
+        );
+        let published_key = ES256PublicKey::from_bytes(&key).unwrap();
+        let claims = published_key
+            .verify_token::<NoCustomClaims>(token, None)
+            .expect("VAPID signature verifies");
+        assert_eq!(claims.subject.as_deref(), Some("mailto:ops@example.com"));
+        assert_eq!(
+            claims.audiences,
+            Some(Audiences::AsString("https://push.example.com".into()))
+        );
 
         // Decrypt with the UA private key + auth secret to confirm the
         // payload is well-formed RFC 8291 ciphertext.
-        let plain = web_push_native::decrypt(req.body.clone(), &ua_secret, &ua_auth_ga)
+        let plain = web_push_native::decrypt(req.body.clone(), &ua_secret, &ua_auth)
             .expect("decrypt round-trip");
         let s = std::str::from_utf8(&plain).unwrap();
         assert!(s.contains("profile.failed"), "body = {s}");

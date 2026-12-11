@@ -31,12 +31,8 @@ tracing = { workspace = true }
 
 # WebPush sink crypto + encoding (RFC 8030/8291/8292).
 web-push-native = { workspace = true }
-# Direct pin so the workspace resolver picks our MSRV-clean versions for
-# the VAPID JWT signing chain. `superboring` is unused in our code but
-# declared here to constrain the transitive resolution away from the
-# edition2024 ml-dsa chain (see workspace Cargo.toml comment).
+# Select the pure-Rust VAPID signer backend on the shared dependency.
 jwt-simple = { workspace = true }
-superboring = { workspace = true }
 blake2b_simd = { workspace = true }
 base64ct = { workspace = true }
 http = { workspace = true }
