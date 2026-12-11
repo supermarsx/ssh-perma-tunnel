@@ -76,11 +76,9 @@ jobs:
         run: |
           python -m unittest discover -s packaging/feed -p 'test_*.py'
           if ($LASTEXITCODE -ne 0) { throw 'Package generation tests failed.' }
-          python packaging/feed/collect.py --out windows-feeds/package-feed
-          if ($LASTEXITCODE -ne 0) { throw 'Release catalog generation failed.' }
-          python packaging/feed/collect.py --spt-only --out windows-feeds/windows-packages
+          python packaging/feed/collect.py --out windows-feeds/windows-packages
           if ($LASTEXITCODE -ne 0) { throw 'SPT-only catalog generation failed.' }
-          python packaging/feed/generate_chocolatey.py windows-feeds/package-feed/catalog.json choco-src
+          python packaging/feed/generate_chocolatey.py windows-feeds/windows-packages/catalog.json choco-src
           if ($LASTEXITCODE -ne 0) { throw 'Chocolatey source generation failed.' }
       - name: Pack and index Chocolatey packages
         shell: pwsh
@@ -88,7 +86,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $packages = (New-Item -ItemType Directory -Force choco-nupkg).FullName
           $inputs = @(Get-ChildItem choco-src -Filter '*.nuspec' -File -Recurse)
-          if ($inputs.Count -lt 4) { throw 'Expected at least four package inputs.' }
+          if ($inputs.Count -ne 1 -or $inputs[0].BaseName -ne 'mariana.spt') { throw 'Expected the SPT-only package input.' }
           foreach ($input in $inputs) {
             choco pack $input.FullName --outputdirectory $packages
             if ($LASTEXITCODE -ne 0) { throw "Chocolatey could not pack $($input.Name)." }
@@ -99,17 +97,6 @@ jobs:
           $tool = Join-Path $env:RUNNER_TEMP 'sleet'
           dotnet tool install Sleet --version 8.0.0 --tool-path $tool --source https://api.nuget.org/v3/index.json
           if ($LASTEXITCODE -ne 0) { throw 'Could not install pinned NuGet feed generator.' }
-          $cfg = Join-Path $env:RUNNER_TEMP 'mariana-sleet.json'
-          @{ sources = @(@{
-            name = 'mariana'; type = 'local'
-            path = Join-Path $PWD 'windows-feeds/package-feed/chocolatey'
-            baseURI = 'https://supermarsx.github.io/ssh-perma-tunnel/package-feed/chocolatey/'
-          }) } | ConvertTo-Json -Depth 5 | Set-Content -Path $cfg -Encoding utf8
-          & (Join-Path $tool 'sleet.exe') push $packages -c $cfg -s mariana
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path windows-feeds/package-feed/chocolatey/index.json)) {
-            throw 'Could not build the static NuGet v3 feed.'
-          }
-          Copy-Item $packages windows-feeds/package-feed/nupkg -Recurse
           $spt = @(Get-ChildItem $packages -Filter 'mariana.spt.*.nupkg' -File)
           if ($spt.Count -ne 1) { throw 'Expected exactly one SPT package.' }
           $sptCfg = Join-Path $env:RUNNER_TEMP 'spt-sleet.json'
@@ -124,6 +111,11 @@ jobs:
           }
           New-Item -ItemType Directory windows-feeds/windows-packages/nupkg | Out-Null
           Copy-Item $spt[0].FullName windows-feeds/windows-packages/nupkg
+          # Keep the old URL usable for SPT, but publish no other projects here.
+          New-Item -ItemType Directory windows-feeds/package-feed/chocolatey | Out-Null
+          Copy-Item packaging/feed/moved.html windows-feeds/package-feed/index.html
+          Copy-Item windows-feeds/windows-packages/catalog.json windows-feeds/package-feed/catalog.json
+          Copy-Item windows-feeds/windows-packages/chocolatey/index.json windows-feeds/package-feed/chocolatey/index.json
       - uses: actions/upload-artifact@v7
         with:
           name: windows-package-feed
@@ -215,18 +207,6 @@ jobs:
       - name: Verify the public feed through Chocolatey
         shell: pwsh
         run: |
-          $base = 'https://supermarsx.github.io/ssh-perma-tunnel/package-feed'
-          $index = Invoke-RestMethod "$base/chocolatey/index.json"
-          if (-not $index.resources) { throw 'Missing NuGet v3 resources.' }
-          $catalog = Invoke-RestMethod "$base/catalog.json"
-          if (@($catalog.packages).Count -lt 4) { throw 'Incomplete Windows catalog.' }
-          foreach ($package in $catalog.packages) {
-            $id = $package.id.ToLowerInvariant()
-            $found = choco search $id --exact --source "$base/chocolatey/index.json" --limit-output
-            if ($LASTEXITCODE -ne 0 -or -not ($found | Select-String -Quiet -Pattern "^$([Regex]::Escape($id))\|")) {
-              throw "Chocolatey did not find $id on the hosted feed."
-            }
-          }
           $sptBase = 'https://supermarsx.github.io/ssh-perma-tunnel/windows-packages'
           $sptCatalog = Invoke-RestMethod "$sptBase/catalog.json"
           if (@($sptCatalog.packages).Count -ne 1 -or $sptCatalog.packages[0].id -ne 'Mariana.spt') {
@@ -238,3 +218,13 @@ jobs:
           if ($hits.Count -ne 1 -or $hits[0] -notmatch '^mariana\.spt\|') {
             throw "Unexpected package set in the SPT feed: $($hits -join ', ')."
           }
+          $legacy = 'https://supermarsx.github.io/ssh-perma-tunnel/package-feed'
+          $legacyIndex = Invoke-RestMethod "$legacy/chocolatey/index.json"
+          $canonicalPrefix = "$sptBase/chocolatey/"
+          if (-not $legacyIndex.resources -or @($legacyIndex.resources | Where-Object { -not $_.'@id'.StartsWith($canonicalPrefix, [StringComparison]::Ordinal) }).Count -ne 0) {
+            throw 'Legacy source must use only canonical SPT resources.'
+          }
+          $legacySearch = choco search --source "$legacy/chocolatey/index.json" --limit-output
+          if ($LASTEXITCODE -ne 0) { throw 'Native Chocolatey search via the legacy URL failed.' }
+          $legacyHits = @($legacySearch | Where-Object { $_ -match '^[^|]+\|[^|]+$' })
+          if ($legacyHits.Count -ne 1 -or $legacyHits[0] -ne $hits[0]) { throw 'Legacy URL must serve only the same SPT package.' }

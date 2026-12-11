@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Read only pinned public release identities; never execute downloaded code."""
 import argparse
-import concurrent.futures
 import html
 import json
 import os
@@ -127,7 +126,6 @@ See the project repository for exact package names and WinGet source deployment.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--spt-only", action="store_true", help="Limit the catalog to SPT")
     parser.add_argument("--fixtures", type=Path, help="Local GitHub release JSON named by repo")
     args = parser.parse_args()
     packages, unavailable = [], []
@@ -137,21 +135,17 @@ def main():
         file = args.fixtures / f"{repo}.json"
         return json.loads(file.read_text())
     try:
-        projects = ("ssh-perma-tunnel",) if args.spt_only else PROJECTS
-        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-            for repo, release in zip(projects, pool.map(fetch, projects), strict=True):
-                package, pending = normalize(repo, release)
-                if package:
-                    packages.append(package)
-                else:
-                    unavailable.append(pending)
+        repo = "ssh-perma-tunnel"
+        package, pending = normalize(repo, fetch(repo))
+        if package:
+            packages.append(package)
+        else:
+            unavailable.append(pending)
         catalog = {"packages": packages, "unavailable": unavailable}
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "catalog.json").write_text(json.dumps(catalog, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        slug = "windows-packages" if args.spt_only else "package-feed"
-        title = "SPT Windows packages" if args.spt_only else "Mariana’s Windows packages (legacy)"
         (args.out / "index.html").write_text(landing(
-            catalog, f"https://supermarsx.github.io/ssh-perma-tunnel/{slug}", title
+            catalog, "https://supermarsx.github.io/ssh-perma-tunnel/windows-packages", "SPT Windows packages"
         ), encoding="utf-8")
     except (ValueError, OSError) as exc:
         sys.exit(f"Feed not refreshed: {exc}")
