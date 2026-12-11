@@ -14,7 +14,7 @@ It is client-side tunnel infrastructure. Bring an existing SSH2 or SSH3 server;
 `spt` connects to it, supervises the forwards, reports status, and integrates
 with the host service manager.
 
-[**▶ Try the terminal demo**](https://supermarsx.github.io/ssh-perma-tunnel/demo/) · [**Explore 30 compatibility scenarios**](https://supermarsx.github.io/ssh-perma-tunnel/demo/compatibility.html)
+[**▶ Try the terminal demo**](https://supermarsx.github.io/ssh-perma-tunnel/demo/) · [**Explore 50 compatibility scenarios**](https://supermarsx.github.io/ssh-perma-tunnel/demo/compatibility.html)
 
 ![spt command-line help screenshot](docs/assets/readme-spt-help.svg)
 
