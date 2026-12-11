@@ -303,14 +303,17 @@ fn build_answers(qname: &Name, records: &[&Record]) -> crate::Result<Vec<ProtoRe
                 RData::SRV(SRVRdata::new(p, w, port, target_name))
             }
             RecordKind::TXT => {
-                // Split into 255-byte chunks for TXT-string-segment compliance.
-                let chunks: Vec<String> = rec
-                    .value
-                    .as_bytes()
-                    .chunks(255)
-                    .map(|c| String::from_utf8_lossy(c).into_owned())
-                    .collect();
-                RData::TXT(TXTRdata::new(chunks))
+                // TXT segments are octet strings. Preserve UTF-8 bytes if a
+                // character spans the 255-octet segment boundary.
+                let bytes = rec.value.as_bytes();
+                let chunks = bytes.chunks(255).chain(bytes.is_empty().then_some(bytes));
+                RData::TXT(TXTRdata::try_new(chunks).map_err(|e| {
+                    crate::DnsError::InvalidValue {
+                        kind: rec.kind,
+                        value: rec.value.clone(),
+                        reason: format!("invalid TXT value: {e}"),
+                    }
+                })?)
             }
         };
         // hickory 0.26: `Record::with(..)` + `set_data(Some(..))` was replaced
@@ -957,6 +960,38 @@ mod tests {
             assert_eq!(ok.answers().len(), 1);
             resolver2.shutdown().await;
         });
+    }
+
+    #[test]
+    fn txt_preserves_utf8_bytes_at_segment_boundary() {
+        let qname = Name::from_utf8("txt.example.").unwrap();
+        let value = format!("{}é", "x".repeat(254));
+        let record = Record::txt("txt.example.", &value, StdDuration::from_secs(60));
+        let answers = build_answers(&qname, &[&record]).unwrap();
+        let RData::TXT(txt) = &answers[0].data else {
+            panic!("expected TXT answer");
+        };
+        let lengths: Vec<_> = txt.txt_data.iter().map(|chunk| chunk.len()).collect();
+        let bytes: Vec<_> = txt
+            .txt_data
+            .iter()
+            .flat_map(|chunk| chunk.iter().copied())
+            .collect();
+
+        assert_eq!(lengths, [255, 1]);
+        assert_eq!(bytes, value.as_bytes());
+    }
+
+    #[test]
+    fn txt_empty_value_is_an_empty_character_string() {
+        let qname = Name::from_utf8("txt.example.").unwrap();
+        let record = Record::txt("txt.example.", "", StdDuration::from_secs(60));
+        let answers = build_answers(&qname, &[&record]).unwrap();
+        let RData::TXT(txt) = &answers[0].data else {
+            panic!("expected TXT answer");
+        };
+        assert_eq!(txt.txt_data.len(), 1);
+        assert!(txt.txt_data[0].is_empty());
     }
 
     #[test]
