@@ -98,7 +98,7 @@ test('fixed upstream, bounded cache and concurrent fetch coalescing', async () =
   const results = await Promise.all([f.get('/packageManifests/Mariana.Desk?url=https://evil.example'), f.post({})]);
   assert(results.every(x => x.status === 200));
   assert.equal(f.calls.length, 1);
-  assert.equal(f.calls[0][0], 'https://supermarsx.github.io/ssh-perma-tunnel/package-feed/catalog.json');
+  assert.equal(f.calls[0][0], 'https://supermarsx.github.io/ssh-perma-tunnel/windows-packages/catalog.json');
   assert.equal(f.calls[0][1].redirect, 'error');
   f.setTime(60_001);
   assert.equal((await f.post({})).status, 200);

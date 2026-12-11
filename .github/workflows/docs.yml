@@ -76,9 +76,11 @@ jobs:
         run: |
           python -m unittest discover -s packaging/feed -p 'test_*.py'
           if ($LASTEXITCODE -ne 0) { throw 'Package generation tests failed.' }
-          python packaging/feed/collect.py --out package-feed
+          python packaging/feed/collect.py --out windows-feeds/package-feed
           if ($LASTEXITCODE -ne 0) { throw 'Release catalog generation failed.' }
-          python packaging/feed/generate_chocolatey.py package-feed/catalog.json choco-src
+          python packaging/feed/collect.py --spt-only --out windows-feeds/windows-packages
+          if ($LASTEXITCODE -ne 0) { throw 'SPT-only catalog generation failed.' }
+          python packaging/feed/generate_chocolatey.py windows-feeds/package-feed/catalog.json choco-src
           if ($LASTEXITCODE -ne 0) { throw 'Chocolatey source generation failed.' }
       - name: Pack and index Chocolatey packages
         shell: pwsh
@@ -100,18 +102,32 @@ jobs:
           $cfg = Join-Path $env:RUNNER_TEMP 'mariana-sleet.json'
           @{ sources = @(@{
             name = 'mariana'; type = 'local'
-            path = Join-Path $PWD 'package-feed/chocolatey'
+            path = Join-Path $PWD 'windows-feeds/package-feed/chocolatey'
             baseURI = 'https://supermarsx.github.io/ssh-perma-tunnel/package-feed/chocolatey/'
           }) } | ConvertTo-Json -Depth 5 | Set-Content -Path $cfg -Encoding utf8
           & (Join-Path $tool 'sleet.exe') push $packages -c $cfg -s mariana
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path package-feed/chocolatey/index.json)) {
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path windows-feeds/package-feed/chocolatey/index.json)) {
             throw 'Could not build the static NuGet v3 feed.'
           }
-          Copy-Item $packages package-feed/nupkg -Recurse
+          Copy-Item $packages windows-feeds/package-feed/nupkg -Recurse
+          $spt = @(Get-ChildItem $packages -Filter 'mariana.spt.*.nupkg' -File)
+          if ($spt.Count -ne 1) { throw 'Expected exactly one SPT package.' }
+          $sptCfg = Join-Path $env:RUNNER_TEMP 'spt-sleet.json'
+          @{ sources = @(@{
+            name = 'spt'; type = 'local'
+            path = Join-Path $PWD 'windows-feeds/windows-packages/chocolatey'
+            baseURI = 'https://supermarsx.github.io/ssh-perma-tunnel/windows-packages/chocolatey/'
+          }) } | ConvertTo-Json -Depth 5 | Set-Content -Path $sptCfg -Encoding utf8
+          & (Join-Path $tool 'sleet.exe') push $spt[0].FullName -c $sptCfg -s spt
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path windows-feeds/windows-packages/chocolatey/index.json)) {
+            throw 'Could not build the independent SPT feed.'
+          }
+          New-Item -ItemType Directory windows-feeds/windows-packages/nupkg | Out-Null
+          Copy-Item $spt[0].FullName windows-feeds/windows-packages/nupkg
       - uses: actions/upload-artifact@v7
         with:
           name: windows-package-feed
-          path: package-feed/
+          path: windows-feeds/
           if-no-files-found: error
 
   build:
@@ -154,7 +170,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: windows-package-feed
-          path: docs-book/book/package-feed
+          path: docs-book/book
 
       # Configure Pages (emits the base_path the build was rendered against) and
       # upload the rendered site as the Pages artifact consumed by `deploy`.
@@ -210,4 +226,15 @@ jobs:
             if ($LASTEXITCODE -ne 0 -or -not ($found | Select-String -Quiet -Pattern "^$([Regex]::Escape($id))\|")) {
               throw "Chocolatey did not find $id on the hosted feed."
             }
+          }
+          $sptBase = 'https://supermarsx.github.io/ssh-perma-tunnel/windows-packages'
+          $sptCatalog = Invoke-RestMethod "$sptBase/catalog.json"
+          if (@($sptCatalog.packages).Count -ne 1 -or $sptCatalog.packages[0].id -ne 'Mariana.spt') {
+            throw 'The separate SPT feed must contain only SPT.'
+          }
+          $sptSearch = choco search --source "$sptBase/chocolatey/index.json" --limit-output
+          if ($LASTEXITCODE -ne 0) { throw 'Native Chocolatey search for SPT failed.' }
+          $hits = @($sptSearch | Where-Object { $_ -match '^[^|]+\|[^|]+$' })
+          if ($hits.Count -ne 1 -or $hits[0] -notmatch '^mariana\.spt\|') {
+            throw "Unexpected package set in the SPT feed: $($hits -join ', ')."
           }

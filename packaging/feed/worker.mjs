@@ -1,5 +1,5 @@
 // Read-only WinGet REST v1.4 adapter. No request can select the upstream URL.
-const FEED = 'https://supermarsx.github.io/ssh-perma-tunnel/package-feed/catalog.json';
+const FEED = 'https://supermarsx.github.io/ssh-perma-tunnel/windows-packages/catalog.json';
 const ID = /^[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9][A-Za-z0-9-]*)+$/;
 const VER = /^[0-9][A-Za-z0-9.+_-]{0,63}$/;
 const GUID = /^\{[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\}$/i;

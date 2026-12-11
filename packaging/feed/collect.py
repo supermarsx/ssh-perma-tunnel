@@ -99,7 +99,7 @@ def normalize(repo, release):
     }, None
 
 
-def landing(catalog):
+def landing(catalog, base_url, title):
     e = html.escape
     packages = "".join(
         f"<li><strong>{e(p['name'])}</strong> {e(p['version'])} "
@@ -110,23 +110,24 @@ def landing(catalog):
     unavailable = "".join(f"<li>{e(p['name'])}: {e(p['reason'])}</li>" for p in catalog["unavailable"])
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mariana’s Windows packages</title>
+<title>{e(title)}</title>
 <style>body{{font:1rem/1.6 system-ui,sans-serif;max-width:48rem;margin:auto;padding:2rem;color:#172135;background:#f8fafc}}
 a{{color:#1149a5}}pre{{overflow:auto;padding:1rem;background:#edf2f7;border-radius:.4rem}}li{{margin:.45rem 0}}</style>
-<h1>Mariana’s Windows packages</h1>
+<h1>{e(title)}</h1>
 <p>Built from public GitHub releases. Native downloads are pinned to their release SHA-256 digests.</p>
 <h2>Chocolatey 2.0+</h2>
-<pre>choco source add --name=mariana --source=https://supermarsx.github.io/ssh-perma-tunnel/package-feed/chocolatey/index.json</pre>
-<p>Install with <code>choco install &lt;package-id&gt; --source=https://supermarsx.github.io/ssh-perma-tunnel/package-feed/chocolatey/index.json</code>.
+<pre>choco source add --name=mariana --source={e(base_url)}/chocolatey/index.json</pre>
+<p>Install with <code>choco install &lt;package-id&gt; --source={e(base_url)}/chocolatey/index.json</code>.
 See the project repository for exact package names and WinGet source deployment.</p>
 <h2>Available releases</h2><ul>{packages}</ul>
-<h2>Not yet published</h2><ul>{unavailable}</ul>
+{("<h2>Not yet published</h2><ul>" + unavailable + "</ul>") if unavailable else ""}
 <p><a href="catalog.json">Machine-readable catalog</a></p></html>"""
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--spt-only", action="store_true", help="Limit the catalog to SPT")
     parser.add_argument("--fixtures", type=Path, help="Local GitHub release JSON named by repo")
     args = parser.parse_args()
     packages, unavailable = [], []
@@ -136,8 +137,9 @@ def main():
         file = args.fixtures / f"{repo}.json"
         return json.loads(file.read_text())
     try:
+        projects = ("ssh-perma-tunnel",) if args.spt_only else PROJECTS
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-            for repo, release in zip(PROJECTS, pool.map(fetch, PROJECTS), strict=True):
+            for repo, release in zip(projects, pool.map(fetch, projects), strict=True):
                 package, pending = normalize(repo, release)
                 if package:
                     packages.append(package)
@@ -146,7 +148,11 @@ def main():
         catalog = {"packages": packages, "unavailable": unavailable}
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "catalog.json").write_text(json.dumps(catalog, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        (args.out / "index.html").write_text(landing(catalog), encoding="utf-8")
+        slug = "windows-packages" if args.spt_only else "package-feed"
+        title = "SPT Windows packages" if args.spt_only else "Mariana’s Windows packages (legacy)"
+        (args.out / "index.html").write_text(landing(
+            catalog, f"https://supermarsx.github.io/ssh-perma-tunnel/{slug}", title
+        ), encoding="utf-8")
     except (ValueError, OSError) as exc:
         sys.exit(f"Feed not refreshed: {exc}")
 
