@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="217" height="34" viewBox="0 0 217 34">
-  <title>50 compatibility scenarios</title>
-  <rect x=".5" y=".5" width="216" height="33" rx="4" fill="#10251f" stroke="#34715d"/>
-  <g fill="none" stroke="#66f2bb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="13" y="10" width="14" height="14" rx="2"/>
-    <path d="m16.5 17 2.1 2.1 4.7-4.8"/>
-  </g>
-  <text x="35" y="21.8" fill="#eafff6" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="650">50 compatibility scenarios</text>
-</svg>

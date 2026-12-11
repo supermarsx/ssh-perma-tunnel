@@ -1,0 +1,45 @@
+/* Match the flat playground controls using the active mdBook theme. */
+.spt-playground-actions {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: .55rem;
+    margin: 0 0 1.15rem;
+}
+
+.content .spt-playground-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .55em;
+    min-height: 44px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: .5em .8em;
+    border: 1px solid var(--quote-border);
+    border-radius: 2px;
+    background: var(--table-alternate-bg);
+    color: var(--fg);
+    font-size: .92em;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.content .spt-playground-action-primary {
+    border-color: var(--links);
+    background: var(--quote-bg);
+    font-weight: 650;
+}
+
+.content .spt-playground-action .fa { color: var(--links); }
+
+.content .spt-playground-action:hover,
+.content .spt-playground-action:focus-visible {
+    border-color: var(--links);
+    text-decoration: underline;
+}
+
+.content .spt-playground-action:focus-visible {
+    outline: 2px solid var(--links);
+    outline-offset: 3px;
+}

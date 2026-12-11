@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="138" height="34" viewBox="0 0 138 34">
-  <title>Try playground</title>
-  <rect x=".5" y=".5" width="137" height="33" rx="4" fill="#10251f" stroke="#34715d"/>
-  <g fill="none" stroke="#66f2bb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="11.5" y="10.5" width="17" height="13" rx="2"/>
-    <path d="m15 14 2.8 3-2.8 3m5.5 0h3.8"/>
-  </g>
-  <text x="35" y="21.8" fill="#eafff6" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="650">Try playground</text>
-</svg>

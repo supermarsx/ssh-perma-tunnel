@@ -9,6 +9,7 @@ src = "src"
 edition = "2021"
 
 [output.html]
+additional-css = ["theme/playground-cta.css"]
 default-theme = "navy"
 preferred-dark-theme = "navy"
 git-repository-url = "https://github.com/supermarsx/ssh-perma-tunnel"

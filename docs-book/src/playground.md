@@ -1,7 +1,9 @@
 # Interactive Playground
 
-[![Try playground](assets/try-playground.svg)](demo/index.html)
-[![50 compatibility scenarios](assets/compatibility-scenarios.svg)](demo/compatibility.html)
+<nav class="spt-playground-actions" aria-label="Interactive SPT demos">
+  <a class="spt-playground-action spt-playground-action-primary" href="demo/index.html"><i class="fa fa-terminal" aria-hidden="true"></i>Try playground</a>
+  <a class="spt-playground-action" href="demo/compatibility.html"><i class="fa fa-check-square-o" aria-hidden="true"></i>50 compatibility scenarios</a>
+</nav>
 
 - **Terminal:** Edit a sample SPT configuration, validate it, start a local TCP forward, and simulate a disconnect and recovery.
 - **Compatibility:** See what fits, what requires a compatible SSH server or a specific build, and where SPT is not the right tool.

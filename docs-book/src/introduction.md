@@ -1,7 +1,9 @@
 # Introduction
 
-[![Try playground](assets/try-playground.svg)](demo/index.html)
-[![50 compatibility scenarios](assets/compatibility-scenarios.svg)](demo/compatibility.html)
+<nav class="spt-playground-actions" aria-label="Interactive SPT demos">
+  <a class="spt-playground-action spt-playground-action-primary" href="demo/index.html"><i class="fa fa-terminal" aria-hidden="true"></i>Try playground</a>
+  <a class="spt-playground-action" href="demo/compatibility.html"><i class="fa fa-check-square-o" aria-hidden="true"></i>50 compatibility scenarios</a>
+</nav>
 
 **`spt`** (`ssh-perma-tunnel`) is a single Rust command-line tool that
 establishes and maintains **permanent SSH tunnels** — local, remote (reverse),

@@ -1,7 +1,7 @@
 # ssh-perma-tunnel (`spt`)
 
-[![Try playground](docs-book/src/assets/try-playground.svg)](https://supermarsx.github.io/ssh-perma-tunnel/demo/)
-[![50 compatibility scenarios](docs-book/src/assets/compatibility-scenarios.svg)](https://supermarsx.github.io/ssh-perma-tunnel/demo/compatibility.html)
+[![Try playground](https://img.shields.io/badge/Try%20playground-246548?style=flat-square&logo=gnubash&logoColor=white)](https://supermarsx.github.io/ssh-perma-tunnel/demo/)
+[![50 compatibility scenarios](https://img.shields.io/badge/Compatibility-50%20scenarios-315e95?style=flat-square)](https://supermarsx.github.io/ssh-perma-tunnel/demo/compatibility.html)
 
 [![CI](https://github.com/supermarsx/ssh-perma-tunnel/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/supermarsx/ssh-perma-tunnel/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](license.md)
