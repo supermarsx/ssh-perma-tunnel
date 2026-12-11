@@ -47,6 +47,9 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
+          pull: true
+          # Refresh the runtime apt layer on every scan, keeping builder cache.
+          no-cache-filters: runtime
           load: true
           push: false
           tags: spt:ci

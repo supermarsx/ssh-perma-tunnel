@@ -69,8 +69,15 @@ jobs:
         with:
           tool: mdbook@${{ env.MDBOOK_VERSION }}
 
+      - name: Test the browser playground models
+        run: node --test docs-book/tests/*.test.mjs
+
       - name: Build the book
-        run: mdbook build docs-book
+        run: |
+          mdbook build docs-book
+          for file in demo/index.html demo/terminal.mjs demo/terminal-model.mjs demo/compatibility.html; do
+            test -s "docs-book/book/$file" || { echo "::error::Missing deployed asset: $file"; exit 1; }
+          done
 
       # Configure Pages (emits the base_path the build was rendered against) and
       # upload the rendered site as the Pages artifact consumed by `deploy`.

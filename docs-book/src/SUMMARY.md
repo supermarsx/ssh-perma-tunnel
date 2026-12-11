@@ -8,6 +8,7 @@
 - [Comparison with Other Tools](comparison.md)
 - [Installation](installation.md)
 - [Quick Start](quick-start.md)
+- [Interactive Playground](playground.md)
 
 # Configuration
 

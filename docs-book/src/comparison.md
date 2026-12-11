@@ -178,7 +178,7 @@ case, and `spt` is overkill for it. `spt` pays off when you have *many* forwards
 need failover or alerting, must keep secrets out of plaintext, or want a single
 declarative source of truth across a fleet.
 
-## vs PuTTY / KiTTY / MobaXterm / Bitvise
+## vs PuTTY / KiTTY / MobaXterm
 
 On Windows the tunnelling story has historically run through GUI clients, and
 they are good at what they do. **PuTTY** is the reference Windows SSH client: a
@@ -189,10 +189,8 @@ niceties PuTTY lacks — automatic reconnection, session folders, portable
 configuration, and scripted logins — which makes it a real competitor for
 "keep a tunnel up" on a Windows desktop. **MobaXterm** wraps a tabbed terminal, an
 X server, an embedded toolbox, and a graphical tunnel manager into one polished
-package that many Windows admins live in all day. **Bitvise SSH Client**
-(formerly Tunnelier) is a particularly strong forwarding client: static and
-dynamic port forwarding, an integrated FTP-to-SFTP bridge, auto-reconnect, and a
-matching server product for the far end.
+package that many Windows admins live in all day. For Bitvise's separate client
+and server products, see the [Bitvise comparison](#vs-bitvise-ssh-client-and-ssh-server).
 
 Where these part company with `spt` is model and target audience. They are
 GUI-first, interactive, desktop-oriented, and (KiTTY, PuTTY, MobaXterm) largely
@@ -210,11 +208,38 @@ Windows specifically.
 
 **When to pick a GUI client instead:** interactive Windows administration, users
 who want a terminal and a tunnel manager in one window, occasional or
-desk-bound forwards, X11 forwarding, or shops standardised on Bitvise/MobaXterm
+desk-bound forwards, X11 forwarding, or shops standardised on MobaXterm
 tooling. For an engineer at a desk who wants to open a couple of tunnels and see a
 terminal, PuTTY/KiTTY/MobaXterm is a better fit than a config-driven daemon. `spt`
 earns its place when the forward has to run on a server with no one watching,
 reconnect itself, and report into monitoring.
+
+## vs Bitvise SSH Client and SSH Server
+
+Bitvise has two products that answer different questions. [Bitvise SSH Client](https://bitvise.com/ssh-client)
+is a free Windows client for terminal sessions, graphical SFTP and SSH forwarding.
+It is not GUI-only: its `stnlc` tunnelling client supports scripting, and Bitvise
+documents [running the client as a Windows service](https://bitvise.com/ssh-client-as-windows-service).
+[Bitvise SSH Server](https://bitvise.com/ssh-server) is the Windows endpoint that
+accepts SSH connections. It is not a substitute for the client that keeps a
+forward alive. [Personal Edition has non-commercial personal-use limits](https://bitvise.com/ssh-server-license).
+
+| What you need | Bitvise SSH Client | Bitvise SSH Server | spt |
+|---|---|---|---|
+| A Windows terminal, graphical file transfer, or SFTP drive mapping | Designed for it | Can host the SSH/SFTP endpoint | SFTP tools and mounts; no interactive terminal |
+| Local, remote, or dynamic forwarding | Yes; GUI profiles and scriptable `stnlc` | Server-side authorization; supports centrally configured forwarding with Bitvise clients | Named forwards in validated TOML |
+| An unattended Windows tunnel | Yes; use `stnlc` with a Windows service wrapper | Hosts incoming SSH; not the outbound tunnel client | Native Windows service integration and supervisor |
+| One tunnel-supervision model across Linux, macOS, and Windows | Windows only | Windows only | Shared TOML, endpoint failover, health checks, and metrics |
+| An SSH/SFTP server on Windows | No | Designed for it | Not a general-purpose SSH2/SFTP server |
+
+**Pick Bitvise SSH Client** for a Windows-first desktop workflow or for a
+Windows-only tunnel where its service setup is enough. **Pick Bitvise SSH
+Server** if Windows is the endpoint that must accept SSH/SFTP sessions.
+**Pick spt** when operators want to supervise forwards from the same
+config across platforms, with endpoint failover and observable health.
+spt can be the client to a Bitvise SSH Server over SSH2 where the configured
+authentication and forwarding are permitted; this is protocol compatibility,
+not a claim that every Bitvise-specific feature has been tested.
 
 ## vs sshuttle
 

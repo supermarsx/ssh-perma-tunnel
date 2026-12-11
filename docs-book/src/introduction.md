@@ -58,7 +58,7 @@ tooling.
 ## How to read this book
 
 - New here? Start with the [Architecture Overview](architecture.md), then
-  [Installation](installation.md) and [Quick Start](quick-start.md).
+  [Installation](installation.md) and [Quick Start](quick-start.md). To try the workflow first, open the [Interactive Playground](playground.md).
 - Writing config? The [Configuration Overview](configuration-overview.md)
   explains structure and precedence; the
   [Configuration Reference](configuration-reference.md) documents every table

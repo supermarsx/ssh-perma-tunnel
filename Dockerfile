@@ -108,7 +108,10 @@ ARG SPT_GID=65532
 #   - tini:               clean PID-1 signal forwarding / zombie reaping.
 # Then create a non-root system user and the config/state dirs it owns.
 # apt lists are removed to keep the layer (and CVE surface) small.
+# Base image refreshes can lag Bookworm security updates. Upgrade the packages
+# already in the runtime image as well as installing the explicit dependencies.
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
         libdbus-1-3 \

@@ -103,7 +103,7 @@ fn hashed_host_dns_round_trip_consistent() {
     let key = ed25519_pub();
     let mut kh = KnownHosts::default();
     kh.add("alpha.example.org", 22, key.clone(), true);
-    kh.add("[alpha.example.org]:2222", 2222, key.clone(), true);
+    kh.add("alpha.example.org", 2222, key.clone(), true);
     // The first entry must match the default-port host on lookup.
     assert_eq!(
         kh.verify("alpha.example.org", 22, &key),

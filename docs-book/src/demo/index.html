@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SPT terminal playground</title>
+  <link rel="stylesheet" href="terminal.css">
+  <script type="module" src="terminal.mjs"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Playground">
+      <a class="brand" href="../index.html"><span>_</span> spt</a>
+      <a href="../playground.html">Documentation</a>
+      <a class="nav-cta" href="compatibility.html">30-scenario checker <span aria-hidden="true">↗</span></a>
+    </nav>
+    <header>
+      <p class="eyebrow"><span class="dot"></span> BROWSER-ONLY DEMO</p>
+      <h1>Keep a tunnel alive.</h1>
+      <p class="lead">Try SPT’s real command syntax with a sample SSH2 local TCP forward. Validate the TOML, start the supervisor, then drop and restore the simulated connection.</p>
+    </header>
+    <noscript><p>JavaScript is required for the simulation. See the <a href="../quick-start.html">real CLI quick start</a>.</p></noscript>
+    <div class="workspace">
+      <section class="pane terminal" aria-labelledby="terminal-title">
+        <div class="bar"><h2 id="terminal-title">Terminal</h2><span id="state" class="state" role="status">Stopped</span></div>
+        <div class="commands" aria-label="Sample commands">
+          <button type="button" data-command="validate">Validate</button>
+          <button type="button" data-command="run" class="primary">Start tunnel</button>
+          <button type="button" data-command="status">Status</button>
+          <button type="button" data-command="request">Test forward</button>
+          <button type="button" data-command="stop">Stop</button>
+        </div>
+        <div class="screen" id="screen" role="log" aria-label="Simulated console output" tabindex="0">
+          <p>SPT terminal playground. All output is simulated.</p>
+          <p>Start with Validate, or type a command. Use ↑ / ↓ for history.</p>
+        </div>
+        <form id="command-form">
+          <label for="command" aria-label="Demo command" aria-hidden="true">$</label>
+          <input id="command" aria-label="Demo command" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="160" placeholder="spt config validate --config spt.toml">
+          <button type="submit">Run</button>
+        </form>
+        <div class="events">
+          <button type="button" id="drop" disabled>Simulate drop</button>
+          <button type="button" id="restore" disabled>Restore network</button>
+          <button type="button" id="reset">Reset demo</button>
+        </div>
+      </section>
+      <section class="pane config" aria-labelledby="config-title">
+        <div class="bar"><h2 id="config-title">spt.toml</h2><span class="tag">SAMPLE CONFIG</span></div>
+        <p>Edit the sample profile and loopback port. Actual SPT validates the full TOML file.</p>
+        <div class="fields">
+          <label>Profile name <input id="profile" value="minimal" maxlength="40" autocapitalize="off" spellcheck="false"></label>
+          <label>Local TCP port <input id="port" inputmode="numeric" value="8080" maxlength="6" spellcheck="false"></label>
+        </div>
+        <pre id="toml" tabindex="0" aria-label="Generated configuration"></pre>
+        <div class="config-tools">
+          <button type="button" id="copy">Copy TOML</button>
+          <a href="../configuration-reference.html">Config reference</a>
+          <span id="copy-state" role="status"></span>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <p><strong>No SSH connection, shell execution, background service or network requests run from this demo.</strong> The mock endpoint and trust entry are fictional. To run SPT on your own systems, use the <a href="../quick-start.html">Quick Start</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>
