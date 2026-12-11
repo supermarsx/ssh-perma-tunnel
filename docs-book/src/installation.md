@@ -2,11 +2,11 @@
 
 `spt` ships as a single statically-linked (or dynamically-linked against minimal
 system libraries) binary named `spt`. This chapter covers every supported
-installation method for release **26.46**.
+installation method for the current release series.
 
 ## Supported platforms
 
-CI produces signed release artifacts for exactly these five targets:
+CI builds release artifacts for these five targets:
 
 | Target triple                 | Platform                        | Package formats    |
 |-------------------------------|---------------------------------|--------------------|
@@ -30,19 +30,20 @@ Two notes on absent targets:
 
 - **No macOS Intel (`x86_64-apple-darwin`) artifact.** That runner was retired.
   The macOS artifact is arm64 only, packaged as a `universal`-named file for
-  path stability. Rosetta 2 on Intel Macs can run arm64 binaries, but the
-  artifact is not a true fat binary.
+  path stability, not because it contains an Intel binary. Rosetta 2 does
+  not run Apple Silicon binaries on Intel Macs.
 
 ## Installing from a release artifact
 
 Download from the [GitHub Releases page](https://github.com/supermarsx/ssh-perma-tunnel/releases).
-Substitute `26.46` for the version token in all examples below.
+Use the exact asset filename shown on the release page. Native filenames use
+the full package version (for example `0.26.58`), while tags omit the leading `0.`.
 
 ### Linux — deb
 
 ```sh
-sudo apt install ./spt_26.46_amd64.deb       # x86_64
-sudo apt install ./spt_26.46_arm64.deb       # aarch64
+sudo apt install ./spt_0.26.58-1_amd64.deb       # x86_64
+sudo apt install ./spt_0.26.58-1_arm64.deb       # aarch64
 ```
 
 The package installs:
@@ -61,15 +62,15 @@ sudo systemctl enable --now spt.service
 ### Linux — rpm
 
 ```sh
-sudo dnf install ./spt-26.46-1.x86_64.rpm   # x86_64
-sudo dnf install ./spt-26.46-1.aarch64.rpm  # aarch64
+sudo dnf install ./spt-0.26.58-1.x86_64.rpm   # x86_64
+sudo dnf install ./spt-0.26.58-1.aarch64.rpm  # aarch64
 ```
 
 The rpm layout mirrors the deb: binary, systemd unit, and seeded config.
 
 ### macOS — pkg
 
-Run the installer package (`spt-26.46.pkg`). It places the binary at
+Run the installer package (`spt-0.26.58-universal.pkg`). It places the binary at
 `/usr/local/bin/spt` and installs a LaunchDaemon plist at
 `/Library/LaunchDaemons/com.mariana.spt.plist`. Load it:
 
@@ -97,21 +98,52 @@ for updates, and uninstall through Windows Installed Apps. Use the ZIP if you
 want to extract the binary without installing it. Reopen your shell after
 installing; if `spt` is not on PATH, invoke it from the install directory.
 
-### Community package managers
+### Package managers
 
-These are community-maintained or alpha-stage; they are not the primary release
-channel but are convenient once accepted upstream:
+The project maintains a Homebrew tap and Scoop bucket in the official GitHub
+repository. Both install checksummed release binaries. Neither registers a
+background service automatically.
 
-| Manager | Command |
-|---------|---------|
-| Homebrew (macOS / Linux) | `brew install Mariana/tap/spt` |
-| Scoop (Windows) | `scoop bucket add spt https://github.com/supermarsx/scoop-spt && scoop install spt` |
-| AUR (Arch Linux, source) | `yay -S spt` |
-| AUR (Arch Linux, binary) | `yay -S spt-bin` |
-| winget (Windows) | `winget install Mariana.spt` |
-| Snap | `sudo snap install spt` |
-| Flatpak | `flatpak install flathub io.spt.spt` |
-| Nix | `nix-env -iA nixpkgs.spt` (once in nixpkgs) |
+**Homebrew (Apple Silicon):**
+
+```sh
+brew tap supermarsx/spt https://github.com/supermarsx/ssh-perma-tunnel
+brew install supermarsx/spt/spt
+```
+
+**Scoop (Windows x64 and ARM64):**
+
+```powershell
+scoop bucket add spt https://github.com/supermarsx/ssh-perma-tunnel
+scoop install spt/spt
+```
+
+**Chocolatey and WinGet (Windows x64 and ARM64):** The project ships local
+package inputs, not public catalog entries. Use the
+[package-manager manifests on GitHub](https://github.com/supermarsx/ssh-perma-tunnel/tree/main/packaging/catalog)
+or the matching package-manager manifests ZIP when available on a release.
+In an elevated PowerShell, from a checkout:
+
+```powershell
+Push-Location packaging/catalog/chocolatey
+choco pack
+Pop-Location
+```
+
+Then run `choco install spt --version <version> --source "<absolute path to packaging/catalog/chocolatey>"`,
+using the version shown by `choco pack`. For WinGet, use
+`winget validate --manifest packaging/catalog/winget`. If local manifest
+installs are already allowed by your Windows policy, you can then run
+`winget install --manifest packaging/catalog/winget`. Otherwise use the MSI
+download rather than changing the policy just for this package.
+
+**Debian/Ubuntu and Fedora/RHEL-family:** Download the matching release package
+and use `apt install ./<file>.deb` or `dnf install ./<file>.rpm`. SPT does not
+operate an APT or DNF repository.
+
+AUR, Snap, Flatpak and Nix definitions remain source recipes, not verified public
+install channels. In particular, the AUR package named `spt` is a different
+project; do not install it for SSH Permanent Tunnel.
 
 ## Docker
 

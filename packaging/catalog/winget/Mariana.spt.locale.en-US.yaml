@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: Mariana.spt
+PackageVersion: "0.26.58"
+PackageLocale: en-US
+Publisher: Mariana
+PackageName: spt
+PackageUrl: https://github.com/supermarsx/ssh-perma-tunnel
+License: MIT
+LicenseUrl: https://github.com/supermarsx/ssh-perma-tunnel/blob/main/license.md
+ShortDescription: "Permanent SSH/SSH3 tunnels with automatic reconnect and service integration"
+Moniker: spt
+ReleaseNotesUrl: https://github.com/supermarsx/ssh-perma-tunnel/releases/tag/26.58
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

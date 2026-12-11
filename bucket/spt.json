@@ -1,0 +1,19 @@
+{
+  "version": "0.26.58",
+  "description": "Permanent SSH/SSH3 tunnels with automatic reconnect and service integration",
+  "homepage": "https://github.com/supermarsx/ssh-perma-tunnel",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.58/spt-0.26.58-x86_64-pc-windows-msvc.zip",
+      "hash": "12a184cf76395638f68f8ba79fa1a34dd91c7bd08014833cf039ef9af8a4d73e",
+      "extract_dir": "spt-0.26.58-x86_64-pc-windows-msvc"
+    },
+    "arm64": {
+      "url": "https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.58/spt-0.26.58-aarch64-pc-windows-msvc.zip",
+      "hash": "752c5f82c377647ff4801bf5485fac6510633b5cc1c86a1fa396e6128d312959",
+      "extract_dir": "spt-0.26.58-aarch64-pc-windows-msvc"
+    }
+  },
+  "bin": "spt.exe"
+}

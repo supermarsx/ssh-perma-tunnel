@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: Mariana.spt
+PackageVersion: "0.26.58"
+InstallerType: msi
+Scope: machine
+UpgradeBehavior: install
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.58/spt-0.26.58-x86_64-pc-windows-msvc.msi
+    InstallerSha256: 0E62ED118AEAB49823EA6601B93DE3DD2AECAEC929EAB82AF8B5B50F38F20127
+  - Architecture: arm64
+    InstallerUrl: https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.58/spt-0.26.58-aarch64-pc-windows-msvc.msi
+    InstallerSha256: A8F28909AE5AD93CFA52E40D59A2762A80A2270F9E99E5D1A51CBDE11733A50E
+ManifestType: installer
+ManifestVersion: 1.6.0

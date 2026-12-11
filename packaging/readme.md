@@ -11,59 +11,23 @@ CLI surface. The newer entries (homebrew, scoop, AUR, snap, flatpak, winget,
 nix) are templated manifests that a release script fills in after artifacts
 have been uploaded.
 
-## Status matrix
+## What users can install
 
-| Format    | Path                                  | Status                | Hosted on                  |
-|-----------|---------------------------------------|-----------------------|----------------------------|
-| deb       | `packaging/deb/`                      | stable (built in CI)  | GitHub Releases            |
-| rpm       | `packaging/rpm/`                      | stable (built in CI)  | GitHub Releases            |
-| msi       | `packaging/msi/`                      | stable (built in CI)  | GitHub Releases            |
-| pkg       | `packaging/pkg/`                      | stable (built in CI)  | GitHub Releases            |
-| Homebrew  | `packaging/homebrew/spt.rb`           | community-maintained  | tap (later: homebrew-core) |
-| Scoop     | `packaging/scoop/spt.json`            | community-maintained  | bucket (later: ScoopInstaller/Main) |
-| AUR       | `packaging/aur/PKGBUILD`              | community-maintained  | aur.archlinux.org/spt      |
-| AUR (bin) | `packaging/aur/PKGBUILD-bin`          | community-maintained  | aur.archlinux.org/spt-bin  |
-| Snap      | `packaging/snap/snapcraft.yaml`       | alpha                 | snapcraft.io               |
-| Flatpak   | `packaging/flatpak/io.spt.spt.yaml`   | alpha                 | Flathub                    |
-| winget    | `packaging/winget/spt.yaml`           | alpha                 | microsoft/winget-pkgs      |
-| Nix       | `packaging/nix/default.nix`           | alpha                 | nixpkgs / overlay          |
+| Channel | Location | Availability |
+|---------|----------|--------------|
+| Debian / Ubuntu and Fedora / RHEL-family | GitHub Releases | Download the correct `.deb` or `.rpm`, then install with `apt` or `dnf`. No distro repo. |
+| MSI, Setup EXE, ZIP and macOS PKG | GitHub Releases | Download the matching artifact where listed. |
+| Homebrew | [Formula/spt.rb](../Formula/spt.rb) | Project tap, macOS Apple Silicon. Not Homebrew Core. |
+| Scoop | [bucket/spt.json](../bucket/spt.json) | Project bucket, Windows x64 and ARM64. Not Scoop Main. |
+| Chocolatey | [catalog/chocolatey](catalog/chocolatey) | Run `choco pack` locally. Not listed in the community catalog. |
+| WinGet | [catalog/winget](catalog/winget) | Local manifests for x64 and ARM64. Not listed in Microsoft’s catalog. |
+| AUR, Snap, Flatpak and Nix | In-tree source recipes | Not verified as public SPT listings. The AUR name `spt` is already used by another project. |
 
-"Alpha" means the manifest is shipped in-tree and validated, but the
-package has not yet been accepted by the upstream registry. "Community-
-maintained" means a tap/bucket/AUR entry exists but is not part of the
-canonical core distro repos.
-
-## End-user installation
-
-```bash
-# Homebrew (macOS / Linux)
-brew install Mariana/tap/spt
-
-# Scoop (Windows)
-scoop bucket add spt https://github.com/supermarsx/scoop-spt
-scoop install spt
-
-# AUR (Arch Linux)
-yay -S spt          # source build
-yay -S spt-bin      # pre-built binary
-
-# Snap
-sudo snap install spt
-
-# Flatpak
-flatpak install flathub io.spt.spt
-
-# winget (Windows)
-winget install Mariana.spt
-
-# Nix
-nix-env -iA nixpkgs.spt        # once accepted into nixpkgs
-nix-build packaging/nix        # in-tree build
-```
-
-`deb`, `rpm`, `msi`, and `pkg` artifacts are attached directly to each
-GitHub Release; install them with the OS-native tool (`apt`, `dnf`,
-`msiexec`, `installer`).
+See the [installation guide](https://supermarsx.github.io/ssh-perma-tunnel/installation.html#package-managers)
+for commands. Release CI uses [the release renderer](../scripts/release/render-package-managers.py)
+to refresh the tap, bucket, and local inputs from checksummed native packages.
+The source definitions below are maintainer inputs and legacy templates, not
+installable catalog entries.
 
 ## Placeholders
 
@@ -89,11 +53,10 @@ them after uploading artifacts to a GitHub Release.
 | `<SHA256_SRC_TAR>`     | AUR (source), flatpak                                            | `sha256sum v<VERSION>.tar.gz` (GitHub source archive)                      |
 | `<NIX_HASH>`           | nix                                                              | `nix-prefetch-github Mariana ssh-perma-tunnel --rev v<VERSION>`            |
 
-> **Gap:** `scripts/release/` does not yet substitute these placeholders in
-> the homebrew/scoop/AUR/snap/flatpak/winget/nix manifests. The current
-> CI release flow only produces and uploads the binary artifacts. Add a
-> step (e.g. `scripts/release/update-packaging.sh`) that, after the
-> Release is created:
+> **Remaining template work:** the release renderer produces separate Homebrew,
+> Scoop, Chocolatey and WinGet catalog files. It does not publish to external
+> package indexes or render the AUR, Snap, Flatpak or Nix templates. A future
+> publisher for those managers would, after the release is created:
 >
 > 1. Downloads SHA256SUMS from the Release.
 > 2. Runs `sed`/`yq` substitutions against each templated file in

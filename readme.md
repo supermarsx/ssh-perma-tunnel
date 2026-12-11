@@ -62,6 +62,11 @@ Download the latest release from
 | Windows (x64 and ARM64) | Setup EXE, standalone MSI, and portable ZIP |
 | Docker | `ghcr.io/supermarsx/spt:<version>` |
 
+Install with the project's [Homebrew tap or Scoop bucket](https://supermarsx.github.io/ssh-perma-tunnel/installation.html#package-managers),
+or use [local Chocolatey and WinGet manifests](packaging/catalog) on Windows.
+Linux users can install the downloaded `.deb` with `apt` or `.rpm` with `dnf`.
+Chocolatey and WinGet public catalog listings are not available yet.
+
 Package-specific verification and install notes live in
 [docs/installation.md](docs/installation.md).
 

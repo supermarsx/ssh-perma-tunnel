@@ -789,6 +789,14 @@ jobs:
       - name: Generate and validate release SBOMs
         shell: bash
         run: bash scripts/sbom/gen-sbom.sh
+      - name: Render package-manager manifests from native artifacts
+        shell: bash
+        run: |
+          dist="dist/${RELEASE_CARGO_VERSION}"
+          python3 scripts/release/render-package-managers.py \
+            --tag "${RELEASE_TAG}" --version "${RELEASE_CARGO_VERSION}" \
+            --dist "$dist" --catalog-root . \
+            --bundle "$dist/spt-${RELEASE_CARGO_VERSION}-package-manager-manifests.zip"
       - name: Generate checksums
         shell: bash
         env:
@@ -845,6 +853,7 @@ jobs:
           # [skip ci] is REQUIRED: this bump commit is pushed back to main, and
           # without it the new push would re-run CI and cut another release —
           # an infinite release loop.
+          git add Formula/spt.rb bucket/spt.json packaging/catalog
           git commit -m "release: ${TAG} [skip ci]" || true
           git tag -a "${TAG}" -m "spt ${TAG}"
           # --atomic: push the branch ref and the tag ref in a single
