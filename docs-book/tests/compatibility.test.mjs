@@ -49,3 +49,9 @@ test('distinguishes jump-host chaining from composing two SPT supervisors', () =
   assert.match(chains[0].requirement, /do not need to run SPT/);
   assert.match(chains[1].requirement, /Monitor both legs/);
 });
+
+test('finds SBOM support and distinguishes it from a vulnerability scan', () => {
+  const cases = findScenarios({ query: 'spdx cyclonedx', category: 'deployment' });
+  assert.equal(cases.length, 1);
+  assert.match(cases[0].requirement, /different questions/);
+});

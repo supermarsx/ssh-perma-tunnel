@@ -47,12 +47,13 @@ Tag = <YY>.<N>                   (bare, no `v` prefix — e.g. 26.1, 26.2, ..., 
       to compute the bare `YY.N` tag,
    3. refuses to proceed if `YY.N` already exists on the remote
       (printing `::error::<YY.N> already exists`),
-   4. generates `dist/<tag>/CHANGELOG-fragment.md`, checksums, optional
-      minisign signatures, SBOM, and the release manifest,
+   4. generates the release notes and validates the CycloneDX JSON/XML, SPDX JSON,
+      and target-specific SBOMs before computing checksums or optional signatures;
+      then verifies the SBOM digests against the release manifest,
    5. commits the `Cargo.toml` bump and pushes the bare annotated tag,
    6. creates the GitHub Release with `gh release create --target main`,
    7. multi-arch `docker buildx push`es `ghcr.io/<owner>/spt:<YY.N>` and
-      `:latest`.
+      `:latest` with OCI SBOM and provenance attestations.
 
 The whole thing is unattended.
 

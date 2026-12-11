@@ -110,14 +110,26 @@ classify() {
   local lower=${f,,}
   case "$lower" in
     # ---- SBOMs ----
-    *.cdx.json|*-cyclonedx*.json|*sbom*.json)
-      printf 'sbom|cyclonedx-json||||application/vnd.cyclonedx+json'; return ;;
-    *.cdx.xml|*-cyclonedx*.xml|*sbom*.xml)
-      printf 'sbom|cyclonedx-xml||||application/vnd.cyclonedx+xml'; return ;;
+    # Short platform names keep release SBOMs out of old self-updaters'
+    # substring match for a binary's full Rust target triple.
+    sbom-linux-x64.cdx.json)
+      printf 'sbom|cyclonedx-json|x86_64-unknown-linux-gnu|linux|amd64|application/vnd.cyclonedx+json'; return ;;
+    sbom-linux-arm64.cdx.json)
+      printf 'sbom|cyclonedx-json|aarch64-unknown-linux-gnu|linux|arm64|application/vnd.cyclonedx+json'; return ;;
+    sbom-macos-arm64.cdx.json)
+      printf 'sbom|cyclonedx-json|aarch64-apple-darwin|macos|arm64|application/vnd.cyclonedx+json'; return ;;
+    sbom-windows-x64.cdx.json)
+      printf 'sbom|cyclonedx-json|x86_64-pc-windows-msvc|windows|amd64|application/vnd.cyclonedx+json'; return ;;
+    sbom-windows-arm64.cdx.json)
+      printf 'sbom|cyclonedx-json|aarch64-pc-windows-msvc|windows|arm64|application/vnd.cyclonedx+json'; return ;;
     *.spdx.json)
       printf 'sbom|spdx-json||||application/spdx+json'; return ;;
     *.spdx)
       printf 'sbom|spdx-tag-value||||text/plain'; return ;;
+    *.cdx.json|*-cyclonedx*.json|*sbom*.json)
+      printf 'sbom|cyclonedx-json||||application/vnd.cyclonedx+json'; return ;;
+    *.cdx.xml|*-cyclonedx*.xml|*sbom*.xml)
+      printf 'sbom|cyclonedx-xml||||application/vnd.cyclonedx+xml'; return ;;
 
     # ---- Checksums / signatures ----
     sha256sums|sha512sums|b3sums)
@@ -223,9 +235,9 @@ sbom_cdx_xml=""
 sbom_spdx_json=""
 for f in "${files[@]}"; do
   case "${f,,}" in
-    *.cdx.json|*-cyclonedx*.json|*sbom*.json) sbom_cdx_json=$f ;;
-    *.cdx.xml|*-cyclonedx*.xml|*sbom*.xml)    sbom_cdx_xml=$f ;;
-    *.spdx.json)                              sbom_spdx_json=$f ;;
+    sbom.json)      sbom_cdx_json=$f ;;
+    sbom.xml)       sbom_cdx_xml=$f ;;
+    sbom.spdx.json) sbom_spdx_json=$f ;;
   esac
 done
 

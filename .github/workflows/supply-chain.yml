@@ -94,7 +94,7 @@ jobs:
       # <crate>.cdx.json; collect them into a single directory for upload.
       - name: Generate SBOMs
         run: |
-          cargo cyclonedx --format json --all --target all --all-features
+          cargo cyclonedx --format json --spec-version 1.5 --all --target all --all-features
           mkdir -p sbom
           find . -name '*.cdx.json' -not -path './target/*' -not -path './sbom/*' \
             -exec cp --parents {} sbom/ \;
@@ -106,5 +106,17 @@ jobs:
         with:
           name: cyclonedx-sbom
           path: sbom/**/*.cdx.json
+          if-no-files-found: error
+          retention-days: 90
+
+
+      - name: Validate release-format SBOM generation
+        run: bash scripts/sbom/gen-sbom.sh
+
+      - name: Upload validated release-shaped SBOMs
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-format-sboms
+          path: dist/*/sbom*
           if-no-files-found: error
           retention-days: 90

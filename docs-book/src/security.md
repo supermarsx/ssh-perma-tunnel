@@ -199,7 +199,45 @@ Categories:
 
 ## Supply chain
 
-Releases are signed; verify before installing — see [Installation](installation.md). The dependency tree is audited with `cargo deny` and `cargo audit` can be run locally against the current RustSec advisory database. `Cargo.lock` is checked in and gates `cargo test --workspace --locked` in CI.
+Verify release checksums and any published signatures before installing; see
+[Installation](installation.md#verifying-release-artifacts). The dependency tree
+is audited with `cargo deny`. `Cargo.lock` is checked in and gates locked Cargo
+builds and tests.
+
+### Software bill of materials (SBOM)
+
+The release publishes an aggregate **CycloneDX 1.5** inventory as `sbom.json`
+and `sbom.xml`, the same dependency inventory in **SPDX 2.3 JSON** as
+`sbom.spdx.json`, and five target-filtered CycloneDX JSON files:
+
+| Target | SBOM |
+| --- | --- |
+| Linux x64 | `sbom-linux-x64.cdx.json` |
+| Linux ARM64 | `sbom-linux-arm64.cdx.json` |
+| macOS Apple Silicon | `sbom-macos-arm64.cdx.json` |
+| Windows x64 | `sbom-windows-x64.cdx.json` |
+| Windows ARM64 | `sbom-windows-arm64.cdx.json` |
+
+These describe the locked `spt-bin` Cargo dependency graph, including
+transitive dependencies. They are not a scan of installed binaries or a list of
+OS packages, and a dependency inventory is not a clean vulnerability report.
+CI also keeps a separate all-features workspace inventory. The Docker scan job
+exports CycloneDX and SPDX inventories of its actual image with its image ID,
+and the published OCI image includes BuildKit SBOM and provenance attestations.
+Use the Cargo SBOMs for Rust dependencies and the image inventory for the image
+contents; one does not replace the other.
+
+The release manifest identifies the aggregate formats and target files. All
+release SBOMs are included in `SHA256SUMS` and `SHA512SUMS`; if the release
+signing key is configured they also get detached signatures. Missing, invalid,
+or mismatched SBOMs block release publication rather than being silently
+omitted.
+
+To generate and validate the same formats locally at the checked-out version:
+
+```sh
+bash scripts/sbom/gen-sbom.sh
+```
 
 ## Reporting vulnerabilities
 

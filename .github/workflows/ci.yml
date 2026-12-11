@@ -786,6 +786,9 @@ jobs:
             { echo "## [${VERSION}] - ${today}"; echo; cat "${frag}"; echo; cat changelog.md; } >changelog.md.new
             mv changelog.md.new changelog.md
           fi
+      - name: Generate and validate release SBOMs
+        shell: bash
+        run: bash scripts/sbom/gen-sbom.sh
       - name: Generate checksums
         shell: bash
         env:
@@ -797,10 +800,15 @@ jobs:
         env:
           MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
           MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
-        run: bash scripts/sign/minisign-all.sh
-      - name: Generate SBOM
-        shell: bash
-        run: bash scripts/sbom/gen-sbom.sh
+        run: |
+          if ! command -v minisign >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends minisign
+          fi
+          bash scripts/sign/minisign-all.sh
+          for bom in "dist/${RELEASE_CARGO_VERSION}"/sbom*.{json,xml}; do
+            test -s "$bom.minisig" || { echo "::error::Missing signature for $bom"; exit 1; }
+          done
       - name: Require both Windows Setup executables
         shell: bash
         run: |
@@ -814,6 +822,11 @@ jobs:
       - name: Build release manifest
         shell: bash
         run: bash scripts/release/manifest.sh
+      - name: Verify SBOM release integrity
+        shell: bash
+        run: |
+          python3 scripts/sbom/verify-release-sboms.py "dist/${RELEASE_CARGO_VERSION}" \
+            "${RELEASE_CARGO_VERSION}" --integrity
       - name: Push version-bump commit and tag
         shell: bash
         env:
@@ -852,7 +865,7 @@ jobs:
           mapfile -t assets < <(find dist -type f \( \
               -name '*.tar.gz' -o -name '*.deb' -o -name '*.rpm' -o -name '*.pkg' \
               -o -name '*.msi' -o -name '*.zip' -o -name '*-setup.exe' -o -name '*.sha256' \
-              -o -name '*.sha256sums' -o -name '*sbom*' -o -name '*.spdx.*' \
+              -o -name 'SHA256SUMS*' -o -name 'SHA512SUMS' -o -name 'B3SUMS' -o -name '*sbom*' -o -name '*.spdx.*' \
               -o -name '*.minisig' -o -name '*manifest*.json' \) | sort -u)
           echo "release assets:"; printf '  %s\n' "${assets[@]}"
           gh release create "${TAG}" \
@@ -909,6 +922,7 @@ jobs:
           docker buildx build \
             --platform linux/amd64,linux/arm64 \
             --file scripts/docker/Dockerfile \
+            --sbom=true --provenance=mode=min \
             --build-arg VERSION="${TAG}" \
             --build-arg REVISION="${GITHUB_SHA}" \
             --build-arg BUILD_DATE="${build_date}" \

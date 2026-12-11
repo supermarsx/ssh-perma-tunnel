@@ -75,6 +75,21 @@ jobs:
             | sh -s -- -b /usr/local/bin
           trivy --version
 
+      - name: Generate SBOMs for the scanned image
+        run: |
+          mkdir -p image-sbom
+          docker image inspect spt:ci --format '{{json .Id}}' > image-sbom/image-id.json
+          trivy image --format cyclonedx --output image-sbom/spt-image.cdx.json spt:ci
+          trivy image --format spdx-json --output image-sbom/spt-image.spdx.json spt:ci
+          python3 -c 'import json,pathlib; p=pathlib.Path("image-sbom"); assert json.loads((p/"spt-image.cdx.json").read_text())["components"]; assert json.loads((p/"spt-image.spdx.json").read_text())["packages"]'
+
+      - name: Upload SBOMs for the scanned image
+        uses: actions/upload-artifact@v7
+        with:
+          name: spt-container-sboms
+          path: image-sbom/
+          if-no-files-found: error
+
       - name: Trivy image scan (fail on fixable HIGH/CRITICAL)
         run: |
           trivy image \
