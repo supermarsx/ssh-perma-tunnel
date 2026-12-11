@@ -239,6 +239,22 @@ mod tests {
     }
 
     #[test]
+    fn kill_timeout_preserves_human_readable_cli_values() {
+        for (args, expected) in [
+            (vec!["spt", "kill"], 5),
+            (vec!["spt", "kill", "--timeout", "1m30s"], 90),
+        ] {
+            let cli = Cli::try_parse_from(args).unwrap();
+            let Command::Kill(kill) = cli.command else {
+                panic!("wrong command");
+            };
+            assert_eq!(kill.timeout, std::time::Duration::from_secs(expected));
+        }
+        let invalid = Cli::try_parse_from(["spt", "kill", "--timeout", "5"]).unwrap_err();
+        assert_eq!(invalid.kind(), clap::error::ErrorKind::ValueValidation);
+    }
+
+    #[test]
     fn parses_config_validate() {
         let cli = Cli::try_parse_from(["spt", "config", "validate", "--strict"]).unwrap();
         match cli.command {

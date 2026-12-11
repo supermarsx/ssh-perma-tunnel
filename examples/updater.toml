@@ -21,7 +21,7 @@ version = 1
 enabled  = true
 mode     = "warn"             # off | check | warn | auto
 schedule = "0 6 * * *"        # daily at 06:00 UTC (5-field cron)
-# interval = "12h"            # alternative: humantime duration
+# interval = "12h"            # alternative: human-readable duration
 
 # Release source. Three backends:
 #   github  - GitHub Releases API for <owner>/<repo>  (default)

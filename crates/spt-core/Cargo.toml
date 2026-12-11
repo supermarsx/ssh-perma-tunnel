@@ -24,8 +24,6 @@ thiserror = { workspace = true }
 # uses miette's `fancy` formatter (already enabled at the workspace level).
 miette = { workspace = true }
 uuid = { workspace = true }
-humantime = { workspace = true }
-humantime-serde = { workspace = true }
 bytesize = { workspace = true }
 regex = { workspace = true }
 once_cell = { workspace = true }

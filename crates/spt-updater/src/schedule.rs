@@ -1,6 +1,6 @@
 //! Cron / interval scheduler.
 //!
-//! Wraps the `cron` crate (5-field cron spec) and `humantime`-parsed
+//! Wraps the `cron` crate (5-field cron spec) and human-readable
 //! durations behind a single [`Scheduler`] type so the main loop in
 //! `lib.rs` doesn't care which one the operator picked.
 

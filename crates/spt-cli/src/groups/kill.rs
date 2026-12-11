@@ -40,6 +40,6 @@ pub struct KillCmd {
     /// Defaults to 5 seconds. Honoured on Windows
     /// (`WaitForSingleObject`); informational on Unix where `SIGTERM` is
     /// asynchronous.
-    #[arg(long, value_name = "DURATION", default_value = "5s")]
-    pub timeout: humantime::Duration,
+    #[arg(long, value_name = "DURATION", default_value = "5s", value_parser = spt_core::duration::parse_duration)]
+    pub timeout: std::time::Duration,
 }

@@ -795,7 +795,7 @@ github_channel = "stable"
 | `enabled` | `bool` | `false` | Spawn the background polling thread |
 | `mode` | `string` | `"off"` | `off`, `check`, `warn`, or `auto` → **E** on invalid; **W** `updater_auto_but_disabled` when `"auto"` without `enabled = true` |
 | `schedule` | `string` | `"0 6 * * *"` | 5-field cron expression (UTC); mutually exclusive with `interval` → **E** if both set |
-| `interval` | `duration` | absent | Humantime polling interval, e.g. `"24h"`; mutually exclusive with `schedule` |
+| `interval` | `duration` | absent | Human-readable polling interval, e.g. `"24h"`; mutually exclusive with `schedule` |
 | `source` | `string` | `"github"` | `github`, `url`, or `static` → **E** on invalid |
 | `github_repo` | `string` | `"supermarsx/ssh-perma-tunnel"` | `<owner>/<repo>` for `source = "github"` |
 | `github_channel` | `string` | `"stable"` | `stable` (skip pre-releases) or `prerelease` |

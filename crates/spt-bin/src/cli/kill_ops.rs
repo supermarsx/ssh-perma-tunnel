@@ -92,7 +92,7 @@ pub async fn run(opts: groups::kill::KillCmd) -> Result<()> {
         return Ok(());
     }
 
-    let timeout: Duration = opts.timeout.into();
+    let timeout = opts.timeout;
     let outcomes: Vec<KillOutcome> = matches
         .into_iter()
         .map(|(pid, exe)| KillOutcome {
@@ -401,7 +401,7 @@ mod tests {
             include_self: false,
             dry_run: false,
             name: Some(pattern),
-            timeout: humantime::Duration::from(Duration::from_secs(3)),
+            timeout: Duration::from_secs(3),
         };
         run(opts).await.expect("kill run");
 

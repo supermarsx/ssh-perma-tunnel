@@ -190,8 +190,6 @@ serde_json = "1"
 serde-saphyr = "2.2"
 toml = "0.8"
 toml_edit = "0.22"
-humantime = "2"
-humantime-serde = "1"
 bytesize = "1"
 serde_ignored = "0.1"
 

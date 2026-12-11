@@ -1153,7 +1153,7 @@ pub struct Updater {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub schedule: Option<String>,
 
-    /// `humantime`-parsed interval (e.g. `"24h"`, `"7d"`). Mutually
+    /// Human-readable interval (e.g. `"24h"`, `"7d"`). Mutually
     /// exclusive with [`Self::schedule`]. When both are set, the
     /// load-time validator rejects the config.
     #[serde(default, skip_serializing_if = "Option::is_none")]

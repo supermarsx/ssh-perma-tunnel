@@ -205,7 +205,7 @@ impl ForwardRunner {
                             .udp_idle_timeout
                             .as_deref()
                             .map(|s| {
-                                humantime::parse_duration(s)
+                                spt_core::duration::parse_duration(s)
                                     .map_err(|e| ForwardRunnerError::Malformed {
                                         name: name.clone(),
                                         reason: format!("udp_idle_timeout `{s}`: {e}"),
@@ -511,13 +511,15 @@ fn parse_idle_timeout(cfg: &Forward) -> Result<Option<Duration>> {
     match cfg.idle_timeout.as_deref() {
         None => Ok(None),
         Some(s) if s.trim().is_empty() => Ok(None),
-        Some(s) => humantime::parse_duration(s).map(Some).map_err(|e| {
-            ForwardRunnerError::Malformed {
-                name: cfg.name.clone(),
-                reason: format!("idle_timeout `{s}`: {e}"),
-            }
-            .into()
-        }),
+        Some(s) => spt_core::duration::parse_duration(s)
+            .map(Some)
+            .map_err(|e| {
+                ForwardRunnerError::Malformed {
+                    name: cfg.name.clone(),
+                    reason: format!("idle_timeout `{s}`: {e}"),
+                }
+                .into()
+            }),
     }
 }
 

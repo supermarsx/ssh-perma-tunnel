@@ -109,7 +109,7 @@ Suitable for offline mirrors, air-gapped operators, and smoke tests.
 
 ## Schedule
 
-Exactly one of `schedule` (cron) or `interval` (humantime duration) must be
+Exactly one of `schedule` (cron) or `interval` (human-readable duration) must be
 set; the load-time validator rejects configs that set both.
 
 **Cron (`schedule`)** — standard 5-field POSIX crontab
@@ -123,7 +123,7 @@ unless `[updater.window].timezone` is set.
 | `0 3 * * 1` | 03:00 UTC every Monday |
 | `15 2 1 * *` | 02:15 UTC on the 1st of every month |
 
-**Interval (`interval`)** — a `humantime`-parsed duration: `"6h"`, `"24h"`,
+**Interval (`interval`)** — a human-readable duration: `"6h"`, `"24h"`,
 `"7d"`, `"30m"`. The first tick fires immediately on supervisor startup;
 subsequent ticks repeat at the interval.
 

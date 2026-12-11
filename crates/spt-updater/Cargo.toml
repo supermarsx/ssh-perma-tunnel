@@ -31,7 +31,6 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }
 thiserror = { workspace = true }
-humantime = { workspace = true }
 semver = "1"
 sha2 = { workspace = true }
 hex = { workspace = true }

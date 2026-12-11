@@ -134,7 +134,7 @@ a curated subset.
 
 ## Schedule grammar
 
-Exactly one of `schedule` (cron) or `interval` (`humantime`) must be set;
+Exactly one of `schedule` (cron) or `interval` (human-readable duration) must be set;
 the load-time validator rejects configs that set both.
 
 ### Cron (`schedule`)
@@ -156,7 +156,7 @@ Examples:
 
 ### Interval (`interval`)
 
-`humantime`-parsed duration: `"6h"`, `"24h"`, `"7d"`, `"30m"`. First tick
+Human-readable duration: `"6h"`, `"24h"`, `"7d"`, `"30m"`. First tick
 fires immediately on supervisor startup; subsequent ticks repeat at the
 interval. Use this when you want "every N hours" semantics without
 worrying about UTC midnight.

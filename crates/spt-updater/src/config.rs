@@ -151,10 +151,9 @@ impl UpdaterConfig {
         let mode = parse_mode(s.mode.as_deref().unwrap_or("off"))?;
 
         let schedule = if let Some(iv) = s.interval.as_deref() {
-            let dur: humantime::Duration = iv
-                .parse()
+            let dur = spt_core::duration::parse_duration(iv)
                 .map_err(|e| UpdaterError::Config(format!("updater.interval `{iv}`: {e}")))?;
-            ScheduleKind::Interval(dur.into())
+            ScheduleKind::Interval(dur)
         } else {
             ScheduleKind::Cron(
                 s.schedule

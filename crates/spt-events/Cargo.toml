@@ -28,7 +28,6 @@ parking_lot = { workspace = true }
 regex = { workspace = true }
 once_cell = { workspace = true }
 tracing = { workspace = true }
-humantime = { workspace = true }
 
 # WebPush sink crypto + encoding (RFC 8030/8291/8292).
 web-push-native = { workspace = true }

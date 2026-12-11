@@ -23,7 +23,6 @@ toml = { workspace = true }
 toml_edit = { workspace = true }
 miette = { workspace = true }
 thiserror = { workspace = true }
-humantime-serde = { workspace = true }
 secrecy = { workspace = true }
 sha2 = { workspace = true }
 atomicwrites = { workspace = true }
