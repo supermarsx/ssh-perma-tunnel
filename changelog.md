@@ -1,3 +1,35 @@
+## [26.59] - 2026-12-11
+
+# spt 26.59
+
+## Changes since 26.58
+
+- Retire the combined Chocolatey feed and retain an SPT-only alias (c43d0ae)
+- Publish a separate SPT-only Windows package source (196ddeb)
+- Host keyless Chocolatey and WinGet package sources from GitHub releases (cd74590)
+- Retire public catalog submission in favor of a project-owned feed (2a337a5)
+- Verify published assets and automate WinGet and Chocolatey submissions (b065c6f)
+- Ship release-backed Homebrew, Scoop, Chocolatey and WinGet packages (bcec37a)
+- Add Cargo-backed Makefile for local SPT development (fb05210)
+- Remove unmaintained SPT duration dependencies (0145517)
+- Fix the Linux runtime for published SPT containers (1f14b71)
+- docs: match playground buttons to the docs and README themes (31307ca)
+- Remediate SPT SSH transport and YAML dependency findings (2ccf000)
+- docs: promote SPT demos to prominent badges (6032a07)
+- Publish validated release and container SBOMs for SPT (57da6c1)
+- Describe chained SPT supervisors separately from SSH jump hosts (ec73881)
+- Correct the post-quantum peer and policy notes (27ac3ad)
+- Expand the SPT compatibility checker to 50 scenarios (0fb0018)
+- Match the SPT playground to the mdBook theme (528d3b6)
+- Use byte-preserving TXT construction with Hickory 0.26.4 (6bb638a)
+- Publish the SPT playground and repair test and packaging inputs (88b838b)
+- ci: move SPT Apple Silicon jobs to macOS 15 (a6cdd9a)
+- Ship Windows x64 and ARM64 Setup executables for SPT (88a71a4)
+- Merge pull request #74 from supermarsx/smx/fix-windows-dokan-sftp-mount-access-control-2026-07-15 (da22e0b)
+- Restrict Windows Dokan mounts to current session (c1eebbe)
+- Merge pull request #73 from supermarsx/smx/propose-fix-for-known_hosts-security-vulnerability-2026-07-15 (e744d54)
+- Fix known_hosts port matching semantics (0ed9eac)
+
 ## [26.58] - 2026-07-12
 
 # spt 26.58

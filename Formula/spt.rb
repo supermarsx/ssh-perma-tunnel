@@ -2,9 +2,9 @@
 class Spt < Formula
   desc "Permanent SSH/SSH3 tunnels with automatic reconnect and service integration"
   homepage "https://github.com/supermarsx/ssh-perma-tunnel"
-  url "https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.58/spt-0.26.58-aarch64-apple-darwin.tar.gz"
-  version "0.26.58"
-  sha256 "fdf249e40007a3fc219283280f3b438a1000c342b84182c0f274dbcc4abaf79c"
+  url "https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.59/spt-0.26.59-aarch64-apple-darwin.tar.gz"
+  version "0.26.59"
+  sha256 "3be4718019deadbb4dd3dd5face2e18f8e7071a5d441999d36e385e37902695b"
   license "MIT"
 
   depends_on :macos

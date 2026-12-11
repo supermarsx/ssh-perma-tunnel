@@ -6193,7 +6193,7 @@ checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
 
 [[package]]
 name = "spt-auth"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "axum",
  "hmac 0.12.1",
@@ -6219,7 +6219,7 @@ dependencies = [
 
 [[package]]
 name = "spt-auth-sspi"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "libgssapi",
  "parking_lot",
@@ -6235,7 +6235,7 @@ dependencies = [
 
 [[package]]
 name = "spt-benchmark"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "chrono",
@@ -6256,7 +6256,7 @@ dependencies = [
 
 [[package]]
 name = "spt-bin"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6346,7 +6346,7 @@ dependencies = [
 
 [[package]]
 name = "spt-chaos-proxy"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "parking_lot",
  "rand 0.8.6",
@@ -6358,7 +6358,7 @@ dependencies = [
 
 [[package]]
 name = "spt-cli"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "clap",
  "clap_complete",
@@ -6368,7 +6368,7 @@ dependencies = [
 
 [[package]]
 name = "spt-config"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "atomicwrites",
  "criterion",
@@ -6420,7 +6420,7 @@ dependencies = [
 
 [[package]]
 name = "spt-core"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "bytesize",
  "chrono",
@@ -6444,7 +6444,7 @@ dependencies = [
 
 [[package]]
 name = "spt-diagnostics"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -6476,7 +6476,7 @@ dependencies = [
 
 [[package]]
 name = "spt-dns"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "hickory-proto",
@@ -6521,7 +6521,7 @@ dependencies = [
 
 [[package]]
 name = "spt-events"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "base64ct",
@@ -6555,7 +6555,7 @@ dependencies = [
 
 [[package]]
 name = "spt-firewall"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "insta",
  "ipnet",
@@ -6570,7 +6570,7 @@ dependencies = [
 
 [[package]]
 name = "spt-forward"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "bytes",
@@ -6596,7 +6596,7 @@ dependencies = [
 
 [[package]]
 name = "spt-ftp-translator"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "futures",
@@ -6623,7 +6623,7 @@ dependencies = [
 
 [[package]]
 name = "spt-key"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "atomicwrites",
  "base64 0.22.1",
@@ -6648,7 +6648,7 @@ dependencies = [
 
 [[package]]
 name = "spt-mcp"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "parking_lot",
@@ -6663,7 +6663,7 @@ dependencies = [
 
 [[package]]
 name = "spt-mem-hygiene"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "libc",
  "nix 0.29.0",
@@ -6677,7 +6677,7 @@ dependencies = [
 
 [[package]]
 name = "spt-net"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "caps",
  "if-addrs",
@@ -6694,7 +6694,7 @@ dependencies = [
 
 [[package]]
 name = "spt-obfs"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "aes-gcm 0.10.3",
  "async-trait",
@@ -6732,7 +6732,7 @@ dependencies = [
 
 [[package]]
 name = "spt-observability"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "chrono",
  "criterion",
@@ -6768,7 +6768,7 @@ dependencies = [
 
 [[package]]
 name = "spt-protocol"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "criterion",
@@ -6783,7 +6783,7 @@ dependencies = [
 
 [[package]]
 name = "spt-remote-config"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "axum",
@@ -6814,7 +6814,7 @@ dependencies = [
 
 [[package]]
 name = "spt-scripting"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "parking_lot",
  "rhai",
@@ -6829,7 +6829,7 @@ dependencies = [
 
 [[package]]
 name = "spt-secrets"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "aes-gcm 0.10.3",
  "argon2 0.5.3",
@@ -6855,7 +6855,7 @@ dependencies = [
 
 [[package]]
 name = "spt-service"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "chrono",
@@ -6876,7 +6876,7 @@ dependencies = [
 
 [[package]]
 name = "spt-sftp"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "dokan",
  "dokan-sys",
@@ -6898,7 +6898,7 @@ dependencies = [
 
 [[package]]
 name = "spt-snmp"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "aes 0.8.4",
  "async-trait",
@@ -6925,7 +6925,7 @@ dependencies = [
 
 [[package]]
 name = "spt-ssh2"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -6964,7 +6964,7 @@ dependencies = [
 
 [[package]]
 name = "spt-ssh3"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -7004,7 +7004,7 @@ dependencies = [
 
 [[package]]
 name = "spt-state"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "atomicwrites",
  "chrono",
@@ -7024,7 +7024,7 @@ dependencies = [
 
 [[package]]
 name = "spt-stats"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "chrono",
  "criterion",
@@ -7038,7 +7038,7 @@ dependencies = [
 
 [[package]]
 name = "spt-status-api"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "axum",
@@ -7072,7 +7072,7 @@ dependencies = [
 
 [[package]]
 name = "spt-supervisor"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7102,7 +7102,7 @@ dependencies = [
 
 [[package]]
 name = "spt-trust"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "atomicwrites",
  "base64 0.22.1",
@@ -7135,7 +7135,7 @@ dependencies = [
 
 [[package]]
 name = "spt-tui"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "arboard",
  "crossterm",
@@ -7157,7 +7157,7 @@ dependencies = [
 
 [[package]]
 name = "spt-updater"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7184,7 +7184,7 @@ dependencies = [
 
 [[package]]
 name = "spt-winevent"
-version = "0.26.58"
+version = "0.26.59"
 dependencies = [
  "parking_lot",
  "serde",

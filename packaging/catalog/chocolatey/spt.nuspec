@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>spt</id>
-    <version>0.26.58</version>
+    <version>0.26.59</version>
     <packageSourceUrl>https://github.com/supermarsx/ssh-perma-tunnel/tree/main/packaging/choco</packageSourceUrl>
     <owners>Mariana</owners>
 

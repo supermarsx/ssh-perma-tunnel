@@ -3,8 +3,8 @@ $ErrorActionPreference = 'Stop'
 $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
 $native = (Get-ItemProperty -LiteralPath $key -Name PROCESSOR_ARCHITECTURE).PROCESSOR_ARCHITECTURE
 switch ($native) {
-    'AMD64' { $url = 'https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.58/spt-0.26.58-x86_64-pc-windows-msvc.msi'; $sha256 = '0e62ed118aeab49823ea6601b93de3dd2aecaec929eab82af8b5b50f38f20127' }
-    'ARM64' { $url = 'https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.58/spt-0.26.58-aarch64-pc-windows-msvc.msi'; $sha256 = 'a8f28909ae5ad93cfa52e40d59a2762a80a2270f9e99e5d1a51cbde11733a50e' }
+    'AMD64' { $url = 'https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.59/spt-0.26.59-x86_64-pc-windows-msvc.msi'; $sha256 = '54e533792ebc4ad999a249314f86a1b9551b19b115661d5b908b3726d3824da6' }
+    'ARM64' { $url = 'https://github.com/supermarsx/ssh-perma-tunnel/releases/download/26.59/spt-0.26.59-aarch64-pc-windows-msvc.msi'; $sha256 = '5028ee7343f6863e17d24c30aa8e6964f2185276f1731e32b2d0bbd0cbd757da' }
     default { throw "SPT does not ship an MSI for $native." }
 }
 Install-ChocolateyPackage -PackageName 'spt' -FileType 'msi' -Url $url `
