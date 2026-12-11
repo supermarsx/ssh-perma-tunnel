@@ -146,12 +146,12 @@ The `[capabilities]` table in the config file gates higher-risk optional surface
 
 ## Post-quantum key exchange
 
-Both transports negotiate a **hybrid post-quantum key exchange by default**, so recorded traffic is protected against "harvest-now, decrypt-later" attacks without operator action:
+Both transports **offer hybrid post-quantum key exchange by default**. A session gets that key exchange only if it is actually negotiated; a classical fallback does not get the same protection. See [Negotiated cryptography](observability.md#negotiated-cryptography) to check a connection:
 
 - **SSH2** offers `mlkem768x25519-sha256` first with classical fallback, governed by the `[capabilities]` knobs above (`allow_post_quantum_kex`, `allow_ml_kem`, `require_post_quantum_kex`).
 - **SSH3** offers the TLS-1.3 hybrid group **`X25519MLKEM768`** first on its QUIC handshake, with classical X25519 / P-256 / P-384 as fallback (the direct analogue of the SSH2 default). For `spt`-to-`spt` SSH3 the responder always offers the group, so both ends negotiate post-quantum automatically. Because the exchange is hybrid, it is never weaker than classical X25519, and a non-PQ peer still connects over classical X25519.
 
-The SSH3 post-quantum group is supplied by a **per-connection** `aws-lc-rs` crypto provider that applies only to the SSH3 QUIC configuration; the process-global rustls provider used by the status API, syslog TLS, and the remote-config HTTP client is left on `ring` and is unaffected. An operator can force the classical-only handshake with `post_quantum = false` in a profile's `[profiles.tls]` table (see [transports.md](transports.md)); this reproduces the pre-PQ behaviour exactly.
+The SSH3 post-quantum group is supplied by a **per-connection** `aws-lc-rs` crypto provider that applies only to the SSH3 QUIC configuration; the process-global rustls provider used by the status API, syslog TLS, and the remote-config HTTP client is left on `ring` and is unaffected. An operator can force the classical-only handshake with `post_quantum = false` in `[profiles.ssh3]` (see [Transports](transports.md#ssh3-backend-experimental)). SSH2's `require_post_quantum_kex` policy does not disable classical fallback for SSH3.
 
 ## Fuzz harnesses and decoder hardening
 

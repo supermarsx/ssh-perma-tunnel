@@ -37,7 +37,7 @@ compression         = []            # e.g. ["none", "zlib@openssh.com"]
 
 #### Post-quantum key exchange (on by default)
 
-Every preset offers the hybrid post-quantum KEX **`mlkem768x25519-sha256` first**, followed by the classical algorithms (`curve25519-sha256`, …) as fallback. This means an SSH2 profile negotiates post-quantum key exchange **by default** — no configuration is required. `mlkem768x25519-sha256` is the one post-quantum KEX the underlying `russh` transport implements end-to-end (interoperable with OpenSSH ≥ 9.0). Because it is a hybrid (ML-KEM-768 combined with X25519), it is never weaker than classical X25519, and a peer that does not speak ML-KEM simply negotiates `curve25519-sha256` instead.
+Every preset offers the hybrid post-quantum KEX **`mlkem768x25519-sha256` first**, followed by the classical algorithms (`curve25519-sha256`, …) as fallback. This means an SSH2 profile negotiates post-quantum key exchange **by default** — no configuration is required. `mlkem768x25519-sha256` is the one post-quantum KEX the underlying `russh` transport implements end-to-end ([OpenSSH added it in 9.9](https://www.openssh.org/pq.html) and made it first by default in 10.0; the peer must actually advertise it). This is a hybrid of ML-KEM-768 and X25519. If the peer does not offer a shared hybrid, the connection can negotiate a common classical algorithm unless your policy disallows fallback.
 
 Three `[capabilities]` knobs refine this default:
 
@@ -47,7 +47,9 @@ Three `[capabilities]` knobs refine this default:
 | `require_post_quantum_kex = true` | Restricts the offer to the supported post-quantum KEX only (drops classical), so the handshake fails closed rather than silently negotiating classical key exchange. Requires `allow_post_quantum_kex = true`. |
 | *(none set)* | Post-quantum offered first with classical fallback (the default). |
 
-Only `mlkem768x25519-sha256` is negotiable; unsupported post-quantum names such as `sntrup761x25519-sha512` are rejected at config load with guidance toward the supported algorithm.
+For Bitvise interoperability, [Bitvise SSH Server 9.51 added this hybrid](https://bitvise.com/ssh-server-version-history). Bitvise documents that it is unavailable in Windows FIPS 140 mode. Check what the server actually offers and confirm the negotiated `kex`; this is an algorithm compatibility check, not an end-to-end Bitvise test.
+
+Of the post-quantum choices, only `mlkem768x25519-sha256` is negotiable; unsupported post-quantum names such as `sntrup761x25519-sha512` are rejected at config load with guidance toward the supported algorithm.
 
 The full field-by-field reference is in [configuration-reference.md](configuration-reference.md).
 
@@ -173,7 +175,7 @@ The `[profiles.tls]` table controls TLS for the QUIC connection. Fields:
 
 #### Post-quantum key exchange (on by default)
 
-Like the SSH2 backend, **SSH3 negotiates a hybrid post-quantum key exchange by default**. The QUIC/TLS-1.3 handshake offers the hybrid group **`X25519MLKEM768` first**, with classical X25519 / P-256 / P-384 as fallback. `X25519MLKEM768` is the TLS-1.3 analogue of SSH2's `mlkem768x25519-sha256` (draft-ietf-tls-ecdhe-mlkem / RFC 9370): ML-KEM-768 combined with X25519. Because it is hybrid it is never weaker than classical X25519, and a peer that does not speak ML-KEM simply negotiates classical X25519 instead. For `spt`-to-`spt` SSH3 the responder (`spt ssh3-serve`) always offers the group, so both ends negotiate post-quantum with no configuration required.
+Like the SSH2 backend, **SSH3 offers a hybrid post-quantum key exchange by default**. The QUIC/TLS-1.3 handshake offers the hybrid group **`X25519MLKEM768` first**, with classical X25519 / P-256 / P-384 as fallback. `X25519MLKEM768` is the TLS-1.3 analogue of SSH2's `mlkem768x25519-sha256` (draft-ietf-tls-ecdhe-mlkem / RFC 9370): ML-KEM-768 combined with X25519. Because it is hybrid it is never weaker than classical X25519, and a peer that does not speak ML-KEM simply negotiates classical X25519 instead. For `spt`-to-`spt` SSH3 the responder (`spt ssh3-serve`) always offers the group, so both ends negotiate post-quantum with no configuration required.
 
 Implementation detail: only the SSH3 QUIC configuration uses the `aws-lc-rs` crypto provider that supplies `X25519MLKEM768`; the process-global rustls provider (used by the status API, syslog TLS, and remote-config HTTP client) is unchanged.
 
