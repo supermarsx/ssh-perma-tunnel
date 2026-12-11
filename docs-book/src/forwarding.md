@@ -337,6 +337,29 @@ Per-hop `auth` and `trust` blocks allow different credentials and host-key pins 
 
 ---
 
+### Chaining two SPT instances
+
+If you operate an intermediate host and need each leg supervised independently,
+compose two ordinary local TCP forwards:
+
+```text
+App on A → SPT A's loopback listener → SSH2 to B → SPT B's loopback listener
+         → SSH2 to C → destination service
+```
+
+The first profile connects to the SSH server on B and targets the port on B's
+loopback interface that SPT B is listening on. The second profile connects to C
+and targets the actual service. B is both the first leg's SSH endpoint and the
+second leg's SPT client. Each SSH server must allow the intended forwarding,
+and each leg needs its own credentials, trusted host identity and health checks.
+Keep the intermediate listener on loopback unless you intentionally need
+other clients to reach it.
+
+This differs from one SPT profile using jump hosts: two separate supervisors
+own the two legs, so monitor both and test end-to-end from A. It also differs
+from the [experimental SPT-to-SPT SSH3 mode](transports.md#ssh3-backend-experimental),
+which is a single connection to an SPT responder.
+
 ## Bind policy
 
 The `bind_mode` field controls how the listener address is chosen for local and dynamic forwards:

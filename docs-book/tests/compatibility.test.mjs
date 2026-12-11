@@ -42,3 +42,10 @@ test('post-quantum scenarios distinguish fallback, requirements, and observed ne
   assert.match(quantum[2].detail, /experimental/);
   assert.equal(assess(new Set(quantum.map((s) => s.id))).result, 'gap');
 });
+
+test('distinguishes jump-host chaining from composing two SPT supervisors', () => {
+  const chains = findScenarios({ query: 'spt chaining', category: 'connection' });
+  assert.equal(chains.length, 2);
+  assert.match(chains[0].requirement, /do not need to run SPT/);
+  assert.match(chains[1].requirement, /Monitor both legs/);
+});
