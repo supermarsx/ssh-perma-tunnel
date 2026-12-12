@@ -245,18 +245,18 @@ zerocopy = "0.8"
 # russh 0.61.x (fixes RUSTSEC-2026-0154/-0153, carries the `+ 'static` Signer
 # bounds the fork added). `russh-keys` merged into `russh::keys` upstream — the
 # standalone crate is gone. `russh-cryptovec` is reached via `russh::CryptoVec`.
-# Minimum 0.65.4 includes the upstream channel/authentication fixes.
-russh = "0.65.4"
+# 0.66.1 moves russh-util off Chrono.
+russh = "0.66.1"
 # t-msrv-russh Phase 2b: the `russh-keys 0.46` workspace dev-dep was REMOVED
 # (RUSTSEC-2026-0154/-0153). Its sole consumers — `spt-key`,
 # `spt-ftp-translator` test matrices and `tests/stress` — were migrated to
 # `russh::keys::ssh_key` (ssh-key 0.7-rc, bundled with russh 0.61) / the
 # workspace `ssh-key`, dropping russh 0.46 + russh-cryptovec 0.7.3 from
 # the lock entirely.
-# t9-Bump: was `=2.1.2`. t-msrv-russh: 2.3.0 is API-compatible with russh 0.61.
-russh-sftp = "2.3"
+# 4.x uses Jiff for SFTP metadata timestamps.
+russh-sftp = "4.0"
 # Match the exact prerelease Russh uses to keep one SSH key backend.
-ssh-key = { version = "=0.7.0-rc.12", default-features = false, features = ["std", "alloc", "ed25519", "p256", "rsa", "encryption", "rand_core", "ecdsa", "getrandom"] }
+ssh-key = { version = "=0.7.0-rc.13", default-features = false, features = ["std", "alloc", "ed25519", "p256", "rsa", "encryption", "rand_core", "ecdsa", "getrandom"] }
 quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 rustls-native-certs = "0.8"
@@ -331,7 +331,7 @@ base64 = "0.22"
 base64ct = "1.7"
 http = "1"
 uuid = { version = "1", features = ["v4", "serde"] }
-chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+jiff = { version = "1.1", default-features = false, features = ["std"] }
 regex = "1"
 once_cell = "1"
 

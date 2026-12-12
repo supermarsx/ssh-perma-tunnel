@@ -17,7 +17,7 @@ fn router_with(auth: AuthContext, expose_metrics: bool, rps: f32) -> axum::Route
     snap.profiles.push(ProfileStatus {
         id: "p1".into(),
         state: "Running".into(),
-        last_successful_connection_at: Some(chrono::Utc::now()),
+        last_successful_connection_at: Some(spt_core::timestamp::UtcTimestamp::now()),
         ..Default::default()
     });
     let source = Arc::new(InMemorySource::with_snapshot(snap));

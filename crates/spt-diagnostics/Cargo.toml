@@ -42,7 +42,6 @@ tar = "0.4"
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["process", "io-util", "macros", "rt-multi-thread", "net", "time", "sync"] }
 tracing = { workspace = true }
-chrono = { workspace = true }
 
 [features]
 # Public test facilities: synthetic Check/Report builders + FakeDiagnosticContext.

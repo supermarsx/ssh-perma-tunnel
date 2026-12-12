@@ -451,8 +451,9 @@ fn parse_status_csv(name: &str, csv_text: &str) -> Result<ServiceStatus> {
 /// * `2026-05-04 15:24:21` (ISO-ish, some configurations)
 /// * `N/A` (never run) — returns `None`.
 #[cfg(target_os = "windows")]
-fn parse_schtasks_timestamp(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
-    use chrono::{Local, NaiveDateTime, TimeZone};
+fn parse_schtasks_timestamp(s: &str) -> Option<spt_core::timestamp::UtcTimestamp> {
+    use jiff::{civil::DateTime, tz::TimeZone};
+    use spt_core::timestamp::UtcTimestamp;
 
     // schtasks emits "Last Run Time" as a *local* wall clock with no zone
     // token. Parse it as a naive datetime, interpret it in the host's local
@@ -471,19 +472,19 @@ fn parse_schtasks_timestamp(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
     }
 
     for fmt in FORMATS {
-        if let Ok(naive) = NaiveDateTime::parse_from_str(s, fmt) {
+        if let Ok(naive) = DateTime::strptime(fmt, s) {
             // `from_local_datetime` is ambiguous across a DST fall-back and
             // nonexistent across a spring-forward gap. Prefer the
             // unambiguous mapping; on ambiguity take the earliest, and on a
             // gap fall back to treating the wall clock as UTC (best-effort,
             // ordering still holds).
-            return match Local.from_local_datetime(&naive) {
-                chrono::LocalResult::Single(dt) => Some(dt.with_timezone(&chrono::Utc)),
-                chrono::LocalResult::Ambiguous(earlier, _) => {
-                    Some(earlier.with_timezone(&chrono::Utc))
-                }
-                chrono::LocalResult::None => Some(chrono::Utc.from_utc_datetime(&naive)),
+            let local = TimeZone::system().to_ambiguous_timestamp(naive);
+            let instant = if matches!(local.offset(), jiff::tz::AmbiguousOffset::Gap { .. }) {
+                TimeZone::UTC.to_timestamp(naive)
+            } else {
+                local.earlier()
             };
+            return instant.ok().map(UtcTimestamp::from_instant);
         }
     }
     None
@@ -1136,30 +1137,28 @@ mod tests {
             // converted to UTC, so the absolute instant depends on the host
             // offset. Assert by round-tripping back to local time rather than
             // hard-coding a UTC string (which would only hold on a UTC host).
-            use chrono::{Local, NaiveDateTime, TimeZone};
+            use jiff::{civil::DateTime, tz::TimeZone};
             let dt = parse_schtasks_timestamp("5/4/2026 3:24:21 PM").expect("parse");
             let expected_local =
-                NaiveDateTime::parse_from_str("2026-05-04 15:24:21", "%Y-%m-%d %H:%M:%S").unwrap();
-            let want = Local
-                .from_local_datetime(&expected_local)
-                .earliest()
-                .unwrap()
-                .with_timezone(&chrono::Utc);
-            assert_eq!(dt, want);
+                DateTime::strptime("%Y-%m-%d %H:%M:%S", "2026-05-04 15:24:21").unwrap();
+            let want = TimeZone::system()
+                .to_ambiguous_timestamp(expected_local)
+                .earlier()
+                .unwrap();
+            assert_eq!(dt.into_instant(), want);
         }
 
         #[test]
         fn parse_timestamp_handles_iso() {
-            use chrono::{Local, NaiveDateTime, TimeZone};
+            use jiff::{civil::DateTime, tz::TimeZone};
             let dt = parse_schtasks_timestamp("2026-05-04 15:24:21").expect("parse");
             let expected_local =
-                NaiveDateTime::parse_from_str("2026-05-04 15:24:21", "%Y-%m-%d %H:%M:%S").unwrap();
-            let want = Local
-                .from_local_datetime(&expected_local)
-                .earliest()
-                .unwrap()
-                .with_timezone(&chrono::Utc);
-            assert_eq!(dt, want);
+                DateTime::strptime("%Y-%m-%d %H:%M:%S", "2026-05-04 15:24:21").unwrap();
+            let want = TimeZone::system()
+                .to_ambiguous_timestamp(expected_local)
+                .earlier()
+                .unwrap();
+            assert_eq!(dt.into_instant(), want);
         }
 
         #[test]

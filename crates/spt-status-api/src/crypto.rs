@@ -66,7 +66,7 @@ pub struct NegotiatedCrypto {
     /// `hostkey=` token.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub host_key_algo: Option<String>,
-    /// Symmetric cipher (ssh2 negotiates a single cipher for both directions).
+    /// Client-to-server cipher (ssh2).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cipher: Option<String>,
     /// Client-to-server MAC (ssh2).

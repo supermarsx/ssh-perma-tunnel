@@ -392,7 +392,7 @@ The fields differ by transport, and the differences are deliberate — the surfa
 
 Two honest caveats on ssh2:
 
-- russh negotiates a **single cipher for both directions**, so there is one `cipher` field rather than separate `cipher_c2s` / `cipher_s2c`. MAC and compression *are* per-direction, hence the `_c2s` / `_s2c` pairs for those.
+- Russh negotiates ciphers independently. The `cipher` field reports the client-to-server cipher. MAC and compression retain their per-direction fields.
 - `pq_offered` reflects what was **offered**, not necessarily what was selected. To confirm the PQ KEX was actually used, check the `kex` field.
 
 **ssh3 (rustls over QUIC via quinn).**

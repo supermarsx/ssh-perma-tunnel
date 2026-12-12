@@ -16,7 +16,7 @@
 
 use criterion::{black_box, criterion_group, criterion_main, Criterion, Throughput};
 
-use chrono::{TimeZone, Utc};
+use spt_core::timestamp::UtcTimestamp;
 use spt_state::status::{
     ConnectionStatus, Counters, DnsRecordStatus, FailoverProfileEntry, ForwardStatus, LastError,
     ProfileStatus, SessionStatus, StatusSnapshot,
@@ -27,8 +27,8 @@ use spt_state::status::{
 /// Sessions/connections counts mirror the forward count so the snapshot
 /// shape matches what a moderately-loaded `spt` daemon would publish.
 fn build_populated_snapshot() -> StatusSnapshot {
-    let started_at = Utc.with_ymd_and_hms(2026, 5, 16, 12, 0, 0).unwrap();
-    let last_activity = Utc.with_ymd_and_hms(2026, 5, 16, 12, 30, 0).unwrap();
+    let started_at = UtcTimestamp::from_utc(2026, 5, 16, 12, 0, 0).unwrap();
+    let last_activity = UtcTimestamp::from_utc(2026, 5, 16, 12, 30, 0).unwrap();
 
     let mut snap = StatusSnapshot {
         pid: 4242,

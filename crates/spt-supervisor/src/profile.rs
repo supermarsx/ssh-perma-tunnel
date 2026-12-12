@@ -13,11 +13,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::Utc;
 use parking_lot::Mutex;
 use rand::SeedableRng;
 use spt_auth::AuthConfig;
 use spt_config::schema::Forward;
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::{Error, Result, SessionId};
 use spt_forward::{ForwardRunner, ForwardRunnerConfig};
 use spt_protocol::{Endpoint, TunnelProtocol, TunnelSession};
@@ -1364,7 +1364,7 @@ impl ProfileTask {
             profile: self.name.clone(),
             protocol: info.backend,
             endpoint: format!("{}:{}", endpoint.host, endpoint.port),
-            since: Utc::now(),
+            since: UtcTimestamp::now(),
             state: format!("{:?}", self.sm.state()),
             bytes_in: 0,
             bytes_out: 0,

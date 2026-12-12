@@ -73,7 +73,7 @@ impl BenchmarkDriver for LatencyDriver {
             },
             throttles_applied: Vec::new(),
             env: ctx.env.clone(),
-            started_at: chrono::Utc::now().to_rfc3339(),
+            started_at: spt_core::timestamp::UtcTimestamp::now().to_rfc3339(),
         }
     }
 }

@@ -36,7 +36,7 @@ use spt_stats::{
 };
 
 fn sample_session(i: usize) -> SessionEntry {
-    let opened = chrono::DateTime::from_timestamp(0, 0).expect("epoch");
+    let opened = spt_core::timestamp::UtcTimestamp::from_unix(0, 0).expect("epoch");
     SessionEntry {
         session_id: SessionId::new(format!("s{i}")).expect("session id"),
         profile_id: ProfileId::new("p").expect("profile id"),
@@ -49,7 +49,7 @@ fn sample_session(i: usize) -> SessionEntry {
 }
 
 fn sample_connection(i: usize) -> ConnectionEntry {
-    let opened = chrono::DateTime::from_timestamp(0, 0).expect("epoch");
+    let opened = spt_core::timestamp::UtcTimestamp::from_unix(0, 0).expect("epoch");
     ConnectionEntry {
         connection_id: ConnectionId::new(format!("c{i}")).expect("connection id"),
         session_id: SessionId::new("s0").expect("session id"),

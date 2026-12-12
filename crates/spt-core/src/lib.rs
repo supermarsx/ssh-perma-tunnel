@@ -29,6 +29,7 @@ pub mod path;
 pub mod redacted_string;
 pub mod redaction;
 pub mod size;
+pub mod timestamp;
 
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;

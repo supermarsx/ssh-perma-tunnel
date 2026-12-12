@@ -94,7 +94,7 @@ impl BenchmarkDriver for UdpDriver {
         ImpactLevel::Production
     }
     async fn run(&self, ctx: &BenchContext) -> BenchResult {
-        let started_at = chrono::Utc::now().to_rfc3339();
+        let started_at = spt_core::timestamp::UtcTimestamp::now().to_rfc3339();
         let start = Instant::now();
         let mut errors = Vec::new();
 

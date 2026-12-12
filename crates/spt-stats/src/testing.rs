@@ -7,7 +7,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, TimeZone, Utc};
+use spt_core::timestamp::UtcTimestamp;
 
 use spt_core::{ConnectionId, ForwardId, ProfileId, SessionId};
 
@@ -82,7 +82,7 @@ pub fn populated_counter(window: Duration, ticks: &[(Duration, u64)]) -> Rolling
 #[must_use]
 pub fn populated_table(rows: usize) -> SessionTable {
     let table = SessionTable::new();
-    let opened: DateTime<Utc> = Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap();
+    let opened: UtcTimestamp = UtcTimestamp::from_utc(2026, 1, 1, 0, 0, 0).unwrap();
     for i in 0..rows {
         let sid = SessionId::new(format!("s{i}")).expect("synthetic session id");
         table.insert(SessionEntry {
@@ -90,7 +90,7 @@ pub fn populated_table(rows: usize) -> SessionTable {
             profile_id: ProfileId::new("p").expect("synthetic profile id"),
             opened_at: opened,
             remote_endpoint: format!("host{i}:22"),
-            last_activity: opened + chrono::Duration::seconds(i as i64),
+            last_activity: opened + spt_core::timestamp::SignedDuration::from_secs(i as i64),
             bytes_in: u64::try_from(i).unwrap_or(0) * 100,
             bytes_out: u64::try_from(i).unwrap_or(0) * 200,
         });
@@ -117,7 +117,7 @@ pub fn populated_table(rows: usize) -> SessionTable {
 #[must_use]
 pub fn populated_connection_table(rows: usize) -> ConnectionTable {
     let table = ConnectionTable::new();
-    let opened: DateTime<Utc> = Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap();
+    let opened: UtcTimestamp = UtcTimestamp::from_utc(2026, 1, 1, 0, 0, 0).unwrap();
     for i in 0..rows {
         let cid = ConnectionId::new(format!("c{i}")).expect("synthetic conn id");
         let fid = ForwardId::new(format!("f{}", i % 3)).expect("synthetic forward id");

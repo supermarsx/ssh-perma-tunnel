@@ -17,10 +17,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
-use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
 use spt_cli::GlobalOpts;
 use spt_config::schema::EventSink;
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::{Error, Result};
 
 /// Output format for [`export`].
@@ -283,7 +283,7 @@ pub async fn remote_drain(global: &GlobalOpts, args: LogRemoteDrainArgs) -> Resu
 /// event-ring jsonl files in the requested window.
 pub async fn export(global: &GlobalOpts, args: LogExportArgs) -> Result<()> {
     let state_dir = spt_state::resolve_state_dir(global.state_dir.as_deref())?;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let since = args
         .since
         .as_deref()
@@ -411,17 +411,17 @@ fn list_event_files(edir: &Path) -> Result<Vec<PathBuf>> {
     Ok(out)
 }
 
-fn time_in_window(v: &Value, since: Option<&DateTime<Utc>>, until: Option<&DateTime<Utc>>) -> bool {
+fn time_in_window(v: &Value, since: Option<&UtcTimestamp>, until: Option<&UtcTimestamp>) -> bool {
     if since.is_none() && until.is_none() {
         return true;
     }
     let Some(ts_str) = v.get("ts").and_then(|x| x.as_str()) else {
         return false;
     };
-    let Ok(ts) = DateTime::parse_from_rfc3339(ts_str) else {
+    let Ok(ts) = ts_str.parse::<UtcTimestamp>() else {
         return false;
     };
-    let ts = ts.with_timezone(&Utc);
+
     if let Some(s) = since {
         if &ts < s {
             return false;
@@ -435,12 +435,12 @@ fn time_in_window(v: &Value, since: Option<&DateTime<Utc>>, until: Option<&DateT
     true
 }
 
-fn parse_time_bound(s: &str, now: DateTime<Utc>) -> Result<DateTime<Utc>> {
-    if let Ok(ts) = DateTime::parse_from_rfc3339(s) {
-        return Ok(ts.with_timezone(&Utc));
+fn parse_time_bound(s: &str, now: UtcTimestamp) -> Result<UtcTimestamp> {
+    if let Ok(ts) = s.parse::<UtcTimestamp>() {
+        return Ok(ts);
     }
     if let Ok(d) = spt_core::duration::parse_duration(s) {
-        let dur = chrono::Duration::from_std(d)
+        let dur = spt_core::timestamp::SignedDuration::try_from(d)
             .map_err(|e| Error::InvalidArgs(format!("duration `{s}` out of range: {e}")))?;
         return Ok(now - dur);
     }
@@ -545,8 +545,8 @@ async fn send_remote_test_record(
     remote: &spt_config::schema::LoggingRemote,
 ) -> std::result::Result<(), String> {
     let payload = format!(
-        "<134>1 {} {} spt {} - - synthetic remote log test",
-        Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+        "<134>1 {:.3} {} spt {} - - synthetic remote log test",
+        UtcTimestamp::now().into_instant(),
         std::env::var("COMPUTERNAME")
             .or_else(|_| std::env::var("HOSTNAME"))
             .unwrap_or_else(|_| "localhost".into()),
@@ -779,7 +779,7 @@ fn parse_endpoint(endpoint: &str, default_port: u16) -> std::result::Result<(Str
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
+
     use spt_cli::{ColorMode, LogLevel, OutputFormat};
     use tempfile::tempdir;
 
@@ -824,11 +824,17 @@ mod tests {
 
     #[test]
     fn parse_time_bound_accepts_iso_and_duration() {
-        let now = Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap();
+        let now = UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap();
         let one_hour_ago = parse_time_bound("1h", now).unwrap();
-        assert_eq!(one_hour_ago, now - chrono::Duration::hours(1));
+        assert_eq!(
+            one_hour_ago,
+            now - spt_core::timestamp::SignedDuration::from_hours(1)
+        );
         let iso = parse_time_bound("2026-05-05T11:00:00Z", now).unwrap();
-        assert_eq!(iso, now - chrono::Duration::hours(1));
+        assert_eq!(
+            iso,
+            now - spt_core::timestamp::SignedDuration::from_hours(1)
+        );
         assert!(parse_time_bound("not-a-time", now).is_err());
     }
 
@@ -837,8 +843,8 @@ mod tests {
         let v: Value =
             serde_json::from_str(r#"{"ts":"2026-05-05T12:00:00Z","kind":"k","severity":"info"}"#)
                 .unwrap();
-        let early = Utc.with_ymd_and_hms(2026, 5, 5, 11, 0, 0).unwrap();
-        let late = Utc.with_ymd_and_hms(2026, 5, 5, 13, 0, 0).unwrap();
+        let early = UtcTimestamp::from_utc(2026, 5, 5, 11, 0, 0).unwrap();
+        let late = UtcTimestamp::from_utc(2026, 5, 5, 13, 0, 0).unwrap();
         assert!(time_in_window(&v, Some(&early), Some(&late)));
         assert!(!time_in_window(&v, Some(&late), None));
         assert!(!time_in_window(&v, None, Some(&early)));

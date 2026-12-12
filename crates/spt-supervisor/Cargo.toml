@@ -33,7 +33,6 @@ spt-observability = { workspace = true }
 
 tokio = { workspace = true }
 async-trait = { workspace = true }
-chrono = { workspace = true }
 dashmap = { workspace = true }
 parking_lot = { workspace = true }
 tracing = { workspace = true }

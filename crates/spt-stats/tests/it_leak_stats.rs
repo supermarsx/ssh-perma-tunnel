@@ -17,7 +17,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::{ConnectionId, ForwardId, ProfileId, SessionId};
 use spt_mem_hygiene::testing::CountingAllocator;
 use spt_stats::{
@@ -53,8 +53,8 @@ fn live_delta<F: FnMut(usize)>(iters: usize, mut op: F) -> usize {
     GLOBAL.live_bytes().saturating_sub(before)
 }
 
-fn dt(secs: i64) -> DateTime<Utc> {
-    DateTime::<Utc>::from_timestamp(secs, 0).unwrap()
+fn dt(secs: i64) -> UtcTimestamp {
+    UtcTimestamp::from_unix(secs, 0).unwrap()
 }
 
 fn mksess(id: &str, last: i64) -> SessionEntry {

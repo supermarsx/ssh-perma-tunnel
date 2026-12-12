@@ -17,8 +17,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use spt_core::timestamp::UtcTimestamp;
 use tokio::sync::{oneshot, RwLock};
 use tokio::task::JoinHandle;
 
@@ -36,7 +36,7 @@ pub struct StatusSnapshot {
     pub pid: u32,
     pub version: String,
     pub config_fingerprint_sha256: String,
-    pub started_at: Option<DateTime<Utc>>,
+    pub started_at: Option<UtcTimestamp>,
     /// Wall-clock instant at which this snapshot was last flushed to disk.
     ///
     /// Stamped by [`write_snapshot`] on every flush. Readers use this to
@@ -47,7 +47,7 @@ pub struct StatusSnapshot {
     /// in-memory values or legacy files predating this field).
     ///
     /// See [`StatusSnapshot::is_stale`] for the reader-side staleness check.
-    pub written_at: Option<DateTime<Utc>>,
+    pub written_at: Option<UtcTimestamp>,
     pub profiles: Vec<ProfileStatus>,
     pub forwards: Vec<ForwardStatus>,
     pub sessions: Vec<SessionStatus>,
@@ -66,7 +66,7 @@ pub struct ProfileStatus {
     pub active_endpoint: Option<String>,
     pub reconnect_count: u64,
     pub failover_count: u64,
-    pub last_successful_connection_at: Option<DateTime<Utc>>,
+    pub last_successful_connection_at: Option<UtcTimestamp>,
     pub last_error_category: Option<String>,
 }
 
@@ -97,8 +97,8 @@ pub struct SessionStatus {
     pub endpoint: String,
     pub user_redacted: Option<String>,
     pub state: String,
-    pub started_at: Option<DateTime<Utc>>,
-    pub last_activity_at: Option<DateTime<Utc>>,
+    pub started_at: Option<UtcTimestamp>,
+    pub last_activity_at: Option<UtcTimestamp>,
     pub keepalive_state: String,
     pub reconnect_attempt: u32,
     pub bytes_in: u64,
@@ -118,8 +118,8 @@ pub struct ConnectionStatus {
     pub transport: String,
     pub local_peer: Option<String>,
     pub remote_target_redacted: Option<String>,
-    pub started_at: Option<DateTime<Utc>>,
-    pub last_activity_at: Option<DateTime<Utc>>,
+    pub started_at: Option<UtcTimestamp>,
+    pub last_activity_at: Option<UtcTimestamp>,
     pub bytes_in: u64,
     pub bytes_out: u64,
     pub packets_in: u64,
@@ -150,7 +150,7 @@ pub struct FailoverProfileEntry {
     pub profile: String,
     pub current_endpoint: Option<String>,
     pub remaining_targets: u32,
-    pub cooldown_until: Option<DateTime<Utc>>,
+    pub cooldown_until: Option<UtcTimestamp>,
 }
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
@@ -159,7 +159,7 @@ pub struct LastError {
     pub scope: String,
     pub category: String,
     pub message: String,
-    pub at: Option<DateTime<Utc>>,
+    pub at: Option<UtcTimestamp>,
 }
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
@@ -187,7 +187,7 @@ impl StatusSnapshot {
     ///
     /// A snapshot is stale when its [`written_at`](Self::written_at) is more
     /// than [`STALE_INTERVAL_MULTIPLIER`](Self::STALE_INTERVAL_MULTIPLIER) times
-    /// `interval` in the past (compared against [`Utc::now`]). A snapshot with no
+    /// `interval` in the past (compared against [`UtcTimestamp::now`]). A snapshot with no
     /// `written_at` is treated as stale (it was never flushed by a live writer).
     ///
     /// Reader-side consumers (e.g. the `tunnel status|stats|sessions|health`
@@ -195,19 +195,19 @@ impl StatusSnapshot {
     /// state as live.
     #[must_use]
     pub fn is_stale(&self, interval: Duration) -> bool {
-        self.is_stale_at(interval, Utc::now())
+        self.is_stale_at(interval, UtcTimestamp::now())
     }
 
     /// As [`Self::is_stale`], but compares against an explicit `now` instant.
     ///
     /// Exposed for tests and for callers that already hold a clock reading.
     #[must_use]
-    pub fn is_stale_at(&self, interval: Duration, now: DateTime<Utc>) -> bool {
+    pub fn is_stale_at(&self, interval: Duration, now: UtcTimestamp) -> bool {
         let Some(written_at) = self.written_at else {
             return true;
         };
         let max_age = interval.saturating_mul(Self::STALE_INTERVAL_MULTIPLIER);
-        match now.signed_duration_since(written_at).to_std() {
+        match Duration::try_from(now.duration_since(written_at)) {
             // Positive age: stale once it exceeds the allowed window.
             Ok(age) => age > max_age,
             // Negative age (written_at in the future, e.g. clock skew): not stale.
@@ -372,7 +372,10 @@ fn write_snapshot(
     atomic::write_atomic(&paths::status_path(dir), &bytes)?;
 
     if ring_size > 0 {
-        let ts = now.format("%Y%m%dT%H%M%S%.3fZ").to_string();
+        let ts = now
+            .into_instant()
+            .strftime("%Y%m%dT%H%M%S%.3fZ")
+            .to_string();
         let ring_path = paths::status_ring_path(dir, &ts);
         atomic::write_atomic(&ring_path, &bytes)?;
         prune_ring(dir, ring_size);
@@ -414,7 +417,7 @@ fn prune_ring(dir: &Path, keep: usize) {
 mod tests {
     use super::*;
     use crate::clock::TestClock;
-    use chrono::TimeZone;
+
     use tempfile::tempdir;
 
     #[tokio::test(flavor = "current_thread")]
@@ -435,7 +438,7 @@ mod tests {
             .await;
 
         let clock = Arc::new(TestClock::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap(),
         ));
         let handle = writer.clone().spawn_with_clock(clock.clone());
 
@@ -531,7 +534,7 @@ mod tests {
 
     #[test]
     fn snapshot_round_trip_through_json() {
-        let written = Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap();
+        let written = UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap();
         let mut s = StatusSnapshot {
             pid: 7,
             version: "v".into(),
@@ -643,7 +646,7 @@ mod tests {
         let writer = StatusWriter::new(dir.clone(), cfg);
         writer.update(|s| s.pid = 4242).await;
 
-        let when = Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap();
+        let when = UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap();
         let clock = Arc::new(TestClock::new(when));
         let handle = writer.clone().spawn_with_clock(clock.clone());
         tokio::time::sleep(Duration::from_millis(120)).await;
@@ -657,7 +660,7 @@ mod tests {
     #[test]
     fn is_stale_uses_written_at_and_interval() {
         let interval = Duration::from_secs(5);
-        let now = Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap();
+        let now = UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap();
 
         // None => always stale (never flushed by a live writer).
         let s = StatusSnapshot::default();
@@ -672,21 +675,21 @@ mod tests {
 
         // Within the 3x window (10s < 15s): still fresh.
         let s = StatusSnapshot {
-            written_at: Some(now - chrono::Duration::seconds(10)),
+            written_at: Some(now - spt_core::timestamp::SignedDuration::from_secs(10)),
             ..Default::default()
         };
         assert!(!s.is_stale_at(interval, now));
 
         // Past the 3x window (20s > 15s): stale.
         let s = StatusSnapshot {
-            written_at: Some(now - chrono::Duration::seconds(20)),
+            written_at: Some(now - spt_core::timestamp::SignedDuration::from_secs(20)),
             ..Default::default()
         };
         assert!(s.is_stale_at(interval, now));
 
         // Future timestamp (clock skew): treated as not stale.
         let s = StatusSnapshot {
-            written_at: Some(now + chrono::Duration::seconds(60)),
+            written_at: Some(now + spt_core::timestamp::SignedDuration::from_secs(60)),
             ..Default::default()
         };
         assert!(!s.is_stale_at(interval, now));

@@ -2,7 +2,7 @@
 //! UTF-8, regardless of the template text or the event field contents.
 
 use arbitrary::Unstructured;
-use chrono::Utc;
+use spt_core::timestamp::UtcTimestamp;
 use serde_json::{json, Value};
 use spt_core::ProfileId;
 use spt_events::event::{Event, EventBuilder, Severity};
@@ -59,7 +59,7 @@ fn arb_template(u: &mut Unstructured<'_>) -> arbitrary::Result<String> {
 fn arb_event(u: &mut Unstructured<'_>) -> arbitrary::Result<Event> {
     let pid = format!("p-{}", arb_token(u)?);
     let mut b: EventBuilder = Event::builder("test.event", arb_severity(u)?)
-        .ts(Utc::now())
+        .ts(UtcTimestamp::now())
         .profile(ProfileId::new(&pid).expect("valid profile id"))
         .message(arb_token(u)?);
 

@@ -37,7 +37,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, RwLock};
 
-use chrono::{DateTime, Utc};
+use crate::timestamp::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 
 /// Severity tier for an [`AuditEvent`].
@@ -86,7 +86,7 @@ pub struct AuditEvent {
     /// Wall-clock UTC timestamp of the event. Recorded at construction
     /// time (typically immediately before the audited operation runs)
     /// so the audit trail captures the *attempt*, not just success.
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: UtcTimestamp,
     /// Event kind, dotted-namespace. Documented values:
     ///
     /// * `audit.config_crypt.seal`
@@ -111,7 +111,7 @@ impl AuditEvent {
     #[must_use]
     pub fn new(kind: impl Into<String>, severity: AuditSeverity) -> Self {
         Self {
-            timestamp: Utc::now(),
+            timestamp: UtcTimestamp::now(),
             kind: kind.into(),
             severity,
             fields: BTreeMap::new(),

@@ -30,7 +30,7 @@ once_cell = { workspace = true }
 zeroize = { workspace = true }
 subtle = { workspace = true }
 # t5-e12: AuditEvent timestamps + default tracing sink.
-chrono = { workspace = true }
+jiff = { workspace = true }
 tracing = { workspace = true }
 rand = { workspace = true, optional = true }
 rand_chacha = { workspace = true, optional = true }

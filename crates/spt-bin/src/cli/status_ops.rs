@@ -587,7 +587,7 @@ fn render_human(
         let _ = writeln!(o, "  pid:         {}", rs.pid());
         let _ = writeln!(o, "  version:     {}", rs.version);
         if let Some(started) = rs.started_at {
-            let uptime = chrono::Utc::now().signed_duration_since(started);
+            let uptime = spt_core::timestamp::UtcTimestamp::now().duration_since(started);
             let _ = writeln!(
                 o,
                 "  started:     {} (uptime {})",
@@ -828,9 +828,9 @@ fn fmt_mib(bytes: u64) -> String {
     format!("{mib:.1} MiB")
 }
 
-/// Format a `chrono::Duration` uptime compactly (e.g. `3d 4h 5m 6s`).
-fn fmt_uptime(d: chrono::Duration) -> String {
-    let secs = d.num_seconds().max(0);
+/// Format a `spt_core::timestamp::SignedDuration` uptime compactly (e.g. `3d 4h 5m 6s`).
+fn fmt_uptime(d: spt_core::timestamp::SignedDuration) -> String {
+    let secs = d.as_secs().max(0);
     let days = secs / 86_400;
     let hours = (secs % 86_400) / 3600;
     let mins = (secs % 3600) / 60;
@@ -907,7 +907,7 @@ mod overview_tests {
             .with_identity(
                 std::process::id(),
                 "9.9.9",
-                chrono::Utc::now(),
+                spt_core::timestamp::UtcTimestamp::now(),
                 "/etc/spt/spt.toml",
                 td.display().to_string(),
             )
@@ -1032,7 +1032,7 @@ mod overview_tests {
     #[test]
     fn memory_monitor_block_renders_when_present_and_flagged() {
         let td = tempfile::tempdir().unwrap();
-        let flagged = chrono::Utc::now();
+        let flagged = spt_core::timestamp::UtcTimestamp::now();
         let rs =
             live_runtime(td.path()).with_memory_monitor(spt_state::runtime::MemoryMonitorStatus {
                 enabled: true,
@@ -1128,7 +1128,7 @@ mod overview_tests {
         let rs = spt_state::RuntimeStatus::default().with_identity(
             0,
             "1.0.0",
-            chrono::Utc::now(),
+            spt_core::timestamp::UtcTimestamp::now(),
             "/c.toml",
             td.path().display().to_string(),
         );

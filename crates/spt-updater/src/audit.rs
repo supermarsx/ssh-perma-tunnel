@@ -47,7 +47,10 @@ pub fn history_path(staging_dir: &Path) -> PathBuf {
 /// `[updater.action].notify_audit` is set.
 pub fn record_install(staging_dir: &Path, version: &str, artifact: &Path) {
     let entry = AuditEntry {
-        timestamp: chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string(),
+        timestamp: spt_core::timestamp::UtcTimestamp::now()
+            .into_instant()
+            .strftime("%Y-%m-%dT%H:%M:%SZ")
+            .to_string(),
         event: "installed".to_string(),
         version: version.to_string(),
         artifact: artifact.display().to_string(),

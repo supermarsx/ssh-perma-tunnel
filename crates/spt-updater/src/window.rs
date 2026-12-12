@@ -15,7 +15,7 @@
 //! request but evaluated in UTC with a `warn!`, rather than silently pretending
 //! to apply an offset we cannot compute.
 
-use chrono::{DateTime, Timelike, Utc};
+use spt_core::timestamp::UtcTimestamp;
 use tracing::warn;
 
 use crate::config::WindowConfig;
@@ -41,7 +41,7 @@ fn parse_hhmm(s: &str) -> Option<u32> {
 /// * Malformed `HH:MM` bounds cannot be evaluated; rather than defer forever
 ///   on a config typo, we **fail open** (allow) with a `warn!`.
 #[must_use]
-pub fn is_within_window(w: &WindowConfig, now: DateTime<Utc>) -> bool {
+pub fn is_within_window(w: &WindowConfig, now: UtcTimestamp) -> bool {
     if !w.timezone.eq_ignore_ascii_case("UTC") {
         warn!(
             target: "spt_updater::window",
@@ -59,7 +59,9 @@ pub fn is_within_window(w: &WindowConfig, now: DateTime<Utc>) -> bool {
         );
         return true;
     };
-    let cur = now.hour() * 60 + now.minute();
+    let civil = now.civil();
+    let cur =
+        u32::from(civil.hour().unsigned_abs()) * 60 + u32::from(civil.minute().unsigned_abs());
     if from <= to {
         (from..=to).contains(&cur)
     } else {
@@ -70,10 +72,9 @@ pub fn is_within_window(w: &WindowConfig, now: DateTime<Utc>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
 
-    fn at(hh: u32, mm: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 6, 11, hh, mm, 0).unwrap()
+    fn at(hh: i8, mm: i8) -> UtcTimestamp {
+        UtcTimestamp::from_utc(2026, 6, 11, hh, mm, 0).unwrap()
     }
 
     fn win(from: &str, to: &str, tz: &str) -> WindowConfig {

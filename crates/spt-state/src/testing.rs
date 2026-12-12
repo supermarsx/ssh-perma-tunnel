@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use chrono::{DateTime, Duration as ChronoDuration, TimeZone, Utc};
+use spt_core::timestamp::{SignedDuration, UtcTimestamp};
 use tempfile::TempDir;
 
 use crate::clock::{Clock, TestClock};
@@ -131,8 +131,8 @@ impl Default for TempStateDir {
 ///
 /// ```
 /// use spt_state::testing::FakeClock;
-/// use chrono::{TimeZone, Utc};
-/// let c = FakeClock::new(Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap());
+/// use spt_core::timestamp::UtcTimestamp;
+/// let c = FakeClock::new(UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap());
 /// assert_eq!(c.now().date_naive().to_string(), "2026-05-05");
 /// ```
 #[derive(Debug, Clone)]
@@ -147,11 +147,11 @@ impl FakeClock {
     ///
     /// ```
     /// use spt_state::testing::FakeClock;
-    /// use chrono::{TimeZone, Utc};
-    /// let _ = FakeClock::new(Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap());
+    /// use spt_core::timestamp::UtcTimestamp;
+    /// let _ = FakeClock::new(UtcTimestamp::from_utc(2026, 1, 1, 0, 0, 0).unwrap());
     /// ```
     #[must_use]
-    pub fn new(start: DateTime<Utc>) -> Self {
+    pub fn new(start: UtcTimestamp) -> Self {
         Self {
             inner: TestClock::new(start),
         }
@@ -170,7 +170,7 @@ impl FakeClock {
     /// ```
     #[must_use]
     pub fn frozen() -> Self {
-        Self::new(Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap())
+        Self::new(UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap())
     }
 
     /// Pin the clock at `t`.
@@ -179,11 +179,11 @@ impl FakeClock {
     ///
     /// ```
     /// use spt_state::testing::FakeClock;
-    /// use chrono::{TimeZone, Utc};
+    /// use spt_core::timestamp::UtcTimestamp;
     /// let c = FakeClock::frozen();
-    /// c.set(Utc.with_ymd_and_hms(2030, 1, 1, 0, 0, 0).unwrap());
+    /// c.set(UtcTimestamp::from_utc(2030, 1, 1, 0, 0, 0).unwrap());
     /// ```
-    pub fn set(&self, t: DateTime<Utc>) {
+    pub fn set(&self, t: UtcTimestamp) {
         self.inner.set(t);
     }
 
@@ -193,13 +193,13 @@ impl FakeClock {
     ///
     /// ```
     /// use spt_state::testing::FakeClock;
-    /// use chrono::Duration;
+    /// use spt_core::timestamp::SignedDuration;
     /// let c = FakeClock::frozen();
     /// let before = c.now();
-    /// c.advance(Duration::seconds(5));
+    /// c.advance(SignedDuration::from_secs(5));
     /// assert!(c.now() > before);
     /// ```
-    pub fn advance(&self, delta: ChronoDuration) {
+    pub fn advance(&self, delta: SignedDuration) {
         self.inner.advance(delta);
     }
 
@@ -212,7 +212,7 @@ impl FakeClock {
     /// let _ = FakeClock::frozen().now();
     /// ```
     #[must_use]
-    pub fn now(&self) -> DateTime<Utc> {
+    pub fn now(&self) -> UtcTimestamp {
         self.inner.now()
     }
 
@@ -222,11 +222,11 @@ impl FakeClock {
     ///
     /// ```
     /// use spt_state::testing::FakeClock;
-    /// use chrono::{TimeZone, Utc};
+    /// use spt_core::timestamp::UtcTimestamp;
     /// let c = FakeClock::frozen();
-    /// c.freeze(Utc.with_ymd_and_hms(2027, 1, 1, 0, 0, 0).unwrap());
+    /// c.freeze(UtcTimestamp::from_utc(2027, 1, 1, 0, 0, 0).unwrap());
     /// ```
-    pub fn freeze(&self, t: DateTime<Utc>) {
+    pub fn freeze(&self, t: UtcTimestamp) {
         self.inner.set(t);
     }
 
@@ -253,7 +253,7 @@ impl Default for FakeClock {
 }
 
 impl Clock for FakeClock {
-    fn now(&self) -> DateTime<Utc> {
+    fn now(&self) -> UtcTimestamp {
         self.inner.now()
     }
 }
@@ -344,14 +344,14 @@ impl StatusSnapshotBuilder {
     ///
     /// ```
     /// use spt_state::testing::StatusSnapshotBuilder;
-    /// use chrono::{TimeZone, Utc};
+    /// use spt_core::timestamp::UtcTimestamp;
     /// let s = StatusSnapshotBuilder::new()
-    ///     .started_at(Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap())
+    ///     .started_at(UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap())
     ///     .build();
     /// assert!(s.started_at.is_some());
     /// ```
     #[must_use]
-    pub fn started_at(mut self, t: DateTime<Utc>) -> Self {
+    pub fn started_at(mut self, t: UtcTimestamp) -> Self {
         self.inner.started_at = Some(t);
         self
     }
@@ -365,14 +365,14 @@ impl StatusSnapshotBuilder {
     ///
     /// ```
     /// use spt_state::testing::StatusSnapshotBuilder;
-    /// use chrono::{TimeZone, Utc};
+    /// use spt_core::timestamp::UtcTimestamp;
     /// let s = StatusSnapshotBuilder::new()
-    ///     .written_at(Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap())
+    ///     .written_at(UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap())
     ///     .build();
     /// assert!(s.written_at.is_some());
     /// ```
     #[must_use]
-    pub fn written_at(mut self, t: DateTime<Utc>) -> Self {
+    pub fn written_at(mut self, t: UtcTimestamp) -> Self {
         self.inner.written_at = Some(t);
         self
     }
@@ -537,10 +537,10 @@ impl StatusSnapshotBuilder {
 /// ```
 #[must_use]
 pub fn event_corpus() -> Vec<Event> {
-    let base = Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap();
+    let base = UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap();
 
     let mk = |off_secs: i64, kind: &str, sev: &str, extra: serde_json::Value| -> Event {
-        let mut ev = Event::new(base + ChronoDuration::seconds(off_secs), kind, sev);
+        let mut ev = Event::new(base + SignedDuration::from_secs(off_secs), kind, sev);
         ev.extra = extra;
         ev
     };
@@ -633,9 +633,9 @@ mod tests {
     fn fake_clock_set_advance_freeze() {
         let c = FakeClock::frozen();
         let t0 = c.now();
-        c.advance(ChronoDuration::seconds(60));
-        assert_eq!(c.now() - t0, ChronoDuration::seconds(60));
-        let t = Utc.with_ymd_and_hms(2030, 1, 1, 0, 0, 0).unwrap();
+        c.advance(SignedDuration::from_secs(60));
+        assert_eq!(c.now() - t0, SignedDuration::from_secs(60));
+        let t = UtcTimestamp::from_utc(2030, 1, 1, 0, 0, 0).unwrap();
         c.freeze(t);
         assert_eq!(c.now(), t);
     }

@@ -42,4 +42,3 @@ rand_chacha010 = { package = "rand_chacha", version = "0.10" }
 russh = { workspace = true }
 spt-auth = { workspace = true }
 signature = "3"
-ssh-encoding = "0.3"

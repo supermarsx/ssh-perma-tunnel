@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use chrono::{DateTime, Utc};
 use dashmap::DashMap;
 use serde::{Deserialize, Serialize};
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::{ConnectionId, ForwardId, ProfileId, SessionId};
 
 /// One row in the session table.
@@ -12,10 +12,10 @@ use spt_core::{ConnectionId, ForwardId, ProfileId, SessionId};
 pub struct SessionEntry {
     pub session_id: SessionId,
     pub profile_id: ProfileId,
-    pub opened_at: DateTime<Utc>,
+    pub opened_at: UtcTimestamp,
     pub remote_endpoint: String,
     /// Last activity timestamp (server-set).
-    pub last_activity: DateTime<Utc>,
+    pub last_activity: UtcTimestamp,
     /// Bytes received in this session.
     pub bytes_in: u64,
     /// Bytes sent in this session.
@@ -28,7 +28,7 @@ pub struct ConnectionEntry {
     pub connection_id: ConnectionId,
     pub session_id: SessionId,
     pub forward_id: ForwardId,
-    pub opened_at: DateTime<Utc>,
+    pub opened_at: UtcTimestamp,
     pub peer: String,
     /// Local address the connection landed on.
     pub local: String,
@@ -91,7 +91,7 @@ impl SessionTable {
 
     /// Evict entries whose `last_activity` is older than `older_than`.
     /// Returns the number evicted.
-    pub fn evict_idle(&self, older_than: DateTime<Utc>) -> usize {
+    pub fn evict_idle(&self, older_than: UtcTimestamp) -> usize {
         let to_remove: Vec<SessionId> = self
             .inner
             .iter()
@@ -167,8 +167,8 @@ impl ConnectionTable {
 mod tests {
     use super::*;
 
-    fn dt(secs: i64) -> DateTime<Utc> {
-        DateTime::<Utc>::from_timestamp(secs, 0).unwrap()
+    fn dt(secs: i64) -> UtcTimestamp {
+        UtcTimestamp::from_unix(secs, 0).unwrap()
     }
 
     fn mksess(id: &str, last: i64) -> SessionEntry {

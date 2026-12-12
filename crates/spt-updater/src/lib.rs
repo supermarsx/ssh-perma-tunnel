@@ -328,7 +328,7 @@ impl Updater {
                     // Finding 6: honor the maintenance window. An auto-install
                     // outside the configured window is DEFERRED (a later tick
                     // inside the window installs it) rather than firing anytime.
-                    if !auto_install_allowed(&self.cfg, chrono::Utc::now()) {
+                    if !auto_install_allowed(&self.cfg, spt_core::timestamp::UtcTimestamp::now()) {
                         if let Some(w) = &self.cfg.window {
                             info!(
                                 target: "spt_updater",
@@ -427,7 +427,10 @@ pub async fn poll_once(cfg: &UpdaterConfig) -> UpdaterResult<CheckOutcome> {
     let current = version::CurrentVersion::from_build();
     let update_available = latest.is_newer_than(&current.0);
     Ok(CheckOutcome {
-        checked_at: chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string(),
+        checked_at: spt_core::timestamp::UtcTimestamp::now()
+            .into_instant()
+            .strftime("%Y-%m-%dT%H:%M:%SZ")
+            .to_string(),
         latest_tag: latest.to_tag_string(),
         current_version: current.0.to_tag_string(),
         update_available,
@@ -459,7 +462,7 @@ fn staging_dir(cfg: &UpdaterConfig) -> std::path::PathBuf {
 /// `now` (evaluated in UTC) falls inside it. Only the background `auto` path
 /// consults this — manual `spt update apply` is never window-gated.
 #[must_use]
-pub fn auto_install_allowed(cfg: &UpdaterConfig, now: chrono::DateTime<chrono::Utc>) -> bool {
+pub fn auto_install_allowed(cfg: &UpdaterConfig, now: spt_core::timestamp::UtcTimestamp) -> bool {
     match &cfg.window {
         Some(w) => window::is_within_window(w, now),
         None => true,
@@ -721,7 +724,6 @@ mod apply_tests {
     // Pre-fix `auto_install_allowed` did not exist and the window was ignored.
     #[test]
     fn auto_install_respects_window() {
-        use chrono::TimeZone;
         let dist = tempfile::tempdir().unwrap();
         let stage = tempfile::tempdir().unwrap();
         let mut cfg = static_cfg(dist.path(), stage.path(), UpdateMode::Auto);
@@ -730,8 +732,8 @@ mod apply_tests {
             allow_to: "04:00".into(),
             timezone: "UTC".into(),
         });
-        let inside = chrono::Utc.with_ymd_and_hms(2026, 6, 11, 3, 0, 0).unwrap();
-        let outside = chrono::Utc.with_ymd_and_hms(2026, 6, 11, 12, 0, 0).unwrap();
+        let inside = spt_core::timestamp::UtcTimestamp::from_utc(2026, 6, 11, 3, 0, 0).unwrap();
+        let outside = spt_core::timestamp::UtcTimestamp::from_utc(2026, 6, 11, 12, 0, 0).unwrap();
         assert!(
             auto_install_allowed(&cfg, inside),
             "inside window must install"

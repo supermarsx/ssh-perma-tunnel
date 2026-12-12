@@ -16,8 +16,8 @@ use axum::http::header::CONTENT_TYPE;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use chrono::Utc;
 use serde_json::{json, Value};
+use spt_core::timestamp::UtcTimestamp;
 
 use crate::crypto::NegotiatedCryptoRegistry;
 use crate::error::StatusApiError;
@@ -111,7 +111,7 @@ fn enrich_sessions(sessions: &mut Value, registry: &NegotiatedCryptoRegistry) {
 /// timestamps in the snapshot).
 pub async fn health(State(state): State<AppState>) -> Response {
     let snap = state.source.snapshot().await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let mut degraded_reason: Option<String> = None;
     for p in &snap.profiles {
         let state_str = p.state.to_ascii_lowercase();
@@ -120,7 +120,7 @@ pub async fn health(State(state): State<AppState>) -> Response {
         }
         let stale = p
             .last_successful_connection_at
-            .is_none_or(|t| (now - t).num_seconds() > state.failed_threshold_secs);
+            .is_none_or(|t| (now - t).as_secs() > state.failed_threshold_secs);
         if stale {
             degraded_reason = Some(format!("profile {} in state `{}`", p.id, p.state));
             break;
@@ -268,7 +268,7 @@ mod tests {
             id: "p1".into(),
             state: "Failed".into(),
             // Very recent — under the 30s threshold.
-            last_successful_connection_at: Some(Utc::now()),
+            last_successful_connection_at: Some(UtcTimestamp::now()),
             ..Default::default()
         });
         let s = state_with(snap);

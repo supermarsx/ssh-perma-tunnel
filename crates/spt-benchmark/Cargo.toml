@@ -26,7 +26,6 @@ csv = "1"
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["process", "net", "io-util", "time", "macros", "rt-multi-thread"] }
 tracing = { workspace = true }
-chrono = { workspace = true }
 # t8-C3: argument parser for the `matrix_cell` binary that drives one cell
 # of the 54-cell comparative matrix.
 clap = { workspace = true }

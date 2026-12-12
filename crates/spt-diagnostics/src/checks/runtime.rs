@@ -6,7 +6,7 @@
 //! `Skipped` — the daemon may simply not be running.
 
 use async_trait::async_trait;
-use chrono::Utc;
+use spt_core::timestamp::UtcTimestamp;
 use std::collections::BTreeMap;
 
 use spt_state::{paths, StatusSnapshot};
@@ -70,7 +70,7 @@ impl Diagnostic for RuntimeDiagnostic {
 
         // Uptime.
         if let Some(started) = snap.started_at {
-            let secs = (Utc::now() - started).num_seconds().max(0);
+            let secs = (UtcTimestamp::now() - started).as_secs().max(0);
             out.push(
                 Check::new("runtime.uptime", Severity::Info, Status::Pass)
                     .with_evidence(format!("uptime = {secs}s"))
@@ -143,7 +143,7 @@ impl Diagnostic for RuntimeDiagnostic {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::Duration as ChronoDuration;
+    use spt_core::timestamp::SignedDuration;
     use spt_state::status::{LastError, ProfileStatus};
     use tempfile::tempdir;
 
@@ -181,7 +181,7 @@ mod tests {
         let mut snap = StatusSnapshot {
             pid: 42,
             version: "0.1.0".into(),
-            started_at: Some(Utc::now() - ChronoDuration::seconds(60)),
+            started_at: Some(UtcTimestamp::now() - SignedDuration::from_secs(60)),
             ..Default::default()
         };
         snap.profiles.push(ProfileStatus {

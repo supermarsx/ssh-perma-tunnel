@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use chrono::{DateTime, Utc};
 use dashmap::DashMap;
 use serde::{Deserialize, Serialize};
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::SessionId;
 
 /// Public state name of a session — currently a 1:1 mirror of the profile
@@ -29,7 +29,7 @@ pub struct SessionRow {
     /// Currently-bound endpoint as `"host:port"`.
     pub endpoint: String,
     /// When the session opened.
-    pub since: DateTime<Utc>,
+    pub since: UtcTimestamp,
     /// State name as reported by the profile state machine.
     pub state: SessionState,
     /// Bytes received in this session.

@@ -20,7 +20,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::PathBuf;
 
-use chrono::{DateTime, Datelike, Local};
+use jiff::ZonedDateTime;
 use parking_lot::Mutex;
 
 /// Compound rotation policy.
@@ -71,7 +71,7 @@ impl RotatingFileAppender {
         let path = dir.join(&prefix);
         let file = OpenOptions::new().create(true).append(true).open(&path)?;
         let cur_size = file.metadata()?.len();
-        let cur_day = day_key(Local::now());
+        let cur_day = day_key(&ZonedDateTime::now());
         Ok(Self {
             state: Mutex::new(State {
                 file,
@@ -88,7 +88,7 @@ impl RotatingFileAppender {
         // Flush the current file.
         st.file.flush().ok();
         // Decide a unique rotated name.
-        let now = Local::now();
+        let now = ZonedDateTime::now();
         let stamp = format!("{:04}-{:02}-{:02}", now.year(), now.month(), now.day());
         let mut counter: u32 = 1;
         let rotated = loop {
@@ -133,7 +133,7 @@ impl RotatingFileAppender {
         let new_file = OpenOptions::new().create(true).append(true).open(active)?;
         st.file = new_file;
         st.cur_size = 0;
-        st.cur_day = day_key(now);
+        st.cur_day = day_key(&now);
 
         // Prune oldest beyond max_files.
         if self.policy.max_files > 0 {
@@ -169,8 +169,8 @@ impl RotatingFileAppender {
     }
 }
 
-fn day_key(t: DateTime<Local>) -> i32 {
-    t.year() * 1000 + t.ordinal() as i32
+fn day_key(t: &ZonedDateTime) -> i32 {
+    i32::from(t.year()) * 1000 + i32::from(t.day_of_year())
 }
 
 impl Write for RotatingFileAppender {
@@ -208,7 +208,7 @@ impl Write for &RotatingFileAppender {
 }
 
 fn needs_rotate(p: &SizeRotationPolicy, st: &State, incoming: u64) -> bool {
-    if p.daily && day_key(Local::now()) != st.cur_day {
+    if p.daily && day_key(&ZonedDateTime::now()) != st.cur_day {
         return true;
     }
     if let Some(cap) = p.max_size_bytes {
@@ -222,7 +222,7 @@ fn needs_rotate(p: &SizeRotationPolicy, st: &State, incoming: u64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
+
     use tempfile::tempdir;
 
     #[test]
@@ -325,15 +325,15 @@ mod tests {
 
     #[test]
     fn day_key_is_monotonic_within_year() {
-        let a = chrono::Local
-            .with_ymd_and_hms(2026, 1, 1, 0, 0, 0)
-            .single()
+        let a = jiff::civil::DateTime::new(2026, 1, 1, 0, 0, 0, 0)
+            .unwrap()
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
             .unwrap();
-        let b = chrono::Local
-            .with_ymd_and_hms(2026, 6, 15, 0, 0, 0)
-            .single()
+        let b = jiff::civil::DateTime::new(2026, 6, 15, 0, 0, 0, 0)
+            .unwrap()
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
             .unwrap();
-        assert!(day_key(a) < day_key(b));
+        assert!(day_key(&a) < day_key(&b));
     }
 
     #[test]

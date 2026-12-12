@@ -28,7 +28,6 @@ fs4 = { workspace = true }
 atomicwrites = { workspace = true }
 tracing = { workspace = true }
 thiserror = { workspace = true }
-chrono = { workspace = true }
 tempfile = { workspace = true, optional = true }
 
 [target.'cfg(unix)'.dependencies]

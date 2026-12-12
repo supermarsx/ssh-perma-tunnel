@@ -26,8 +26,8 @@
 
 use std::path::{Path, PathBuf};
 
-use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use serde::Serialize;
+use spt_core::timestamp::{SignedDuration, UtcTimestamp};
 
 // The `json!` shorthand is only used by the Windows standalone stop path;
 // the cross-platform code paths use fully-qualified `serde_json::json!`.
@@ -154,7 +154,7 @@ pub async fn stats(global: &GlobalOpts, args: TunnelStatsArgs) -> Result<()> {
     }
     println!(
         "{}",
-        render_stats_human(&filtered, Utc::now(), crate::styler(global))
+        render_stats_human(&filtered, UtcTimestamp::now(), crate::styler(global))
     );
     Ok(())
 }
@@ -173,7 +173,7 @@ pub async fn sessions(global: &GlobalOpts, args: TunnelSessionsArgs) -> Result<(
     }
     println!(
         "{}",
-        render_sessions_human(&filtered, Utc::now(), crate::styler(global))
+        render_sessions_human(&filtered, UtcTimestamp::now(), crate::styler(global))
     );
     Ok(())
 }
@@ -207,7 +207,7 @@ pub async fn sessions(global: &GlobalOpts, args: TunnelSessionsArgs) -> Result<(
 pub async fn health(global: &GlobalOpts, args: TunnelHealthArgs) -> Result<()> {
     let state_dir = resolve_state_dir(global)?;
     let report = match try_read_status(&state_dir)? {
-        Some(snap) => compute_health(&snap, Utc::now()),
+        Some(snap) => compute_health(&snap, UtcTimestamp::now()),
         None => HealthReport::unknown(),
     };
 
@@ -215,7 +215,7 @@ pub async fn health(global: &GlobalOpts, args: TunnelHealthArgs) -> Result<()> {
     if !emit(global, args.json, &payload)? {
         println!(
             "{}",
-            render_health_human(&report, Utc::now(), crate::styler(global))
+            render_health_human(&report, UtcTimestamp::now(), crate::styler(global))
         );
     }
 
@@ -648,7 +648,7 @@ fn apply_filters(
 // Human renderers
 // ---------------------------------------------------------------------------
 
-fn render_stats_human(snap: &StatusSnapshot, now: DateTime<Utc>, st: Styler) -> String {
+fn render_stats_human(snap: &StatusSnapshot, now: UtcTimestamp, st: Styler) -> String {
     use std::fmt::Write as _; // 1.88 lint: format_push_string
     let mut out = String::new();
     let active_sessions: u64 = snap
@@ -673,10 +673,9 @@ fn render_stats_human(snap: &StatusSnapshot, now: DateTime<Utc>, st: Styler) -> 
         .unwrap_or(0)
         .max(7);
     for p in &snap.profiles {
-        let uptime = snap.started_at.map_or_else(
-            || "-".to_string(),
-            |t| fmt_uptime(now.signed_duration_since(t)),
-        );
+        let uptime = snap
+            .started_at
+            .map_or_else(|| "-".to_string(), |t| fmt_uptime(now.duration_since(t)));
         // Aggregate per-profile bytes from forwards.
         let (rx, tx) = snap
             .forwards
@@ -719,7 +718,7 @@ fn render_stats_human(snap: &StatusSnapshot, now: DateTime<Utc>, st: Styler) -> 
     out
 }
 
-fn render_sessions_human(snap: &StatusSnapshot, now: DateTime<Utc>, st: Styler) -> String {
+fn render_sessions_human(snap: &StatusSnapshot, now: UtcTimestamp, st: Styler) -> String {
     use std::fmt::Write as _; // 1.88 lint: format_push_string
     let mut out = String::new();
     let header = format!(
@@ -732,10 +731,9 @@ fn render_sessions_human(snap: &StatusSnapshot, now: DateTime<Utc>, st: Styler) 
         return out;
     }
     for s in &snap.sessions {
-        let since = s.started_at.map_or_else(
-            || "-".to_string(),
-            |t| fmt_uptime(now.signed_duration_since(t)),
-        );
+        let since = s
+            .started_at
+            .map_or_else(|| "-".to_string(), |t| fmt_uptime(now.duration_since(t)));
         let bytes = format!(
             "{} / {}",
             spt_core::size::format_size(s.bytes_in),
@@ -755,7 +753,7 @@ fn render_sessions_human(snap: &StatusSnapshot, now: DateTime<Utc>, st: Styler) 
     out
 }
 
-fn render_health_human(report: &HealthReport, now: DateTime<Utc>, st: Styler) -> String {
+fn render_health_human(report: &HealthReport, now: UtcTimestamp, st: Styler) -> String {
     use std::fmt::Write as _; // 1.88 lint: format_push_string
     let mut out = String::new();
     // Color the overall verdict by level (green/yellow/red/dim-unknown).
@@ -864,7 +862,7 @@ pub(crate) struct HealthProfile {
 
 #[derive(Debug, Clone)]
 pub(crate) struct HealthEvent {
-    pub at: Option<DateTime<Utc>>,
+    pub at: Option<UtcTimestamp>,
     pub scope: String,
     pub message: String,
 }
@@ -901,7 +899,7 @@ impl HealthReport {
     }
 }
 
-pub(crate) fn compute_health(snap: &StatusSnapshot, now: DateTime<Utc>) -> HealthReport {
+pub(crate) fn compute_health(snap: &StatusSnapshot, now: UtcTimestamp) -> HealthReport {
     // Empty profile set with a missing supervisor would have been short-circuited
     // upstream as Unknown. An empty profile list inside a real snapshot means
     // "no profiles configured" — treat as Unknown so users notice.
@@ -940,9 +938,7 @@ pub(crate) fn compute_health(snap: &StatusSnapshot, now: DateTime<Utc>) -> Healt
         .map(|p| HealthProfile {
             id: p.id.clone(),
             state: p.state.clone(),
-            uptime: snap
-                .started_at
-                .map(|t| fmt_uptime(now.signed_duration_since(t))),
+            uptime: snap.started_at.map(|t| fmt_uptime(now.duration_since(t))),
             last_error: profile_last_error(snap, p),
         })
         .collect();
@@ -1001,8 +997,8 @@ fn profile_last_error(snap: &StatusSnapshot, p: &ProfileStatus) -> Option<String
         })
 }
 
-fn collect_recent_events(snap: &StatusSnapshot, now: DateTime<Utc>) -> Vec<HealthEvent> {
-    let cutoff = now - ChronoDuration::minutes(10);
+fn collect_recent_events(snap: &StatusSnapshot, now: UtcTimestamp) -> Vec<HealthEvent> {
+    let cutoff = now - SignedDuration::from_mins(10);
     let mut evs: Vec<&LastError> = snap
         .last_errors
         .iter()
@@ -1042,8 +1038,8 @@ fn truncate(s: &str, n: usize) -> String {
     }
 }
 
-fn fmt_uptime(d: ChronoDuration) -> String {
-    let total = d.num_seconds().max(0);
+fn fmt_uptime(d: SignedDuration) -> String {
+    let total = d.as_secs().max(0);
     let days = total / 86_400;
     let hours = (total % 86_400) / 3_600;
     let mins = (total % 3_600) / 60;
@@ -1059,8 +1055,8 @@ fn fmt_uptime(d: ChronoDuration) -> String {
     }
 }
 
-fn fmt_clock(t: DateTime<Utc>) -> String {
-    t.format("%H:%M").to_string()
+fn fmt_clock(t: UtcTimestamp) -> String {
+    t.into_instant().strftime("%H:%M").to_string()
 }
 
 // ---------------------------------------------------------------------------
@@ -1138,7 +1134,7 @@ pub fn apply_jump_chain_to_config(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{TimeZone, Utc};
+    use spt_core::timestamp::UtcTimestamp;
     use spt_state::status::{ForwardStatus, ProfileStatus, SessionStatus};
     use spt_state::testing::StatusSnapshotBuilder;
 
@@ -1243,8 +1239,8 @@ mod tests {
         assert!(matches!(err, Error::InvalidArgs(_)), "{err:?}");
     }
 
-    fn ts() -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap()
+    fn ts() -> UtcTimestamp {
+        UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap()
     }
 
     fn ready_profile(id: &str) -> ProfileStatus {
@@ -1279,7 +1275,7 @@ mod tests {
         StatusSnapshotBuilder::new()
             .pid(1)
             .version("test")
-            .started_at(ts() - ChronoDuration::hours(2))
+            .started_at(ts() - SignedDuration::from_hours(2))
             .add_profile(ready_profile("bastion-prod"))
             .add_profile(ready_profile("bastion-staging"))
             .add_forward(forward(
@@ -1321,7 +1317,7 @@ mod tests {
             scope: "bastion-prod".into(),
             category: "io".into(),
             message: "peer reset".into(),
-            at: Some(ts() - ChronoDuration::minutes(2)),
+            at: Some(ts() - SignedDuration::from_mins(2)),
         });
         let r = compute_health(&snap, ts());
         assert_eq!(r.level, HealthLevel::Yellow);
@@ -1369,13 +1365,13 @@ mod tests {
             scope: "bastion-prod".into(),
             category: "io".into(),
             message: "old".into(),
-            at: Some(ts() - ChronoDuration::minutes(30)),
+            at: Some(ts() - SignedDuration::from_mins(30)),
         });
         snap.last_errors.push(LastError {
             scope: "bastion-prod".into(),
             category: "io".into(),
             message: "fresh".into(),
-            at: Some(ts() - ChronoDuration::minutes(3)),
+            at: Some(ts() - SignedDuration::from_mins(3)),
         });
         let evs = collect_recent_events(&snap, ts());
         assert_eq!(evs.len(), 1);
@@ -1447,7 +1443,11 @@ mod tests {
     #[test]
     fn render_sessions_human_table_has_header() {
         let snap = green_snapshot();
-        let s = render_sessions_human(&snap, ts() + ChronoDuration::hours(1), Styler::new(false));
+        let s = render_sessions_human(
+            &snap,
+            ts() + SignedDuration::from_hours(1),
+            Styler::new(false),
+        );
         assert!(s.contains("ID"));
         assert!(s.contains("PROFILE"));
         assert!(s.contains("ENDPOINT"));
@@ -1510,10 +1510,10 @@ mod tests {
 
     #[test]
     fn fmt_uptime_formats_days_hours_minutes() {
-        assert!(fmt_uptime(ChronoDuration::seconds(45)).contains('s'));
-        assert!(fmt_uptime(ChronoDuration::seconds(125)).contains('m'));
-        assert!(fmt_uptime(ChronoDuration::seconds(2 * 3600 + 5 * 60)).contains('h'));
-        let s = fmt_uptime(ChronoDuration::seconds(4 * 86_400 + 12 * 3600));
+        assert!(fmt_uptime(SignedDuration::from_secs(45)).contains('s'));
+        assert!(fmt_uptime(SignedDuration::from_secs(125)).contains('m'));
+        assert!(fmt_uptime(SignedDuration::from_secs(2 * 3600 + 5 * 60)).contains('h'));
+        let s = fmt_uptime(SignedDuration::from_secs(4 * 86_400 + 12 * 3600));
         assert!(s.contains("4d"));
         assert!(s.contains("12h"));
     }

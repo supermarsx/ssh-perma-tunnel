@@ -52,14 +52,14 @@ impl Diagnostic for TimeDiagnostic {
         "time"
     }
     async fn run(&self, _ctx: &DiagnosticContext) -> Vec<Check> {
-        let now = chrono::Utc::now();
+        let now = spt_core::timestamp::UtcTimestamp::now();
         let mut out = vec![Check::new("time.utc_now", Severity::Info, Status::Pass)
             .with_evidence(format!("utc = {}", now.to_rfc3339()))];
 
         // Hermetic sanity floor/ceiling: an unset RTC usually reports 1970 or a
         // far-future date. Build-era floor catches the common "dead battery"
         // case without any network access.
-        let year = now.format("%Y").to_string();
+        let year = now.into_instant().strftime("%Y").to_string();
         let yr: i32 = year.parse().unwrap_or(0);
         if yr < 2024 {
             out.push(
@@ -105,9 +105,9 @@ impl TimeDiagnostic {
 
         match query_sntp(&self.ntp_server, NTP_BUDGET).await {
             Ok(drift) => {
-                let abs_ms = drift.num_milliseconds().unsigned_abs();
+                let abs_ms = drift.as_millis().unsigned_abs();
                 let secs = abs_ms as f64 / 1000.0;
-                if abs_ms <= DRIFT_WARN_THRESHOLD.as_millis() as u64 {
+                if abs_ms <= DRIFT_WARN_THRESHOLD.as_millis() {
                     Check::new("time.ntp_drift", Severity::Info, Status::Pass)
                         .with_evidence(format!("clock within {secs:.3}s of `{}`", self.ntp_server))
                 } else {
@@ -135,7 +135,10 @@ impl TimeDiagnostic {
 /// the server's transmit timestamp, returning the signed offset
 /// `server_time - local_time`. Best-effort and connectionless; any IO or
 /// parse error propagates as `Err` for the caller to map to `Skipped`.
-async fn query_sntp(server: &str, budget: Duration) -> Result<chrono::Duration, String> {
+async fn query_sntp(
+    server: &str,
+    budget: Duration,
+) -> Result<spt_core::timestamp::SignedDuration, String> {
     use tokio::net::{lookup_host, UdpSocket};
     use tokio::time::timeout;
 
@@ -162,7 +165,7 @@ async fn query_sntp(server: &str, budget: Duration) -> Result<chrono::Duration, 
     // RFC 4330: 48-byte packet, first byte LI=0, VN=4, Mode=3 (0b00_100_011).
     let mut req = [0u8; 48];
     req[0] = 0x23;
-    let sent_at = chrono::Utc::now();
+    let sent_at = spt_core::timestamp::UtcTimestamp::now();
     timeout(budget, sock.send(&req))
         .await
         .map_err(|_| "send timeout".to_string())?
@@ -173,7 +176,7 @@ async fn query_sntp(server: &str, budget: Duration) -> Result<chrono::Duration, 
         .await
         .map_err(|_| "recv timeout".to_string())?
         .map_err(|e| format!("recv: {e}"))?;
-    let recv_at = chrono::Utc::now();
+    let recv_at = spt_core::timestamp::UtcTimestamp::now();
     if n < 48 {
         return Err(format!("short response ({n} bytes)"));
     }
@@ -186,9 +189,9 @@ async fn query_sntp(server: &str, budget: Duration) -> Result<chrono::Duration, 
         return Err("server returned a zero transmit timestamp".to_string());
     }
     let unix_secs = i64::from(secs) - NTP_UNIX_OFFSET as i64;
-    let nanos = ((u64::from(frac) * 1_000_000_000) >> 32) as u32;
-    let server_time = chrono::DateTime::from_timestamp(unix_secs, nanos)
-        .ok_or_else(|| "server timestamp out of range".to_string())?;
+    let nanos = ((u64::from(frac) * 1_000_000_000) >> 32) as i32;
+    let server_time = spt_core::timestamp::UtcTimestamp::from_unix(unix_secs, nanos)
+        .map_err(|_| "server timestamp out of range".to_string())?;
 
     // Compare the server transmit time to the local clock at the midpoint of
     // our send/recv window to net out (roughly) the round-trip latency.

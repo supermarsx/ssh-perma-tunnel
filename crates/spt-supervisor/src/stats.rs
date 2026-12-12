@@ -8,8 +8,8 @@
 
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::ProfileId;
 use spt_events::{Event, EventBus, Severity};
 use spt_observability::metrics::StandardMetrics;
@@ -39,7 +39,7 @@ pub struct ProfileStats {
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct StatsTick {
     /// Wall-clock timestamp of the tick.
-    pub at: DateTime<Utc>,
+    pub at: UtcTimestamp,
     /// Number of live sessions across every profile.
     pub total_sessions: u64,
     /// Open connection count across every forward.
@@ -79,7 +79,7 @@ impl StatsTick {
             entry.bytes_out += row.bytes_out;
         }
         Self {
-            at: Utc::now(),
+            at: UtcTimestamp::now(),
             total_sessions,
             total_conns_open,
             total_bytes_in,

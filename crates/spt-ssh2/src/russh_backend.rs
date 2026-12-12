@@ -247,20 +247,19 @@ fn compression_name(c: &russh::compression::Compression) -> &'static str {
 }
 
 /// Format the negotiated algorithm set into the canonical space-separated
-/// `key=value` token string shared with the status/observability consumers.
+/// `key=value` token string shared with status and observability consumers.
 ///
 /// The `transport=` token is always first. Values are algorithm names only
-/// (never key material). russh negotiates a SINGLE `cipher` for both
-/// directions, so only one `cipher=` token is emitted (MAC + compression are
-/// per-direction: `mac_c2s`/`mac_s2c`, `comp_c2s`/`comp_s2c`). `pq_offered`
-/// reflects whether the offered kex list contained a post-quantum KEX.
+/// (never key material). Russh negotiates ciphers independently; the existing
+/// `cipher=` field reports the client-to-server cipher. `pq_offered` reflects
+/// whether the offered KEX list contained a post-quantum KEX.
 fn format_negotiated(names: &russh::Names, pq_offered: bool) -> String {
     format!(
         "transport=ssh2 kex={} hostkey={} cipher={} mac_c2s={} mac_s2c={} \
          comp_c2s={} comp_s2c={} pq_offered={}",
         names.kex.as_ref(),
         names.key,
-        names.cipher.as_ref(),
+        names.client_cipher.as_ref(),
         names.client_mac.as_ref(),
         names.server_mac.as_ref(),
         compression_name(&names.client_compression),
@@ -1866,7 +1865,11 @@ async fn try_auth_method(
                 .map_err(|e| classify_cert_load_error("load OpenSSH certificate", e))?;
             let mut h = handle.lock().await;
             let user_for_msg = username.clone();
-            h.authenticate_openssh_cert(username, Arc::new(key), cert)
+            // The previous Russh certificate path signed RSA with SHA-512.
+            // Keep it explicit now that Russh also uses the hash for the
+            // certificate algorithm advertised in user authentication.
+            let key = PrivateKeyWithHashAlg::new(Arc::new(key), Some(HashAlg::Sha512));
+            h.authenticate_openssh_cert(username, key, cert)
                 .await
                 .map(|r| r.success())
                 .map_err(|e| {

@@ -19,7 +19,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{TimeZone, Utc};
+use spt_core::timestamp::UtcTimestamp;
 
 use spt_state::clock::TestClock;
 use spt_state::events::{Event, EventRing, EventRingConfig};
@@ -42,7 +42,7 @@ async fn event_ring_file_count_bounded_by_retention() {
     let tmp = tempfile::tempdir().unwrap();
     let retain_days = 3usize;
     let clock = Arc::new(TestClock::new(
-        Utc.with_ymd_and_hms(2026, 1, 1, 12, 0, 0).unwrap(),
+        UtcTimestamp::from_utc(2026, 1, 1, 12, 0, 0).unwrap(),
     ));
     let ring = EventRing::spawn_with_clock(
         tmp.path().to_path_buf(),
@@ -57,8 +57,8 @@ async fn event_ring_file_count_bounded_by_retention() {
     // Walk 60 distinct days, appending one event each. Each day-boundary open
     // triggers prune_old, which keeps only the newest `retain_days` files.
     for day in 1..=60i64 {
-        let ts =
-            Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap() + chrono::Duration::days(day - 1);
+        let ts = UtcTimestamp::from_utc(2026, 1, 1, 0, 0, 0).unwrap()
+            + spt_core::timestamp::SignedDuration::from_hours((day - 1) * 24);
         clock.set(ts);
         ring.append(Event::new(ts, "k", "info"));
     }

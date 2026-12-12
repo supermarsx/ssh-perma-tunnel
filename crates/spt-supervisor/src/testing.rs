@@ -315,8 +315,7 @@ pub async fn wait_for_state(
 #[must_use]
 pub fn synthetic_stats_tick() -> StatsTick {
     StatsTick {
-        at: chrono::DateTime::<chrono::Utc>::from_timestamp(0, 0)
-            .expect("epoch is a valid timestamp"),
+        at: spt_core::timestamp::UtcTimestamp::from_unix(0, 0).expect("epoch is a valid timestamp"),
         total_sessions: 1,
         total_conns_open: 2,
         total_bytes_in: 1024,

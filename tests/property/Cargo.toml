@@ -30,7 +30,6 @@ spt-events = { path = "../../crates/spt-events" }
 # Direct deps used in test bodies.
 bytes = "1"
 serde_json = "1"
-chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
 
 [[test]]
 name = "config_roundtrip"

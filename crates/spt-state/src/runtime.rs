@@ -24,8 +24,8 @@
 use std::path::Path;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use spt_core::timestamp::UtcTimestamp;
 
 use crate::atomic;
 use crate::paths;
@@ -48,7 +48,7 @@ pub struct RuntimeStatus {
     /// Daemon binary version (`CARGO_PKG_VERSION`).
     pub version: String,
     /// Instant the daemon process started.
-    pub started_at: Option<DateTime<Utc>>,
+    pub started_at: Option<UtcTimestamp>,
     /// Absolute path to the config file the daemon loaded.
     pub config_path: String,
     /// Absolute path to the state directory the daemon is using.
@@ -57,7 +57,7 @@ pub struct RuntimeStatus {
     /// disk. Stamped by [`write_runtime`]. Used for staleness detection
     /// (mirrors [`StatusSnapshot::written_at`](crate::status::StatusSnapshot)).
     /// `None` only on values that were never flushed.
-    pub written_at: Option<DateTime<Utc>>,
+    pub written_at: Option<UtcTimestamp>,
     /// Typed per-subsystem state. Each entry is `None` when that subsystem is
     /// not running for this daemon.
     pub subsystems: Subsystems,
@@ -170,7 +170,7 @@ pub struct MemoryMonitorStatus {
     /// Instant the monitor last flagged a suspected leak. `None` when it has
     /// never flagged.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub last_flagged: Option<DateTime<Utc>>,
+    pub last_flagged: Option<UtcTimestamp>,
 }
 
 impl RuntimeStatus {
@@ -196,17 +196,17 @@ impl RuntimeStatus {
     /// `interval` in the past. A value with no `written_at` is treated as stale.
     #[must_use]
     pub fn is_stale(&self, interval: Duration) -> bool {
-        self.is_stale_at(interval, Utc::now())
+        self.is_stale_at(interval, UtcTimestamp::now())
     }
 
     /// As [`Self::is_stale`], but compares against an explicit `now` instant.
     #[must_use]
-    pub fn is_stale_at(&self, interval: Duration, now: DateTime<Utc>) -> bool {
+    pub fn is_stale_at(&self, interval: Duration, now: UtcTimestamp) -> bool {
         let Some(written_at) = self.written_at else {
             return true;
         };
         let max_age = interval.saturating_mul(Self::STALE_INTERVAL_MULTIPLIER);
-        match now.signed_duration_since(written_at).to_std() {
+        match Duration::try_from(now.duration_since(written_at)) {
             Ok(age) => age > max_age,
             Err(_) => false,
         }
@@ -224,7 +224,7 @@ impl RuntimeStatus {
         mut self,
         pid: u32,
         version: impl Into<String>,
-        started_at: DateTime<Utc>,
+        started_at: UtcTimestamp,
         config_path: impl Into<String>,
         state_dir: impl Into<String>,
     ) -> Self {
@@ -328,13 +328,13 @@ impl RuntimeStatus {
 /// Mirrors the supervisor's `write_snapshot`: serialize a `written_at`-stamped
 /// clone, then atomic write-then-rename. The caller's value is never mutated.
 pub fn write_runtime(dir: &Path, status: &RuntimeStatus) -> Result<()> {
-    write_runtime_at(dir, status, Utc::now())
+    write_runtime_at(dir, status, UtcTimestamp::now())
 }
 
 /// As [`write_runtime`], with an explicit `now` for the `written_at` stamp.
 ///
 /// Exposed for tests and callers that already hold a clock reading.
-pub fn write_runtime_at(dir: &Path, status: &RuntimeStatus, now: DateTime<Utc>) -> Result<()> {
+pub fn write_runtime_at(dir: &Path, status: &RuntimeStatus, now: UtcTimestamp) -> Result<()> {
     let stamped = RuntimeStatus {
         written_at: Some(now),
         ..status.clone()
@@ -368,7 +368,7 @@ pub fn read_runtime(dir: &Path) -> Result<Option<RuntimeStatus>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
+
     use tempfile::tempdir;
 
     fn sample() -> RuntimeStatus {
@@ -376,7 +376,7 @@ mod tests {
             .with_identity(
                 4242,
                 "0.0.1-test",
-                Utc.with_ymd_and_hms(2026, 6, 11, 12, 0, 0).unwrap(),
+                UtcTimestamp::from_utc(2026, 6, 11, 12, 0, 0).unwrap(),
                 "/etc/spt/config.toml",
                 "/var/state/spt",
             )
@@ -409,7 +409,7 @@ mod tests {
                 interval_secs: Some(60),
                 last_rss_bytes: Some(123_456_789),
                 samples: 17,
-                last_flagged: Some(Utc.with_ymd_and_hms(2026, 6, 11, 11, 30, 0).unwrap()),
+                last_flagged: Some(UtcTimestamp::from_utc(2026, 6, 11, 11, 30, 0).unwrap()),
             })
     }
 
@@ -527,7 +527,7 @@ mod tests {
     #[test]
     fn is_stale_uses_written_at_and_interval() {
         let interval = Duration::from_secs(5);
-        let now = Utc.with_ymd_and_hms(2026, 6, 11, 12, 0, 0).unwrap();
+        let now = UtcTimestamp::from_utc(2026, 6, 11, 12, 0, 0).unwrap();
 
         // None => always stale (never flushed).
         let r = RuntimeStatus::default();
@@ -542,21 +542,21 @@ mod tests {
 
         // Within the 3x window (10s < 15s).
         let r = RuntimeStatus {
-            written_at: Some(now - chrono::Duration::seconds(10)),
+            written_at: Some(now - spt_core::timestamp::SignedDuration::from_secs(10)),
             ..Default::default()
         };
         assert!(!r.is_stale_at(interval, now));
 
         // Past the 3x window (20s > 15s).
         let r = RuntimeStatus {
-            written_at: Some(now - chrono::Duration::seconds(20)),
+            written_at: Some(now - spt_core::timestamp::SignedDuration::from_secs(20)),
             ..Default::default()
         };
         assert!(r.is_stale_at(interval, now));
 
         // Future timestamp (clock skew) => not stale.
         let r = RuntimeStatus {
-            written_at: Some(now + chrono::Duration::seconds(60)),
+            written_at: Some(now + spt_core::timestamp::SignedDuration::from_secs(60)),
             ..Default::default()
         };
         assert!(!r.is_stale_at(interval, now));
@@ -566,7 +566,7 @@ mod tests {
     fn write_then_read_round_trips_and_stamps_written_at() {
         let tmp = tempdir().unwrap();
         let dir = tmp.path().to_path_buf();
-        let when = Utc.with_ymd_and_hms(2026, 6, 11, 12, 0, 0).unwrap();
+        let when = UtcTimestamp::from_utc(2026, 6, 11, 12, 0, 0).unwrap();
 
         let r = sample();
         assert!(

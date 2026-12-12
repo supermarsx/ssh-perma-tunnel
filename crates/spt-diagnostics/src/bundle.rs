@@ -13,11 +13,11 @@
 //! archive. Filenames inside the archive are constants — no caller-controlled
 //! paths leak into entry names.
 
-use chrono::Utc;
 use flate2::write::GzEncoder;
 use flate2::Compression;
 use serde::{Deserialize, Serialize};
 use spt_core::redaction::{redact, RedactionMode};
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::Result;
 use spt_state::write_atomic;
 use std::path::{Path, PathBuf};
@@ -144,7 +144,7 @@ pub fn build_bundle(
         let gz = GzEncoder::new(&mut buf, Compression::default());
         let mut tar = tar::Builder::new(gz);
 
-        let now = Utc::now().to_rfc3339();
+        let now = UtcTimestamp::now().to_rfc3339();
         write_text(
             &mut tar,
             "manifest.txt",

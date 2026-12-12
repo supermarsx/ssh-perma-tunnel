@@ -8,9 +8,9 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use spt_core::timestamp::UtcTimestamp;
 
 use spt_core::{ConnectionId, EventId, ForwardId, ProfileId, SessionId};
 
@@ -129,7 +129,7 @@ pub struct Event {
     #[serde(default = "EventId::new_v4")]
     pub id: EventId,
     /// Wall-clock UTC timestamp.
-    pub ts: DateTime<Utc>,
+    pub ts: UtcTimestamp,
     /// Event category (e.g. `"profile.connected"`).
     pub kind: EventKind,
     /// Severity.
@@ -298,7 +298,7 @@ impl EventBuilder {
         Self {
             inner: Event {
                 id: EventId::new_v4(),
-                ts: Utc::now(),
+                ts: UtcTimestamp::now(),
                 kind: kind.into(),
                 severity,
                 profile_id: None,
@@ -313,7 +313,7 @@ impl EventBuilder {
 
     /// Set the timestamp.
     #[must_use]
-    pub fn ts(mut self, ts: DateTime<Utc>) -> Self {
+    pub fn ts(mut self, ts: UtcTimestamp) -> Self {
         self.inner.ts = ts;
         self
     }
@@ -359,7 +359,6 @@ impl EventBuilder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
 
     #[test]
     fn severity_parse_round_trip() {
@@ -389,7 +388,7 @@ mod tests {
     fn builder_chains_and_fields() {
         let p = ProfileId::new("p1").unwrap();
         let e = Event::builder("profile.connected", Severity::Info)
-            .ts(Utc.with_ymd_and_hms(2026, 5, 5, 10, 0, 0).unwrap())
+            .ts(UtcTimestamp::from_utc(2026, 5, 5, 10, 0, 0).unwrap())
             .profile(p.clone())
             .field("count", 7)
             .message("up")

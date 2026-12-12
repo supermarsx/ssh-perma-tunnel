@@ -1047,7 +1047,7 @@ async fn tunnel_run(global: &GlobalOpts, args: groups::tunnel::TunnelRun) -> Res
             s.pid = std::process::id();
             s.version = env!("CARGO_PKG_VERSION").into();
             s.config_fingerprint_sha256 = spt_config::fingerprint::fingerprint_hex(&cfg);
-            s.started_at = Some(chrono::Utc::now());
+            s.started_at = Some(spt_core::timestamp::UtcTimestamp::now());
             s.profiles = cfg
                 .profiles
                 .iter()
@@ -1625,7 +1625,7 @@ fn build_runtime_status(
     let mut rs = spt_state::RuntimeStatus::default().with_identity(
         std::process::id(),
         env!("CARGO_PKG_VERSION"),
-        chrono::Utc::now(),
+        spt_core::timestamp::UtcTimestamp::now(),
         config_path.display().to_string(),
         state_dir.display().to_string(),
     );
@@ -1706,7 +1706,7 @@ fn build_runtime_status(
             .as_ref()
             .map(|m| mem_monitor_config(m).interval.as_secs());
         let last_flagged = if h.last_flagged() {
-            Some(chrono::Utc::now())
+            Some(spt_core::timestamp::UtcTimestamp::now())
         } else {
             None
         };
@@ -5577,7 +5577,10 @@ async fn diagnose_bundle(
     // set `include_recent_logs = false` should not have logs read/packed.
     let recent_events = std::fs::read_to_string(spt_state::paths::events_file(
         &state_dir,
-        &chrono::Utc::now().format("%Y-%m-%d").to_string(),
+        &spt_core::timestamp::UtcTimestamp::now()
+            .into_instant()
+            .strftime("%Y-%m-%d")
+            .to_string(),
     ))
     .ok();
     let recent_logs = bundle_cfg
@@ -5606,7 +5609,10 @@ async fn diagnose_bundle(
     let bundle_base = diag_cfg
         .and_then(|d| d.bundle_dir.as_deref())
         .map_or_else(|| state_dir.clone(), PathBuf::from);
-    let run_id = chrono::Utc::now().format("%Y%m%dT%H%M%SZ").to_string();
+    let run_id = spt_core::timestamp::UtcTimestamp::now()
+        .into_instant()
+        .strftime("%Y%m%dT%H%M%SZ")
+        .to_string();
     let archive_path = spt_diagnostics::build_bundle(&bundle_base, &run_id, &inputs, &bundle_cfg)?;
     if let Some(parent) = args.out.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -6001,7 +6007,9 @@ async fn benchmark_run(global: &GlobalOpts, args: groups::benchmark::BenchmarkRu
     let run_id = format!(
         "{}-{}",
         args.driver,
-        chrono::Utc::now().format("%Y%m%dT%H%M%S")
+        spt_core::timestamp::UtcTimestamp::now()
+            .into_instant()
+            .strftime("%Y%m%dT%H%M%S")
     );
     let json_path = write_report(
         &report_base,
@@ -10165,7 +10173,7 @@ mod tests {
         let status = spt_state::paths::status_path(&state);
         std::fs::create_dir_all(status.parent().unwrap()).unwrap();
         // Fresh written_at + this process's pid so no staleness/pid warning.
-        let now = chrono::Utc::now().to_rfc3339();
+        let now = spt_core::timestamp::UtcTimestamp::now().to_rfc3339();
         let pid = std::process::id();
         std::fs::write(
             &status,

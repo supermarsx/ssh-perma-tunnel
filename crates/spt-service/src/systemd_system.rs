@@ -325,8 +325,9 @@ pub(crate) fn parse_show_output(stdout: &str) -> ServiceStatus {
 /// * `Mon 2024-01-15 10:30:45 UTC`
 /// * `2024-01-15 10:30:45 UTC`
 /// * `n/a` (never entered active) — returns `None`.
-fn parse_systemd_timestamp(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
-    use chrono::{Local, NaiveDateTime, TimeZone, Utc};
+fn parse_systemd_timestamp(s: &str) -> Option<spt_core::timestamp::UtcTimestamp> {
+    use jiff::{civil::DateTime, tz::TimeZone};
+    use spt_core::timestamp::UtcTimestamp;
 
     const FORMATS: &[&str] = &["%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M:%S%.f"];
 
@@ -349,19 +350,23 @@ fn parse_systemd_timestamp(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
         .map_or((trimmed, None), |(head, tail)| (head, Some(tail)));
 
     for fmt in FORMATS {
-        if let Ok(naive) = NaiveDateTime::parse_from_str(core, fmt) {
+        if let Ok(naive) = DateTime::strptime(fmt, core) {
             // `systemctl show` emits the wall clock in the host's local timezone
             // (unless the token is explicitly UTC). Interpret accordingly and
             // normalise to Utc so `ServiceStatus.since` is an absolute instant.
             if tz.is_some_and(|t| t.eq_ignore_ascii_case("UTC") || t.eq_ignore_ascii_case("GMT")) {
-                return Some(Utc.from_utc_datetime(&naive));
+                return TimeZone::UTC
+                    .to_timestamp(naive)
+                    .ok()
+                    .map(UtcTimestamp::from_instant);
             }
-            return match Local.from_local_datetime(&naive).single() {
-                Some(local) => Some(local.with_timezone(&Utc)),
-                // Ambiguous/non-existent local time (DST fold): fall back to
-                // treating it as UTC rather than dropping the timestamp.
-                None => Some(Utc.from_utc_datetime(&naive)),
-            };
+            // Preserve the UTC fallback for both DST folds and gaps.
+            return TimeZone::system()
+                .to_ambiguous_timestamp(naive)
+                .unambiguous()
+                .or_else(|_| TimeZone::UTC.to_timestamp(naive))
+                .ok()
+                .map(UtcTimestamp::from_instant);
         }
     }
     None
@@ -818,15 +823,15 @@ mod tests {
     #[test]
     fn parse_timestamp_local_token_converts_to_utc() {
         // A local-zone wall clock must round-trip back to the same instant.
-        use chrono::{Local, TimeZone};
-        let naive = chrono::NaiveDate::from_ymd_opt(2024, 6, 15)
-            .unwrap()
-            .and_hms_opt(12, 0, 0)
+        use jiff::{civil::DateTime, tz::TimeZone};
+        let naive = DateTime::new(2024, 6, 15, 12, 0, 0, 0).unwrap();
+        let local = TimeZone::system()
+            .to_ambiguous_timestamp(naive)
+            .unambiguous()
             .unwrap();
-        let local = Local.from_local_datetime(&naive).single().unwrap();
-        let rendered = format!("{} EDT", naive.format("%Y-%m-%d %H:%M:%S"));
+        let rendered = format!("{} EDT", naive.strftime("%Y-%m-%d %H:%M:%S"));
         let parsed = parse_systemd_timestamp(&rendered).unwrap();
-        assert_eq!(parsed, local.with_timezone(&chrono::Utc));
+        assert_eq!(parsed.into_instant(), local);
     }
 
     #[test]

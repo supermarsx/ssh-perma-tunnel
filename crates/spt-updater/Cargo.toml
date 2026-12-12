@@ -35,10 +35,10 @@ semver = "1"
 sha2 = { workspace = true }
 hex = { workspace = true }
 parking_lot = { workspace = true }
-# Cron expression parser + next-tick computation. `cron` is the
-# de-facto Rust crate, MIT-licensed, no transitive surprises.
-cron = "0.12"
-chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+# Cron schedule evaluation uses Jiff, not Croner's default Chrono backend.
+croner = { version = "5.0.2", default-features = false, features = ["std", "jiff"] }
+jiff = { workspace = true }
+nom = "7.1"
 # Minisign signature verification. Pure Rust, no external libsodium.
 minisign-verify = "0.2"
 url = { workspace = true }

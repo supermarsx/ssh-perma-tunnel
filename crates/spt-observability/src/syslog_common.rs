@@ -3,7 +3,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-use chrono::{SecondsFormat, Utc};
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::{redact, RedactionMode};
 use tokio::sync::mpsc;
 use tracing::field::{Field, Visit};
@@ -177,7 +177,7 @@ pub(crate) fn render_record(event: &Event<'_>, cfg: &SyslogRenderConfig) -> Vec<
     let meta = event.metadata();
     let facility = cfg.facility.min(23);
     let pri = u16::from(facility) * 8 + u16::from(severity_code(*meta.level()));
-    let ts = Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true);
+    let ts = format!("{:.3}", UtcTimestamp::now().into_instant());
 
     let mut fields = FieldVisitor::default();
     event.record(&mut fields);

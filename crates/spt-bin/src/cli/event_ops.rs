@@ -15,10 +15,10 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
 use spt_cli::GlobalOpts;
 use spt_config::schema::EventSink;
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::{Error, Result};
 
 /// Args for [`replay`].
@@ -213,8 +213,8 @@ fn reconstruct_event(raw: &Value) -> Result<spt_events::event::Event> {
     let mut b = EventBuilder::new(EventKind::new(kind), severity);
 
     if let Some(ts) = raw.get("ts").and_then(|v| v.as_str()) {
-        if let Ok(parsed) = DateTime::parse_from_rfc3339(ts) {
-            b = b.ts(parsed.with_timezone(&Utc));
+        if let Ok(parsed) = ts.parse::<UtcTimestamp>() {
+            b = b.ts(parsed);
         }
     }
     if let Some(p) = raw.get("profile_id").and_then(|v| v.as_str()) {

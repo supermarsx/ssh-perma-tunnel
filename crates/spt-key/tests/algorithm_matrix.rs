@@ -196,8 +196,10 @@ fn modern_algorithms_sign_verify_pem_roundtrip_cert() {
 /// Decode the Russh public key's SSH binary encoding as SPT key data.
 fn rk_pub_to_ssh_key_data(pubkey: &rk::PublicKey) -> KeyData {
     let wire = pubkey.to_bytes().expect("rk public to_bytes");
-    let mut reader: &[u8] = &wire;
-    <KeyData as ssh_encoding::Decode>::decode(&mut reader).expect("decode rk public bytes")
+    ssh_key::PublicKey::from_bytes(&wire)
+        .expect("decode rk public bytes")
+        .key_data()
+        .clone()
 }
 
 #[test]

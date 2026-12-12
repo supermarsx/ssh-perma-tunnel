@@ -11,8 +11,8 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use chrono::{DateTime, Datelike, Utc};
 use serde::{Deserialize, Serialize};
+use spt_core::timestamp::UtcTimestamp;
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 
@@ -28,7 +28,7 @@ use spt_core::{Error, Result};
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Event {
     /// ISO-8601 UTC timestamp.
-    pub ts: DateTime<Utc>,
+    pub ts: UtcTimestamp,
     /// Event kind (e.g. `"profile.state"`, `"forward.connected"`).
     pub kind: String,
     /// Severity (e.g. `"info"`, `"warn"`, `"error"`).
@@ -41,7 +41,7 @@ pub struct Event {
 impl Event {
     /// Build a new event at `ts` with no extra fields.
     #[must_use]
-    pub fn new(ts: DateTime<Utc>, kind: impl Into<String>, severity: impl Into<String>) -> Self {
+    pub fn new(ts: UtcTimestamp, kind: impl Into<String>, severity: impl Into<String>) -> Self {
         Self {
             ts,
             kind: kind.into(),
@@ -265,8 +265,13 @@ fn drain(
 struct DayKey(i32, u32, u32);
 
 impl DayKey {
-    fn from(dt: DateTime<Utc>) -> Self {
-        Self(dt.year(), dt.month(), dt.day())
+    fn from(dt: UtcTimestamp) -> Self {
+        let civil = dt.civil();
+        Self(
+            i32::from(civil.year()),
+            u32::try_from(civil.month()).expect("positive month"),
+            u32::try_from(civil.day()).expect("positive day"),
+        )
     }
     fn to_string_iso(self) -> String {
         format!("{:04}-{:02}-{:02}", self.0, self.1, self.2)
@@ -313,7 +318,7 @@ fn write_one(
     Ok(())
 }
 
-fn prune_old(dir: &Path, retain_days: usize, now: DateTime<Utc>) {
+fn prune_old(dir: &Path, retain_days: usize, now: UtcTimestamp) {
     if retain_days == 0 {
         return;
     }
@@ -353,14 +358,14 @@ fn prune_old(dir: &Path, retain_days: usize, now: DateTime<Utc>) {
 mod tests {
     use super::*;
     use crate::clock::TestClock;
-    use chrono::TimeZone;
+
     use tempfile::tempdir;
 
     #[tokio::test(flavor = "current_thread")]
     async fn append_writes_jsonl_line_for_event_day() {
         let tmp = tempdir().unwrap();
         let clock = Arc::new(TestClock::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap(),
         ));
         let ring = EventRing::spawn_with_clock(
             tmp.path().to_path_buf(),
@@ -388,7 +393,7 @@ mod tests {
     async fn rotation_creates_new_file_at_day_boundary() {
         let tmp = tempdir().unwrap();
         let clock = Arc::new(TestClock::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 23, 59, 59).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 23, 59, 59).unwrap(),
         ));
         let ring = EventRing::spawn_with_clock(
             tmp.path().to_path_buf(),
@@ -402,14 +407,14 @@ mod tests {
 
         // Day 1
         ring.append(Event::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 23, 59, 59).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 23, 59, 59).unwrap(),
             "k1",
             "info",
         ));
         // Day 2
-        clock.set(Utc.with_ymd_and_hms(2026, 5, 6, 0, 0, 1).unwrap());
+        clock.set(UtcTimestamp::from_utc(2026, 5, 6, 0, 0, 1).unwrap());
         ring.append(Event::new(
-            Utc.with_ymd_and_hms(2026, 5, 6, 0, 0, 1).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 6, 0, 0, 1).unwrap(),
             "k2",
             "info",
         ));
@@ -421,7 +426,7 @@ mod tests {
 
     #[test]
     fn event_new_builds_with_null_extra() {
-        let ts = Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap();
+        let ts = UtcTimestamp::from_utc(2026, 1, 1, 0, 0, 0).unwrap();
         let ev = Event::new(ts, "x", "info");
         assert_eq!(ev.kind, "x");
         assert_eq!(ev.severity, "info");
@@ -434,7 +439,7 @@ mod tests {
 
     #[test]
     fn event_extra_flattens_into_record() {
-        let ts = Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap();
+        let ts = UtcTimestamp::from_utc(2026, 1, 1, 0, 0, 0).unwrap();
         let ev = Event {
             ts,
             kind: "k".into(),
@@ -468,7 +473,7 @@ mod tests {
     async fn append_routes_events_to_their_own_day() {
         let tmp = tempdir().unwrap();
         let clock = Arc::new(TestClock::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap(),
         ));
         let ring = EventRing::spawn_with_clock(
             tmp.path().to_path_buf(),
@@ -478,12 +483,12 @@ mod tests {
         .unwrap();
         // Two events on the same day → land in the same file.
         ring.append(Event::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 1, 0, 0).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 1, 0, 0).unwrap(),
             "a",
             "info",
         ));
         ring.append(Event::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 23, 59, 59).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 23, 59, 59).unwrap(),
             "b",
             "warn",
         ));
@@ -501,7 +506,7 @@ mod tests {
             std::fs::write(edir.join(format!("{d}.jsonl")), "").unwrap();
         }
         let clock = Arc::new(TestClock::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap(),
         ));
         let ring = EventRing::spawn_with_clock(
             tmp.path().to_path_buf(),
@@ -531,7 +536,7 @@ mod tests {
         // After stop the receiver is closed; append should not panic.
         let tmp = tempdir().unwrap();
         let clock = Arc::new(TestClock::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 0, 0, 0).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 0, 0, 0).unwrap(),
         ));
         let ring = EventRing::spawn_with_clock(
             tmp.path().to_path_buf(),
@@ -556,7 +561,7 @@ mod tests {
         // detached Drop that races the runtime shutdown timeout.
         let tmp = tempdir().unwrap();
         let clock = Arc::new(TestClock::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap(),
         ));
         let ring = EventRing::spawn_with_clock(
             tmp.path().to_path_buf(),
@@ -589,7 +594,7 @@ mod tests {
         // would fail here and silently fall back to Drop.
         let tmp = tempdir().unwrap();
         let clock = Arc::new(TestClock::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap(),
         ));
         let ring = Arc::new(
             EventRing::spawn_with_clock(
@@ -640,7 +645,7 @@ mod tests {
             std::fs::write(edir.join(format!("{d}.jsonl")), "").unwrap();
         }
         let clock = Arc::new(TestClock::new(
-            Utc.with_ymd_and_hms(2026, 5, 5, 12, 0, 0).unwrap(),
+            UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap(),
         ));
         let ring = EventRing::spawn_with_clock(
             tmp.path().to_path_buf(),

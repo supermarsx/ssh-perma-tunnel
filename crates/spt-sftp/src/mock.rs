@@ -13,7 +13,8 @@ use std::sync::Arc;
 
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::{
-    Attrs, Data, File, FileAttributes, Handle, Name, OpenFlags, Status, StatusCode, Version,
+    Attrs, Data, File, FileAttributes, Handle, Name, OpenFlags, SftpHandle, Status, StatusCode,
+    Version,
 };
 use russh_sftp::server::Handler;
 use tokio::fs;
@@ -45,8 +46,8 @@ struct OpenDir {
 /// code should not point this handler at a hostile filesystem.
 pub struct MockHandler {
     root: PathBuf,
-    files: HashMap<String, OpenFile>,
-    dirs: HashMap<String, OpenDir>,
+    files: HashMap<SftpHandle, OpenFile>,
+    dirs: HashMap<SftpHandle, OpenDir>,
     next: Arc<AtomicU64>,
     /// When set, the next operation matching `inject_failure_op` returns
     /// `Failure` with `inject_failure_msg`. Used to exercise error mapping.
@@ -80,8 +81,12 @@ impl MockHandler {
         }
     }
 
-    fn handle_id(&self) -> String {
-        format!("h{}", self.next.fetch_add(1, Ordering::Relaxed))
+    fn handle_id(&self) -> SftpHandle {
+        self.next
+            .fetch_add(1, Ordering::Relaxed)
+            .to_be_bytes()
+            .as_slice()
+            .into()
     }
 
     async fn check_inject(&self, op: &str) -> Result<(), StatusCode> {
@@ -171,7 +176,7 @@ impl Handler for MockHandler {
         Ok(Handle { id, handle })
     }
 
-    async fn readdir(&mut self, id: u32, handle: String) -> Result<Name, Self::Error> {
+    async fn readdir(&mut self, id: u32, handle: SftpHandle) -> Result<Name, Self::Error> {
         let dir = self.dirs.get_mut(&handle).ok_or(StatusCode::Failure)?;
         if let Some(entries) = dir.entries.take() {
             let files = entries
@@ -188,7 +193,7 @@ impl Handler for MockHandler {
         }
     }
 
-    async fn close(&mut self, id: u32, handle: String) -> Result<Status, Self::Error> {
+    async fn close(&mut self, id: u32, handle: SftpHandle) -> Result<Status, Self::Error> {
         self.files.remove(&handle);
         self.dirs.remove(&handle);
         Ok(Status {
@@ -237,7 +242,7 @@ impl Handler for MockHandler {
     async fn read(
         &mut self,
         id: u32,
-        handle: String,
+        handle: SftpHandle,
         offset: u64,
         len: u32,
     ) -> Result<Data, Self::Error> {
@@ -270,7 +275,7 @@ impl Handler for MockHandler {
     async fn write(
         &mut self,
         id: u32,
-        handle: String,
+        handle: SftpHandle,
         offset: u64,
         data: Vec<u8>,
     ) -> Result<Status, Self::Error> {
@@ -318,7 +323,7 @@ impl Handler for MockHandler {
         })
     }
 
-    async fn fstat(&mut self, id: u32, handle: String) -> Result<Attrs, Self::Error> {
+    async fn fstat(&mut self, id: u32, handle: SftpHandle) -> Result<Attrs, Self::Error> {
         let entry = self.files.get(&handle).ok_or(StatusCode::Failure)?;
         let m = entry
             .file
@@ -363,7 +368,7 @@ impl Handler for MockHandler {
     async fn fsetstat(
         &mut self,
         id: u32,
-        _handle: String,
+        _handle: SftpHandle,
         _attrs: FileAttributes,
     ) -> Result<Status, Self::Error> {
         Ok(Status {

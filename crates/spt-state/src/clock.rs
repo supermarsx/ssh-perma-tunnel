@@ -6,53 +6,53 @@
 
 use std::sync::{Arc, Mutex};
 
-use chrono::{DateTime, Utc};
+use spt_core::timestamp::UtcTimestamp;
 
 /// A source of UTC wall-clock time.
 pub trait Clock: Send + Sync + 'static {
     /// Current UTC instant.
-    fn now(&self) -> DateTime<Utc>;
+    fn now(&self) -> UtcTimestamp;
 }
 
-/// The real system clock — uses [`chrono::Utc::now`].
+/// The real system clock — uses [`spt_core::timestamp::UtcTimestamp::now`].
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemClock;
 
 impl Clock for SystemClock {
-    fn now(&self) -> DateTime<Utc> {
-        Utc::now()
+    fn now(&self) -> UtcTimestamp {
+        UtcTimestamp::now()
     }
 }
 
 /// A controllable clock for tests.
 #[derive(Debug, Clone)]
 pub struct TestClock {
-    inner: Arc<Mutex<DateTime<Utc>>>,
+    inner: Arc<Mutex<UtcTimestamp>>,
 }
 
 impl TestClock {
     /// New test clock pinned at `start`.
     #[must_use]
-    pub fn new(start: DateTime<Utc>) -> Self {
+    pub fn new(start: UtcTimestamp) -> Self {
         Self {
             inner: Arc::new(Mutex::new(start)),
         }
     }
 
     /// Set the current time.
-    pub fn set(&self, t: DateTime<Utc>) {
+    pub fn set(&self, t: UtcTimestamp) {
         *self.inner.lock().expect("test-clock mutex poisoned") = t;
     }
 
     /// Advance the clock by `delta`.
-    pub fn advance(&self, delta: chrono::Duration) {
+    pub fn advance(&self, delta: spt_core::timestamp::SignedDuration) {
         let mut g = self.inner.lock().expect("test-clock mutex poisoned");
-        *g += delta;
+        *g = *g + delta;
     }
 }
 
 impl Clock for TestClock {
-    fn now(&self) -> DateTime<Utc> {
+    fn now(&self) -> UtcTimestamp {
         *self.inner.lock().expect("test-clock mutex poisoned")
     }
 }

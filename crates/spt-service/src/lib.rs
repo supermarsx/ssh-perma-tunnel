@@ -19,6 +19,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 use spt_core::error::{Error, Result};
+use spt_core::timestamp::UtcTimestamp;
 
 pub mod launchd;
 pub mod openrc;
@@ -171,7 +172,7 @@ pub struct ServiceStatus {
     /// Last observed exit code (Stopped / Failed states).
     pub exit_code: Option<i32>,
     /// Timestamp at which the service entered its current state.
-    pub since: Option<chrono::DateTime<chrono::Utc>>,
+    pub since: Option<UtcTimestamp>,
     /// Number of automatic restarts the supervisor has performed.
     pub restart_count: Option<u32>,
 }

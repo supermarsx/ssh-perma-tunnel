@@ -9,12 +9,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::Utc;
 use parking_lot::Mutex as PlMutex;
 use reqwest::header::{HeaderMap, HeaderValue, AUTHORIZATION, CONTENT_TYPE};
 use reqwest::Client;
 use serde::Serialize;
 use serde_json::Value;
+use spt_core::timestamp::UtcTimestamp;
 use spt_core::{redact, RedactionMode};
 use spt_state::{DiskSpool, SpoolConfig};
 use tokio::sync::{mpsc, Mutex};
@@ -357,7 +357,7 @@ where
             fields.insert(k, scrubbed);
         }
         let rec = Record {
-            timestamp: Utc::now().to_rfc3339(),
+            timestamp: UtcTimestamp::now().to_rfc3339(),
             level: meta.level().as_str(),
             target: meta.target(),
             message,

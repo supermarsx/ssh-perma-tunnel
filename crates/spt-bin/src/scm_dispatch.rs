@@ -269,7 +269,7 @@ async fn run_orchestrator_under_scm(
             s.pid = std::process::id();
             s.version = env!("CARGO_PKG_VERSION").into();
             s.config_fingerprint_sha256 = spt_config::fingerprint::fingerprint_hex(&cfg);
-            s.started_at = Some(chrono::Utc::now());
+            s.started_at = Some(spt_core::timestamp::UtcTimestamp::now());
             s.profiles = cfg
                 .profiles
                 .iter()
