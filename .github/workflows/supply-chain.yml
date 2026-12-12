@@ -32,12 +32,10 @@ on:
 env:
   CARGO_TERM_COLOR: always
 
-# Supersede an in-flight run on the same ref when a newer commit arrives, except
-# on main (mirrors ci.yml — a main run should always complete for a clean audit
-# trail). This workflow cuts no release, so cancelling a PR run is harmless.
+# Keep the latest audit for each ref. This workflow does not publish releases.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 # Least privilege: both jobs only need to read the repo. The SBOM artifact is
 # uploaded via actions/upload-artifact, which requires no extra token scope.

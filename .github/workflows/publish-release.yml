@@ -1,0 +1,382 @@
+# A successful, trusted main-branch CI run hands off to this separate workflow.
+# The publication transaction must not be cancelled by a newer test/build run.
+name: Publish rolling release
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: spt-release-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  eligibility:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success'
+          && github.event.workflow_run.event == 'push'
+          && github.event.workflow_run.head_branch == 'main'
+          && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Check that the source is still main and a release was requested
+        id: check
+        shell: bash
+        run: |
+          git fetch origin main
+          if [[ $(git rev-parse HEAD) != $(git rev-parse FETCH_HEAD) ]]; then
+            echo "CI source was superseded; no release to publish."
+            exit 0
+          fi
+          msg=$(git log -1 --format=%B)
+          if [[ "$msg" == *'[skip release]'* || "$msg" == *'release: skip'* ]]; then
+            echo "Release intentionally skipped."
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: release
+    needs: eligibility
+    if: needs.eligibility.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      packages: write
+    env:
+      CARGO_TERM_COLOR: always
+      RELEASE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Read metadata from the successful CI run
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: release-inputs
+          path: input-metadata
+      - name: Validate release metadata
+        shell: bash
+        run: |
+          input=input-metadata/release-inputs.json
+          jq -e --arg sha "$RELEASE_HEAD_SHA" '
+            .sha == $sha and (.tag | test("^[0-9]{2}[.][0-9]+$"))
+            and .cargo_version == ("0." + .tag)
+          ' "$input" >/dev/null
+          tag=$(jq -r .tag "$input")
+          {
+            echo "RELEASE_VERSION=$tag"
+            echo "RELEASE_TAG=$tag"
+            echo "RELEASE_CARGO_VERSION=$(jq -r .cargo_version "$input")"
+            echo "RELEASE_PREV_TAG=$(git tag --list '[0-9]*' --sort=-version:refname | head -n1)"
+          } >> "$GITHUB_ENV"
+      - name: Overlay prepared-source (bumped Cargo.toml + lockfiles)
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: prepared-source
+          # NB: target a non-conflicting subdirectory below the workspace and
+          # then copy in — `path: .` would extract alongside the rest of the
+          # artifacts download below. Order matters: overlay must happen
+          # before any cargo invocation, BUT after checkout, BUT before the
+          # all-artifacts download (which lands at artifacts/, never touching
+          # the workspace root). Doing it here is safe.
+          path: .
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: artifacts
+      - name: Stage dist/
+        shell: bash
+        run: |
+          mkdir -p dist
+          # Each upload-artifact was rooted at dist/**, so each downloaded
+          # subdir already contains the per-target dist tree. Merge them.
+          for d in artifacts/spt-*; do
+            if [[ -d "$d" ]]; then cp -r "$d"/. dist/; fi
+          done
+      - name: Re-emit bump outputs (consumed by legacy step references)
+        id: bump
+        shell: bash
+        run: |
+          # prepare-release already bumped Cargo.toml + lockfiles and emitted
+          # the version values as job outputs. Re-publish those values under
+          # the `steps.bump.outputs.*` names every downstream step in this
+          # job uses, so we don't have to sweep the rest of the YAML.
+          {
+            echo "version=${RELEASE_VERSION}"
+            echo "tag=${RELEASE_TAG}"
+            echo "cargo_version=${RELEASE_CARGO_VERSION}"
+            echo "prev_tag=${RELEASE_PREV_TAG}"
+          } >> "${GITHUB_OUTPUT}"
+          echo "::notice::release ${RELEASE_TAG} (cargo ${RELEASE_CARGO_VERSION}); prev: ${RELEASE_PREV_TAG:-<none>}"
+      - name: Align dist/<version>/ with the bumped Cargo version
+        shell: bash
+        env:
+          NEW_CARGO_VERSION: ${{ steps.bump.outputs.cargo_version }}
+        run: |
+          # Now mostly defensive: the package matrix overlays the prepared
+          # source up front, so dist/<NEW_CARGO_VERSION>/ should already
+          # exist. Kept for backwards-compatibility with operator-triggered
+          # workflow_dispatch runs that bypass prepare-release.
+          set -e
+          target="dist/${NEW_CARGO_VERSION}"
+          if [[ -d "$target" ]]; then
+            echo "::notice::$target already exists; nothing to align"
+            exit 0
+          fi
+          shopt -s nullglob
+          mapfile -t existing < <(find dist -maxdepth 1 -mindepth 1 -type d \
+              -regextype posix-extended -regex 'dist/0\.[0-9]+\.[0-9]+' | sort)
+          if (( ${#existing[@]} == 0 )); then
+            echo "::error::no dist/<version>/ subdirectory found to align with ${NEW_CARGO_VERSION}"
+            ls -la dist/
+            exit 1
+          fi
+          if (( ${#existing[@]} > 1 )); then
+            echo "::error::multiple version dirs under dist/, refusing to guess: ${existing[*]}"
+            exit 1
+          fi
+          src="${existing[0]}"
+          echo "::notice::renaming ${src} → ${target}"
+          mv "$src" "$target"
+      - name: Abort if tag already exists
+        shell: bash
+        run: |
+          tag="${{ steps.bump.outputs.tag }}"
+          if git ls-remote --tags --exit-code origin "refs/tags/${tag}" >/dev/null 2>&1; then
+            echo "::error::${tag} already exists on origin; refusing to clobber"
+            exit 1
+          fi
+      - name: Generate CHANGELOG fragment
+        shell: bash
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+          TAG: ${{ steps.bump.outputs.tag }}
+        run: |
+          prev_tag=$(git tag --list '[0-9]*' --sort=-version:refname | grep -v "^${TAG}$" | head -n1 || true)
+          mkdir -p "dist/${TAG}"
+          frag="dist/${TAG}/CHANGELOG-fragment.md"
+          curated="docs/releases/${VERSION}.md"
+          # Prefer a curated docs/releases/<VERSION>.md (dropped by the
+          # close-out commit) over an auto-generated git-log fragment.
+          # Falls back to a synthesised fragment when no curated file
+          # exists. This matches docs/releases/readme.md's authoring
+          # contract.
+          if [[ -f "${curated}" ]]; then
+            echo "::notice::using curated release notes from ${curated}"
+            cp "${curated}" "${frag}"
+          else
+            echo "::warning::no curated docs/releases/${VERSION}.md; synthesising from git log"
+            {
+              echo "# spt ${VERSION}"
+              echo
+              if [[ -n "${prev_tag}" ]]; then
+                echo "## Changes since ${prev_tag}"
+                echo
+                git log --pretty=format:"- %s (%h)" "${prev_tag}..HEAD"
+              else
+                echo "## Initial rolling release"
+                echo
+                git log --pretty=format:"- %s (%h)" -n 50
+              fi
+              echo
+            } >"${frag}"
+          fi
+          if [[ -f changelog.md ]]; then
+            today=$(date -u +%Y-%m-%d)
+            { echo "## [${VERSION}] - ${today}"; echo; cat "${frag}"; echo; cat changelog.md; } >changelog.md.new
+            mv changelog.md.new changelog.md
+          fi
+      - name: Generate and validate release SBOMs
+        shell: bash
+        run: bash scripts/sbom/gen-sbom.sh
+      - name: Render package-manager manifests from native artifacts
+        shell: bash
+        run: |
+          dist="dist/${RELEASE_CARGO_VERSION}"
+          python3 scripts/release/render-package-managers.py \
+            --tag "${RELEASE_TAG}" --version "${RELEASE_CARGO_VERSION}" \
+            --dist "$dist" --catalog-root . \
+            --bundle "$dist/spt-${RELEASE_CARGO_VERSION}-package-manager-manifests.zip"
+      - name: Generate checksums
+        shell: bash
+        env:
+          LINUX_GPG_KEY: ${{ secrets.LINUX_GPG_KEY }}
+        run: bash scripts/sign/checksum-all.sh
+      - name: Minisign artifacts (gated)
+        if: ${{ env.MINISIGN_SECRET_KEY != '' }}
+        shell: bash
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          if ! command -v minisign >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends minisign
+          fi
+          bash scripts/sign/minisign-all.sh
+          for bom in "dist/${RELEASE_CARGO_VERSION}"/sbom*.{json,xml}; do
+            test -s "$bom.minisig" || { echo "::error::Missing signature for $bom"; exit 1; }
+          done
+      - name: Require both Windows Setup executables
+        shell: bash
+        run: |
+          for arch in x64 arm64; do
+            setup="dist/${RELEASE_CARGO_VERSION}/spt-${RELEASE_CARGO_VERSION}-windows-${arch}-setup.exe"
+            if [[ ! -s "$setup" ]]; then
+              echo "::error::Release is missing $setup"
+              exit 1
+            fi
+          done
+      - name: Build release manifest
+        shell: bash
+        run: bash scripts/release/manifest.sh
+      - name: Verify SBOM release integrity
+        shell: bash
+        run: |
+          python3 scripts/sbom/verify-release-sboms.py "dist/${RELEASE_CARGO_VERSION}" \
+            "${RELEASE_CARGO_VERSION}" --integrity
+      - name: Push version-bump commit and tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.bump.outputs.version }}
+          TAG: ${{ steps.bump.outputs.tag }}
+        run: |
+          git config user.email "ci@spt.local"
+          git config user.name  "spt-ci"
+          # Cargo.lock and the decoupled property/chaos lockfiles are refreshed
+          # by bump-version.sh so their spt path-dependency version entries
+          # match Cargo.toml. Include them in the bump commit — without them,
+          # the next push's `cargo --locked` gates fail with "the lock file
+          # needs to be updated".
+          git add Cargo.toml Cargo.lock tests/chaos/Cargo.lock tests/property/Cargo.lock changelog.md 2>/dev/null || true
+          # [skip ci] is REQUIRED: this bump commit is pushed back to main, and
+          # without it the new push would re-run CI and cut another release —
+          # an infinite release loop.
+          git add Formula/spt.rb bucket/spt.json packaging/catalog
+          git commit -m "release: ${TAG} [skip ci]" || true
+          git tag -a "${TAG}" -m "spt ${TAG}"
+          # --atomic: push the branch ref and the tag ref in a single
+          # transaction. If main advanced during the ~10 min release job and
+          # the branch push is rejected (non-FF), the tag is NOT pushed either,
+          # avoiding an orphaned tag with no bump commit (E9-F8).
+          git push --atomic origin HEAD:main "refs/tags/${TAG}"
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.bump.outputs.tag }}
+        run: |
+          # Gather every distributable from dist/ regardless of the version
+          # string in its path: packages embed the Cargo version (0.YY.N) while
+          # the release/changelog dir uses the bare tag (YY.N). Also pick up the
+          # generated checksums / SBOM / manifest / signatures.
+          mapfile -t assets < <(find dist -type f \( \
+              -name '*.tar.gz' -o -name '*.deb' -o -name '*.rpm' -o -name '*.pkg' \
+              -o -name '*.msi' -o -name '*.zip' -o -name '*-setup.exe' -o -name '*.sha256' \
+              -o -name 'SHA256SUMS*' -o -name 'SHA512SUMS' -o -name 'B3SUMS' -o -name '*sbom*' -o -name '*.spdx.*' \
+              -o -name '*.minisig' -o -name '*manifest*.json' \) | sort -u)
+          echo "release assets:"; printf '  %s\n' "${assets[@]}"
+          gh release create "${TAG}" \
+            --target main \
+            --title  "spt ${TAG}" \
+            --notes-file "dist/${TAG}/CHANGELOG-fragment.md" \
+            "${assets[@]}"
+      - name: Stage Linux binaries for Docker build context
+        shell: bash
+        run: |
+          # scripts/docker/Dockerfile.release copies `dist/spt-${TARGETARCH}` where
+          # TARGETARCH is buildx's per-platform variable (amd64|arm64). The
+          # `binary-*` artifacts uploaded by the `build` matrix were uploaded
+          # with a single path matching one file, so upload-artifact v4+
+          # places the file at the artifact root rather than preserving the
+          # `target/<triple>/release/` prefix. Use `find` to locate the
+          # binary regardless of how the artifact happens to be laid out.
+          set -e
+          for triple_arch in "x86_64-unknown-linux-gnu:amd64" "aarch64-unknown-linux-gnu:arm64"; do
+            triple="${triple_arch%:*}"
+            arch="${triple_arch#*:}"
+            src=$(find "artifacts/binary-${triple}" -type f -name spt -print -quit || true)
+            if [[ -z "$src" ]]; then
+              echo "::error::no spt binary found under artifacts/binary-${triple}"
+              find "artifacts/binary-${triple}" -maxdepth 4 -ls || true
+              exit 1
+            fi
+            cp "$src" "dist/spt-${arch}"
+            chmod +x "dist/spt-${arch}"
+          done
+          ls -l dist/spt-amd64 dist/spt-arm64
+      - name: Set up QEMU (arm64 emulation for buildx)
+        uses: docker/setup-qemu-action@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Multi-arch docker buildx push
+        shell: bash
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+          TAG:     ${{ steps.bump.outputs.tag }}
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          image="ghcr.io/${owner}/spt"
+          build_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          args=(
+            --file scripts/docker/Dockerfile.release
+            --build-arg "VERSION=${TAG}"
+            --build-arg "REVISION=${RELEASE_HEAD_SHA}"
+            --build-arg "BUILD_DATE=${build_date}"
+          )
+
+          # Test the actual GNU release payload in its runtime image on both
+          # platforms. The separate Docker workflow builds a different binary.
+          for arch in amd64 arm64; do
+            smoke="spt-release-smoke:${arch}"
+            docker buildx build "${args[@]}" --platform "linux/${arch}" \
+              --sbom=false --provenance=false --load --tag "$smoke" .
+            docker run --rm --network none --platform "linux/${arch}" "$smoke" --version
+          done
+
+          versioned="${image}:${VERSION}"
+          docker buildx build "${args[@]}" --platform linux/amd64,linux/arm64 \
+            --sbom=true --provenance=mode=min --tag "$versioned" --push .
+
+          # Validate the exact registry digests and attached predicates before
+          # moving latest. No registry tag is used to select the smoke image.
+          index=$(docker buildx imagetools inspect --raw "$versioned")
+          for arch in amd64 arm64; do
+            platform=$(jq -er --arg arch "$arch" \
+              '[.manifests[] | select(.platform.os == "linux" and .platform.architecture == $arch)] | if length == 1 then .[0].digest else error("expected exactly one platform manifest") end' \
+              <<< "$index")
+            docker run --rm --network none --platform "linux/${arch}" "${image}@${platform}" --version
+            attestation=$(jq -er --arg digest "$platform" \
+              '[.manifests[] | select(.annotations["vnd.docker.reference.digest"] == $digest and .annotations["vnd.docker.reference.type"] == "attestation-manifest")] | if length == 1 then .[0].digest else error("expected exactly one attestation manifest") end' \
+              <<< "$index")
+            docker buildx imagetools inspect --raw "${image}@${attestation}" | jq -e \
+              '[.layers[].annotations["in-toto.io/predicate-type"]] | (index("https://spdx.dev/Document") != null) and (any(.[]; type == "string" and startswith("https://slsa.dev/provenance/")))' >/dev/null
+          done
+
+          docker buildx imagetools create --tag "${image}:latest" "$versioned"
