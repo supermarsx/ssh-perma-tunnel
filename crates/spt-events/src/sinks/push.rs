@@ -503,6 +503,10 @@ mod tests {
 
     #[tokio::test(flavor = "current_thread")]
     async fn webpush_emits_aes128gcm_post_with_vapid_and_decryptable_body() {
+        use web_push_native::jwt_simple::prelude::{
+            Audiences, ECDSAP256PublicKeyLike, ES256PublicKey, NoCustomClaims,
+        };
+
         let t = Arc::new(RecordingTransport::new());
         let (sub, ua_secret, ua_auth) = fresh_subscription();
 
@@ -538,9 +542,6 @@ mod tests {
         assert_eq!(header("topic"), Some("alerts"));
         assert!(header("ttl").is_some());
         let auth = header("authorization").expect("vapid Authorization header");
-        use web_push_native::jwt_simple::prelude::{
-            Audiences, ECDSAP256PublicKeyLike, ES256PublicKey, NoCustomClaims,
-        };
         let (token, key) = auth
             .strip_prefix("vapid t=")
             .and_then(|value| value.split_once(", k="))
