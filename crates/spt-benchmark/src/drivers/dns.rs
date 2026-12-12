@@ -174,7 +174,7 @@ mod tests {
                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             // Tiny delay to make latency non-zero.
             tokio::time::sleep(Duration::from_micros(50)).await;
-            if self.fail_every != 0 && n % self.fail_every == 0 {
+            if self.fail_every != 0 && n.is_multiple_of(self.fail_every) {
                 Err(std::io::Error::new(
                     std::io::ErrorKind::NotFound,
                     format!("nx: {name}"),
@@ -233,7 +233,7 @@ mod tests {
         let res = driver.run(&ctx(20)).await;
         assert!(res.iterations_completed < 20);
         assert!(res.metrics.extras["queries_failed"] >= 1.0);
-        assert!(!res.errors.is_empty());
+        assert_ne!(res.errors, [] as [std::string::String; 0]);
     }
 
     #[tokio::test]

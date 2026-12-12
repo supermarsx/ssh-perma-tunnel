@@ -330,7 +330,7 @@ impl ScriptEngine {
     /// Snapshot of the recorder. Cheap clone; intended for assertions.
     #[must_use]
     pub fn recorder_snapshot(&self) -> HookRecorder {
-        self.recorder.lock().map(|g| g.clone()).unwrap_or_default()
+        self.recorder.lock().map_or_default(|g| g.clone())
     }
 
     /// Path of the script this engine was built from.
@@ -515,7 +515,7 @@ mod tests {
         });
         // Missing fn → soft skip, no error, no recorder entry.
         eng.invoke(HookName::PreConnect, &ev).unwrap();
-        assert!(eng.recorder_snapshot().calls.is_empty());
+        assert_eq!(eng.recorder_snapshot().calls.len(), 0);
     }
 
     // t7-B1: audit-sink integration ----------------------------------------

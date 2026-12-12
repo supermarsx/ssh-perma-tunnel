@@ -353,7 +353,7 @@ mod tests {
         let (opts, unsupported) =
             TcpOptions::from_offload(TcpOptions::default(), &OffloadOptions::default());
         assert_eq!(opts, TcpOptions::default());
-        assert!(unsupported.is_empty());
+        assert_eq!(unsupported.len(), 0);
     }
 
     // tcp_nodelay + socket_keepalive must build the expected TcpOptions: nodelay
@@ -370,7 +370,7 @@ mod tests {
         assert_eq!(opts.keepalive_idle, Some(Duration::from_secs(30)));
         assert_eq!(opts.keepalive_interval, Some(Duration::from_secs(15)));
         assert_eq!(opts.keepalive_retries, Some(4));
-        assert!(unsupported.is_empty());
+        assert_eq!(unsupported.len(), 0);
     }
 
     // socket_keepalive=false must clear keepalive even when the base carried it

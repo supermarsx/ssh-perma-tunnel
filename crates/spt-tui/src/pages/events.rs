@@ -516,9 +516,7 @@ fn pinned_tls_rows(s: &EventSink) -> Vec<EditorRow> {
         EditorRow::text(
             "max_cert_chain_depth",
             "Maximum certificate chain depth (integer)",
-            s.max_cert_chain_depth
-                .map(|d| d.to_string())
-                .unwrap_or_default(),
+            s.max_cert_chain_depth.map_or_default(|d| d.to_string()),
         ),
     ]
 }
@@ -611,8 +609,7 @@ fn sink_rows(s: &EventSink) -> Vec<EditorRow> {
                 "VAPID private key (raw base64url scalar OR secret://ns/name)",
                 s.vapid_private_key
                     .as_ref()
-                    .map(|r| r.expose().to_owned())
-                    .unwrap_or_default(),
+                    .map_or_default(|r| r.expose().to_owned()),
             ));
             rows.push(body_template_row(s));
             rows.push(EditorRow::text(
@@ -833,7 +830,7 @@ fn settings_rows(e: &Events) -> Vec<EditorRow> {
         EditorRow::text(
             "ring_capacity",
             "Event-bus ring capacity (u32, >0); empty = bus default 1024",
-            e.ring_capacity.map(|c| c.to_string()).unwrap_or_default(),
+            e.ring_capacity.map_or_default(|c| c.to_string()),
         ),
         EditorRow::text(
             "retry_interval",
@@ -1176,24 +1173,19 @@ impl Page for EventsPage {
                 .split(area);
             self.list.render(chunks[0], buf, model.profile());
 
-            let lines: Vec<Line<'_>> = model
-                .config()
-                .events
-                .as_ref()
-                .map(|e| {
-                    e.bindings
-                        .iter()
-                        .map(|b| {
-                            Line::from(format!(
-                                "{:<24} on=[{}] actions=[{}]",
-                                b.name,
-                                b.on.join(","),
-                                b.actions.join(",")
-                            ))
-                        })
-                        .collect()
-                })
-                .unwrap_or_default();
+            let lines: Vec<Line<'_>> = model.config().events.as_ref().map_or_default(|e| {
+                e.bindings
+                    .iter()
+                    .map(|b| {
+                        Line::from(format!(
+                            "{:<24} on=[{}] actions=[{}]",
+                            b.name,
+                            b.on.join(","),
+                            b.actions.join(",")
+                        ))
+                    })
+                    .collect()
+            });
             let block = Block::default()
                 .borders(Borders::ALL)
                 .title("Global [[events.bindings]] (read-only here)");
@@ -1787,7 +1779,7 @@ impl EventsPage {
         let lines = vec![
             Line::from(format!(
                 "ring_capacity:     {}",
-                e.ring_capacity.map(|c| c.to_string()).unwrap_or_default()
+                e.ring_capacity.map_or_default(|c| c.to_string())
             )),
             Line::from(format!(
                 "retry_interval:    {}",

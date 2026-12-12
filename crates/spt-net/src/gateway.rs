@@ -191,7 +191,8 @@ mod parse {
             return None;
         }
         let mut bytes = [0u8; 16];
-        for (dst, src) in bytes.iter_mut().zip(s.as_bytes().chunks_exact(2)) {
+        let (pairs, _) = s.as_bytes().as_chunks::<2>();
+        for (dst, src) in bytes.iter_mut().zip(pairs) {
             let hex = std::str::from_utf8(src).ok()?;
             *dst = u8::from_str_radix(hex, 16).ok()?;
         }
@@ -434,8 +435,8 @@ destination: default
 
         #[test]
         fn empty_input_yields_nothing() {
-            assert!(parse_proc_net_route("").is_empty());
-            assert!(parse_proc_net_ipv6_route("").is_empty());
+            assert_eq!(parse_proc_net_route("").len(), 0);
+            assert_eq!(parse_proc_net_ipv6_route("").len(), 0);
             assert!(parse_route_get("").is_empty());
         }
     }
@@ -479,16 +480,12 @@ mod platform {
             IpAddr::V4(v4) => {
                 let contents = read_table("/proc/net/route")?;
                 let routes = parse::parse_proc_net_route(&contents);
-                Ok(parse::select_v4_route_to(&routes, v4)
-                    .map(parse::v4_route_info)
-                    .unwrap_or_default())
+                Ok(parse::select_v4_route_to(&routes, v4).map_or_default(parse::v4_route_info))
             }
             IpAddr::V6(v6) => {
                 let contents = read_table("/proc/net/ipv6_route")?;
                 let routes = parse::parse_proc_net_ipv6_route(&contents);
-                Ok(parse::select_v6_route_to(&routes, v6)
-                    .map(parse::v6_route_info)
-                    .unwrap_or_default())
+                Ok(parse::select_v6_route_to(&routes, v6).map_or_default(parse::v6_route_info))
             }
         }
     }

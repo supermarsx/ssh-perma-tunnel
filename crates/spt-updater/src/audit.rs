@@ -114,7 +114,7 @@ mod tests {
     #[test]
     fn missing_trail_reads_empty() {
         let dir = tempfile::tempdir().unwrap();
-        assert!(read_history(dir.path()).is_empty());
+        assert_eq!(read_history(dir.path()).len(), 0);
     }
 
     #[test]

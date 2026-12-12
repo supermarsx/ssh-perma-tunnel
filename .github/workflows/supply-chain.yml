@@ -15,7 +15,7 @@
 #     member, uploaded as a build artifact for downstream provenance / vuln
 #     correlation.
 #
-# MSRV note: the toolchain is pinned to 1.89 (the repo's single contract
+# MSRV note: the toolchain is pinned to 1.100.1 (the repo's single contract
 # toolchain) and neither job runs `cargo update` — both read the committed
 # Cargo.lock as-is, so results reflect exactly what spt ships.
 # =============================================================================
@@ -54,6 +54,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: dtolnay/rust-toolchain@1.100.1
+
       # Prebuilt binary via taiki-e/install-action — same pattern audit.yml uses
       # for cargo-audit. Pinned: 0.19.x is required because 0.17 cannot parse
       # CVSS v4.0 advisory entries now present in the RustSec DB.
@@ -78,9 +80,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Pin the contract toolchain (1.89); cargo-cyclonedx invokes cargo
+      # Pin the contract toolchain (1.100.1); cargo-cyclonedx invokes cargo
       # metadata under it.
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
 
       # Pinned via `cargo install --locked` (cargo-cyclonedx is not in the
       # taiki-e prebuilt manifest). --locked keeps the tool's own build

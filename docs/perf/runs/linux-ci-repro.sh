@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Reproduces the Linux-only CI Rust gates (clippy / doc / msrv check) that
-# cannot run on the Windows dev box. Invoked inside a rust:1.85 container.
+# cannot run on the Windows dev box. Invoked inside a rust:1.100.1-bookworm container.
 set -u
 apt-get update -qq >/dev/null 2>&1
-apt-get install -y -qq pkg-config libssl-dev libdbus-1-dev clang libclang-dev >/dev/null 2>&1
+apt-get install -y -qq pkg-config libssl-dev libdbus-1-dev libkrb5-dev clang libclang-dev >/dev/null 2>&1
 rustup component add clippy >/dev/null 2>&1
 
 echo "===== MSRV CHECK ====="

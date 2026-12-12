@@ -14,7 +14,7 @@
 //!
 //! ## MSRV
 //!
-//! 1.85 (matches the workspace).
+//! 1.100.1 (matches the workspace).
 
 #![forbid(unsafe_code)]
 #![deny(unsafe_op_in_unsafe_fn)]

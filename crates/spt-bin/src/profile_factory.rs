@@ -265,17 +265,13 @@ fn translate_script_config(
     schema: &SchemaScriptConfig,
     config_path: Option<&std::path::Path>,
 ) -> ScriptConfig {
-    let hooks = schema
-        .hooks
-        .as_ref()
-        .map(|h| ScriptHooks {
-            pre_connect: h.pre_connect.clone(),
-            post_connect: h.post_connect.clone(),
-            on_forward_state: h.on_forward_state.clone(),
-            on_disconnect: h.on_disconnect.clone(),
-            on_event: h.on_event.clone(),
-        })
-        .unwrap_or_default();
+    let hooks = schema.hooks.as_ref().map_or_default(|h| ScriptHooks {
+        pre_connect: h.pre_connect.clone(),
+        post_connect: h.post_connect.clone(),
+        on_forward_state: h.on_forward_state.clone(),
+        on_disconnect: h.on_disconnect.clone(),
+        on_event: h.on_event.clone(),
+    });
     let mut limits = ScriptLimits::default();
     if let Some(l) = schema.limits.as_ref() {
         if let Some(v) = l.max_operations {
@@ -558,8 +554,7 @@ fn resolve_proxy_credentials(
     let username = hop
         .proxy_username
         .as_ref()
-        .map(|u| u.expose().to_owned())
-        .unwrap_or_default();
+        .map_or_default(|u| u.expose().to_owned());
     let password = match hop.proxy_password_ref.as_ref() {
         Some(secret_ref) => resolve_secret_to_string(secret_ref, resolver, profile_name)?,
         None => String::new(),
@@ -1790,7 +1785,7 @@ mod tests {
         "#;
         let (c, _) = load_str(cfg, false).unwrap();
         let bundle = build(&c.profiles[0], &empty_resolver()).unwrap();
-        assert!(bundle.endpoints.is_empty());
+        assert_eq!(bundle.endpoints, [] as [spt_protocol::Endpoint; 0]);
     }
 
     #[test]
@@ -2303,9 +2298,9 @@ mod tests {
         // (modern) preset so the connect path gets a vetted, non-empty
         // allow-list instead of russh's built-in default.
         let policy = build_crypto_policy(None).unwrap();
-        assert!(!policy.ciphers.is_empty());
-        assert!(!policy.kex.is_empty());
-        assert!(!policy.macs.is_empty());
+        assert_ne!(policy.ciphers, [] as [std::string::String; 0]);
+        assert_ne!(policy.kex, [] as [std::string::String; 0]);
+        assert_ne!(policy.macs, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -2893,8 +2888,8 @@ mod tests {
         "#;
         let (c, _) = load_str(cfg, false).unwrap();
         let bundle = build(&c.profiles[0], &empty_resolver()).unwrap();
-        assert!(bundle.endpoints.is_empty());
-        assert!(bundle.endpoint_auth.is_empty());
+        assert_eq!(bundle.endpoints, [] as [spt_protocol::Endpoint; 0]);
+        assert_eq!(bundle.endpoint_auth, [] as [spt_auth::AuthConfig; 0]);
     }
 
     // ====================================================================
@@ -3353,10 +3348,10 @@ mod tests {
             ..Default::default()
         }))
         .unwrap();
-        assert!(!policy.ciphers.is_empty());
-        assert!(!policy.kex.is_empty());
-        assert!(!policy.macs.is_empty());
-        assert!(!policy.host_keys.is_empty());
+        assert_ne!(policy.ciphers, [] as [std::string::String; 0]);
+        assert_ne!(policy.kex, [] as [std::string::String; 0]);
+        assert_ne!(policy.macs, [] as [std::string::String; 0]);
+        assert_ne!(policy.host_keys, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -4205,7 +4200,7 @@ mod tests {
         let proto = build_ssh3(&p).unwrap();
         assert!(proto.config().acknowledge_experimental);
         assert_eq!(proto.config().sni, None);
-        assert!(proto.config().tls.pin.spki_sha256.is_empty());
+        assert_eq!(proto.config().tls.pin.spki_sha256, [] as [[u8; 32]; 0]);
     }
 
     // ---- t-ssh3 Wave D2: dns_resolution + target_resolve ---------------------

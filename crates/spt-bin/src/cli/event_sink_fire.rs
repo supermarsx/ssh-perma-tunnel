@@ -45,7 +45,7 @@ pub async fn fire_event_through_sink(
     commands: &[EventCommand],
     evt: Arc<Event>,
 ) -> std::result::Result<(), String> {
-    let sink = build_one_sink(global, sink_cfg, commands).map_err(|e| e.to_string())?;
+    let sink = build_one_sink(global, sink_cfg, commands).map_err(|e| e.clone())?;
     sink.deliver(evt).await.map_err(|e| e.to_string())
 }
 

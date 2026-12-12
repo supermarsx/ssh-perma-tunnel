@@ -39,7 +39,7 @@ specific testing the reviewer should reproduce. -->
 - [ ] `cargo test --workspace --locked` passes.
 - [ ] New public items have rustdoc, with a doc-test where practical.
 - [ ] `changelog.md` updated under `## [Unreleased]` if user-visible.
-- [ ] No `cargo update` was run (lockfile pinned for MSRV — see
+- [ ] Lockfile changes are targeted and validated on the pinned compiler (see
       [contributing.md](../contributing.md#why-the-lockfile-is-pinned)).
 - [ ] If a new crate was added, it exposes a `testing` Cargo feature.
 - [ ] If touching secrets/redaction/listening sockets, security

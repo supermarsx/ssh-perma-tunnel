@@ -232,7 +232,7 @@ mod tests {
         // Direction suffixes resolve to the same set as the bare label.
         assert_eq!(russh_supported("cipher"), russh_supported("cipher_cs"));
         assert_eq!(russh_supported("mac_sc"), russh_supported("mac"));
-        assert!(russh_supported("bogus-kind").is_empty());
+        assert_eq!(russh_supported("bogus-kind").len(), 0);
     }
 
     // The policy acceptance test now uses russh's real parser: a supported

@@ -866,7 +866,10 @@ mod tests {
         let path = tmp.path().join("spt-relay");
         assert!(path.exists());
         // No registration call.
-        assert!(mock.calls().is_empty());
+        assert_eq!(
+            mock.calls(),
+            [] as [(std::string::String, std::vec::Vec<std::string::String>); 0]
+        );
     }
 
     #[tokio::test]
@@ -895,7 +898,10 @@ mod tests {
         std::fs::write(&path, "#!/bin/sh\n").unwrap();
         mgr.uninstall("spt-relay").await.expect("ok");
         assert!(!path.exists());
-        assert!(mock.calls().is_empty());
+        assert_eq!(
+            mock.calls(),
+            [] as [(std::string::String, std::vec::Vec<std::string::String>); 0]
+        );
     }
 
     #[tokio::test]
@@ -999,7 +1005,10 @@ mod tests {
         assert!(mgr.stop("a/b").await.is_err());
         assert!(mgr.status("a\\b").await.is_err());
         assert!(mgr.reload("a/b").await.is_err());
-        assert!(mock.calls().is_empty());
+        assert_eq!(
+            mock.calls(),
+            [] as [(std::string::String, std::vec::Vec<std::string::String>); 0]
+        );
     }
 
     // ---- E7-F9: env exports ----------------------------------------------

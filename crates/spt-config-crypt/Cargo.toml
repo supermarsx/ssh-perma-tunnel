@@ -2,7 +2,7 @@
 name = "spt-config-crypt"
 version = "0.26.1"
 edition = "2021"
-rust-version = "1.85"
+rust-version.workspace = true
 license = "MIT"
 repository = "https://github.com/supermarsx/ssh-perma-tunnel"
 homepage = "https://github.com/supermarsx/ssh-perma-tunnel"

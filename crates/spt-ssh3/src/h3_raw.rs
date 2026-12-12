@@ -693,7 +693,7 @@ mod tests {
         // Hand-craft the smallest possible response: just `:status=200` as
         // an indexed field line against static index 25.
         // Prefix 0x00 0x00, then 0b1100_0000 | 25 = 0xD9.
-        let payload = vec![0x00, 0x00, 0xC0 | 25];
+        let payload = vec![0x00, 0x00, 0xC0 | 0x19];
         let dec = qpack_decode(&payload).unwrap();
         assert_eq!(dec, vec![(b":status".to_vec(), b"200".to_vec())]);
     }
@@ -717,7 +717,7 @@ mod tests {
 
     #[test]
     fn build_headers_frame_writes_type_then_length() {
-        let qp = vec![0x00, 0x00, 0xC0 | 25];
+        let qp = vec![0x00, 0x00, 0xC0 | 0x19];
         let f = build_headers_frame(&qp);
         // First byte: varint type=1 → 0x01.
         assert_eq!(f[0], 0x01);

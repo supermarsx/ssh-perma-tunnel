@@ -80,8 +80,7 @@ fn round_trip_probe(resolver: &Arc<Resolver>) -> Vec<Check> {
     // namespace `spt.diagnostics`, name `probe-<lo64-of-now>`.
     let nonce = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos() as u64)
-        .unwrap_or(0);
+        .map_or(0, |d| d.as_nanos() as u64);
     let r = match SecretRef::new("spt.diagnostics", format!("probe-{nonce}")) {
         Ok(r) => r,
         Err(e) => {

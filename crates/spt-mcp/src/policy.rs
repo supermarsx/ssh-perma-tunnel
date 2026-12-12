@@ -27,17 +27,13 @@ use serde_json::{Map, Value};
 ///   never a silent one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum McpMode {
     /// Mutating tools require an explicit `allow_write_tools` entry.
+    #[default]
     ReadOnly,
     /// Mutating tools are permitted by default (operator opt-in).
     ReadWrite,
-}
-
-impl Default for McpMode {
-    fn default() -> Self {
-        Self::ReadOnly
-    }
 }
 
 impl McpMode {

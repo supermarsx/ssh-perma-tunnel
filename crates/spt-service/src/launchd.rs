@@ -1017,7 +1017,10 @@ mod tests {
             other => panic!("expected UnsupportedPlatform, got {other:?}"),
         }
         // No launchctl call should have been issued.
-        assert!(mock.calls().is_empty());
+        assert_eq!(
+            mock.calls(),
+            [] as [(std::string::String, std::vec::Vec<std::string::String>); 0]
+        );
     }
 
     // ---- kill_signal ----------------------------------------------------

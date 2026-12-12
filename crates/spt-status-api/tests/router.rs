@@ -140,7 +140,7 @@ async fn version_endpoint_returns_msrv() {
     assert_eq!(resp.status(), StatusCode::OK);
     let bytes = axum::body::to_bytes(resp.into_body(), 4096).await.unwrap();
     let v: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-    assert_eq!(v["msrv"], "1.83");
+    assert_eq!(v["msrv"], env!("CARGO_PKG_RUST_VERSION"));
 }
 
 #[tokio::test]

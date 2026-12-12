@@ -136,7 +136,7 @@ fn ctrl_s_with_memory_path_records_error_status() {
     app.model.profile_mut().user = Some("alice".into());
     app.on_key(ctrl('s'));
     // <memory> isn't writable as a file, so save should fail with a status.
-    assert!(!app.status.is_empty());
+    assert_ne!(app.status, "");
 }
 
 #[test]

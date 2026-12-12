@@ -281,6 +281,6 @@ mod tests {
             answer_policy: AnswerPolicy::AlwaysAnswer,
             forward_id: None,
         }];
-        assert!(auto_records_from_forwards("tunnel.local", &fwds).is_empty());
+        assert_eq!(auto_records_from_forwards("tunnel.local", &fwds).len(), 0);
     }
 }

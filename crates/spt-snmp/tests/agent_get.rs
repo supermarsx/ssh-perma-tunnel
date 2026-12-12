@@ -765,7 +765,7 @@ async fn inform_request_returns_empty_response() {
     let r = client.request_noauth(req).await;
     assert_eq!(r.kind, PduKind::Response);
     assert_eq!(r.error_status, 0);
-    assert!(r.variable_bindings.is_empty());
+    assert_eq!(r.variable_bindings, [] as [spt_snmp::VarBind; 0]);
 
     agent.shutdown().await.unwrap();
 }

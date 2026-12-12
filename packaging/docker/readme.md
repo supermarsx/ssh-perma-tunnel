@@ -5,8 +5,8 @@ runtime images are shipped from this directory:
 
 | File                    | Base image            | Approx. size | When to pick it                              |
 |-------------------------|-----------------------|--------------|----------------------------------------------|
-| `Dockerfile`            | `debian:bookworm-slim`| ~80 MB       | Default. glibc, friendly to libssh2/OpenSSL. |
-| `Dockerfile.alpine`     | `alpine:3.20`         | ~15 MB       | Smaller surface, fewer base-image CVEs.      |
+| `Dockerfile`            | `debian:bookworm-slim`| ~80 MB       | Default, glibc-based runtime. |
+| `Dockerfile.alpine`     | `alpine:3.23`         | Varies        | Alpine/musl-based runtime.      |
 
 Both images run `spt` as non-root user `spt` (uid/gid `1000`), expose the
 HEALTHCHECK at `spt tunnel health --output json`, and default to:

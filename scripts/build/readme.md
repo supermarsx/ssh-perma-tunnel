@@ -53,7 +53,7 @@ the matching family. cross-rs from Windows is not supported here.
 
 | Tool | Used by | Required on |
 | --- | --- | --- |
-| `cargo` (MSRV 1.83 — pinned by `rust-toolchain.toml`) | every build script | all hosts |
+| `cargo` (MSRV 1.100.1 — pinned by `rust-toolchain.toml`) | every build script | all hosts |
 | `cross` (`cargo install cross --locked`) | Linux non-native builds | Linux build hosts |
 | `docker` (with `buildx`) | `cross`, `scripts/docker/build-image.sh` | Linux build hosts, container builds |
 | `lipo` (Apple Command Line Tools) | `scripts/build/lipo-macos.sh` | macOS |

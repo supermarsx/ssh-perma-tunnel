@@ -779,7 +779,7 @@ mod tests {
         assert!(idx.exact.contains_key("[svc.example]:2222"));
         // The wildcard entry is in needs_scan, not exact.
         assert!(!idx.exact.contains_key("*.wild.example"));
-        assert!(!idx.needs_scan.is_empty());
+        assert_ne!(idx.needs_scan, [] as [usize; 0]);
     }
 
     #[test]

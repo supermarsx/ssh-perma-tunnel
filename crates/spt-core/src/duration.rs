@@ -192,10 +192,7 @@ mod tests {
 
     #[test]
     fn parses_compound() {
-        assert_eq!(
-            parse_duration("1h30m").unwrap(),
-            Duration::from_secs(60 * 60 + 30 * 60)
-        );
+        assert_eq!(parse_duration("1h30m").unwrap(), Duration::from_mins(90));
     }
 
     #[test]

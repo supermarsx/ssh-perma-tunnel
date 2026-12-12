@@ -1390,6 +1390,9 @@ host = "localhost"
         assert_eq!(cfg.profiles[0].sftp_mounts.len(), 1);
         remove_mount_entry(&global, "edge/data").unwrap();
         let cfg = load_config(&global).unwrap();
-        assert!(cfg.profiles[0].sftp_mounts.is_empty());
+        assert_eq!(
+            cfg.profiles[0].sftp_mounts,
+            [] as [spt_config::SftpMount; 0]
+        );
     }
 }

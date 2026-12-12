@@ -127,7 +127,7 @@ impl DiskSpool {
                 if let Some(stem) = name.strip_suffix(SUFFIX) {
                     if stem.len() == SEQ_WIDTH {
                         if let Ok(n) = stem.parse::<u64>() {
-                            let size = entry.metadata().map(|m| m.len()).unwrap_or_default();
+                            let size = entry.metadata().map_or_default(|m| m.len());
                             entries.push((n, size));
                         }
                     }
@@ -253,7 +253,7 @@ impl DiskSpool {
         }
         self.queue.pop_front();
         let path = self.path_for(seq);
-        let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+        let size = std::fs::metadata(&path).map_or(0, |m| m.len());
         let _ = std::fs::remove_file(&path);
         self.total_bytes = self.total_bytes.saturating_sub(size);
         true
@@ -271,7 +271,7 @@ impl DiskSpool {
         }
         self.queue.pop_front();
         let path = self.path_for(seq);
-        let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+        let size = std::fs::metadata(&path).map_or(0, |m| m.len());
         let poison = self.dir.join(format!("{seq:0SEQ_WIDTH$}{POISON_SUFFIX}"));
         if std::fs::rename(&path, &poison).is_err() {
             // Move-aside failed: delete instead so the queue still unblocks.
@@ -335,7 +335,7 @@ impl DiskSpool {
     fn evict_oldest(&mut self) -> Option<u64> {
         let seq = self.queue.pop_front()?;
         let path = self.path_for(seq);
-        let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+        let size = std::fs::metadata(&path).map_or(0, |m| m.len());
         let _ = std::fs::remove_file(&path);
         self.total_bytes = self.total_bytes.saturating_sub(size);
         Some(seq)

@@ -319,7 +319,7 @@ mod tests {
                 i = i.wrapping_add(1);
             }
             // Inject a secret roughly every 32 lines.
-            if i % 32 == 0 {
+            if i.is_multiple_of(32) {
                 out.extend_from_slice(b" password=hunter2");
             }
             out.push(b'\n');

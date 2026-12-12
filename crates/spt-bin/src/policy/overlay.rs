@@ -74,7 +74,7 @@ mod tests {
 
         let r = apply_machine_only_with(&mut cfg, &bundle);
 
-        assert!(r.applied.is_empty());
+        assert_eq!(r.applied, [] as [std::string::String; 0]);
         assert!(cfg
             .capabilities
             .as_ref()
@@ -99,7 +99,7 @@ mod tests {
     fn apply_with_empty_bundle_is_noop() {
         let mut cfg = Config::default();
         let r = apply_with(&mut cfg, &PolicyBundle::empty());
-        assert!(r.applied.is_empty());
+        assert_eq!(r.applied, [] as [std::string::String; 0]);
         assert_eq!(cfg, Config::default());
     }
 
@@ -111,8 +111,8 @@ mod tests {
             .machine
             .insert("Bogus\\Nope".into(), PolicyValue::Bool(true));
         let r = apply_with(&mut cfg, &bundle);
-        assert!(!r.unknown.is_empty());
-        assert!(r.applied.is_empty());
+        assert_ne!(r.unknown, [] as [std::string::String; 0]);
+        assert_eq!(r.applied, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -130,9 +130,9 @@ mod tests {
     fn apply_on_non_windows_is_noop() {
         let mut cfg = Config::default();
         let r = apply(&mut cfg);
-        assert!(r.applied.is_empty());
-        assert!(r.unknown.is_empty());
-        assert!(r.locked.is_empty());
-        assert!(r.type_mismatch.is_empty());
+        assert_eq!(r.applied, [] as [std::string::String; 0]);
+        assert_eq!(r.unknown, [] as [std::string::String; 0]);
+        assert_eq!(r.locked, [] as [std::string::String; 0]);
+        assert_eq!(r.type_mismatch, [] as [std::string::String; 0]);
     }
 }

@@ -215,7 +215,7 @@ fn full_lifecycle_set_get_remove() {
     kc.set(&r, b"deadbeef").unwrap();
     let got = kc.get(&r).unwrap().expect("some");
     assert_eq!(got.expose_secret().as_slice(), b"deadbeef");
-    assert!(kc.list().unwrap().is_empty());
+    assert_eq!(kc.list().unwrap(), [] as [spt_secrets::SecretRef; 0]);
 
     // 3) overwrite
     kc.set(&r, b"updated").unwrap();

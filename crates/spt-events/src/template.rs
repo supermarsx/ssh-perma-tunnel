@@ -224,7 +224,7 @@ mod tests {
     fn basic_substitution() {
         let (s, missing) = render_template("profile {{profile_id}} count={{count}}", &ev());
         assert_eq!(s, "profile smtp-relay count=5");
-        assert!(missing.is_empty());
+        assert_eq!(missing.len(), 0);
     }
 
     #[test]
@@ -261,7 +261,7 @@ mod tests {
     fn non_ascii_literal_passthrough() {
         let (s, missing) = render_template("hi {{ message }} 世界", &ev());
         assert_eq!(s, "hi hello 世界");
-        assert!(missing.is_empty());
+        assert_eq!(missing.len(), 0);
         // Byte-level equality guards against any latent code-point mangling.
         assert_eq!(s.as_bytes(), b"hi hello \xe4\xb8\x96\xe7\x95\x8c");
     }
@@ -276,7 +276,7 @@ mod tests {
             .build();
         let (s, missing) = render_template("msg: {{greeting}}", &event);
         assert_eq!(s, "msg: héllo, wörld 🌍");
-        assert!(missing.is_empty());
+        assert_eq!(missing.len(), 0);
     }
 
     /// Mixed ASCII + non-ASCII with multiple placeholders surrounding
@@ -304,7 +304,7 @@ mod tests {
             s,
             "[error] forward.connection_failed on smtp-relay (attempt=3): connect timeout"
         );
-        assert!(missing.is_empty());
+        assert_eq!(missing.len(), 0);
     }
 
     /// Adjacent placeholders with no literal text between them must render
@@ -313,7 +313,7 @@ mod tests {
     fn adjacent_placeholders() {
         let (s, missing) = render_template("{{kind}}{{message}}", &ev());
         assert_eq!(s, "profile.connectedhello");
-        assert!(missing.is_empty());
+        assert_eq!(missing.len(), 0);
     }
 
     /// Template with no placeholders at all is returned verbatim — including
@@ -322,7 +322,7 @@ mod tests {
     fn template_without_placeholders() {
         let (s, missing) = render_template("plain ünicode τέξτ", &ev());
         assert_eq!(s, "plain ünicode τέξτ");
-        assert!(missing.is_empty());
+        assert_eq!(missing.len(), 0);
     }
 
     /// `}}` without a preceding `{{` is just literal text (no special handling).
@@ -349,7 +349,7 @@ mod tests {
             &event,
         );
         assert_eq!(s, "active=true count=42 ratio=1.5 tags=[\"a\",\"b\"]");
-        assert!(missing.is_empty());
+        assert_eq!(missing.len(), 0);
     }
 
     /// Empty template returns empty output.
@@ -357,7 +357,7 @@ mod tests {
     fn empty_template() {
         let (s, missing) = render_template("", &ev());
         assert_eq!(s, "");
-        assert!(missing.is_empty());
+        assert_eq!(missing.len(), 0);
     }
 
     // ---------------------------------------------------------------

@@ -263,7 +263,7 @@ mod tests {
         let ctx = fake.context();
         let runner = DiagnosticRunner::new();
         let report = runner.run(&ctx).await;
-        assert!(report.checks.is_empty());
+        assert_eq!(report.checks.len(), 0);
         assert!(!report.has_failures());
     }
 

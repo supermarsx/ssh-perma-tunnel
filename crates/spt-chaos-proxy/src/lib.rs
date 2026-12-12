@@ -36,7 +36,7 @@
 //!
 //! ## MSRV
 //!
-//! Workspace MSRV is **1.85**. The const `std::sync::Mutex::new` and
+//! The const `std::sync::Mutex::new` and
 //! `tokio::net::TcpStream::peer_addr` features used here are 1.63+ and 1.0+
 //! respectively.
 

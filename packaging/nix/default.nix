@@ -1,5 +1,6 @@
 # Nix package definition for spt.
 #
+# Use a nixpkgs rustPlatform with Rust 1.100.1 or newer.
 # Build (from repo root):
 #   nix-build packaging/nix
 #

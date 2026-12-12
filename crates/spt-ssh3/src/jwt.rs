@@ -124,8 +124,7 @@ fn bracket_ipv6_literal(host: &str) -> std::borrow::Cow<'_, str> {
 fn now_secs() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or_default()
+        .map_or_default(|d| d.as_secs())
 }
 
 /// Generate a fresh `jti` value (16 random bytes, base64url-no-padding).
@@ -555,7 +554,7 @@ mod tests {
         let jwt = build_jwt(&kp, &claims).unwrap();
         assert_eq!(jwt.matches('.').count(), 2);
         for part in jwt.split('.') {
-            assert!(!part.is_empty());
+            assert_ne!(part, "");
             assert!(!part.contains('='));
             assert!(!part.contains('+'));
             assert!(!part.contains('/'));

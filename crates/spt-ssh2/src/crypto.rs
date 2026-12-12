@@ -524,7 +524,7 @@ mod tests {
     #[test]
     fn empty_policy_warnings_empty() {
         let p = CryptoPolicy::default();
-        assert!(p.deprecated_warnings().is_empty());
+        assert_eq!(p.deprecated_warnings(), [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -549,7 +549,7 @@ mod tests {
             host_keys: vec!["ssh-ed25519".into()],
             compression: vec!["none".into()],
         };
-        assert!(p.deprecated_warnings().is_empty());
+        assert_eq!(p.deprecated_warnings(), [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -773,7 +773,7 @@ mod tests {
             resolve_crypto_policy(None, &CryptoPolicy::default(), false, false).unwrap();
         apply_post_quantum_capability_policy(&mut crypto, None, Some(false), None).unwrap();
         assert!(!crypto.has_post_quantum_kex());
-        assert!(!crypto.kex.is_empty());
+        assert_ne!(crypto.kex, [] as [std::string::String; 0]);
     }
 
     #[test]

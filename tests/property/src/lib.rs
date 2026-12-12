@@ -1,7 +1,7 @@
 //! Minimal property-test driver and shrinker for the spt workspace.
 //!
 //! This crate intentionally avoids `proptest` (its MSRV exceeds the
-//! workspace's 1.83 floor) and rolls a small driver on top of `arbitrary`.
+//! original workspace compiler floor) and rolls a small driver on top of `arbitrary`.
 //!
 //! # Model
 //!

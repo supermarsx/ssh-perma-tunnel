@@ -135,6 +135,10 @@ impl UdsListener {
     // listener's async `bind` and lets the public async `open_listener`
     // wrapper `.await` it uniformly across platforms.
     #[allow(clippy::unused_async)]
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     pub async fn bind(path: &str) -> Result<Self> {
         let bind_path = std::path::PathBuf::from(path);
         let inner =

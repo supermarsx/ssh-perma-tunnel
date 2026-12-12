@@ -102,10 +102,7 @@ impl TrustVerifier {
                 KnownHostsResult::Match => return Ok(HostKeyOutcome::Match),
                 KnownHostsResult::Mismatch { .. } => {
                     let received = key.fingerprint(HashAlg::Sha256);
-                    let expected = pin
-                        .pins_for(host, port)
-                        .map(|v| v.join(", "))
-                        .unwrap_or_default();
+                    let expected = pin.pins_for(host, port).map_or_default(|v| v.join(", "));
                     warn!(
                         target: "spt_ssh2::trust",
                         host = host,
@@ -474,7 +471,7 @@ mod tests {
         let key2 = fresh_pub();
         v.verify("other.example", 22, &key2).unwrap();
         let body2 = std::fs::read_to_string(&path).unwrap();
-        assert!(body2.lines().count() == 2);
+        assert_eq!(body2.lines().count(), 2);
     }
 
     #[test]

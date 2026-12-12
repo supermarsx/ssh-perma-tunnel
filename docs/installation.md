@@ -24,7 +24,7 @@ Notes:
   for path stability, but containing arm64 only).
 - **Windows arm64 IS built** in addition to x86_64.
 
-The minimum supported Rust version (MSRV) for source builds is 1.85
+The minimum supported Rust version (MSRV) for source builds is 1.100.1
 (pinned by [`rust-toolchain.toml`](../rust-toolchain.toml)).
 
 Releases use the rolling `YY.N` scheme (current: `26.1`; e.g. `26.2`

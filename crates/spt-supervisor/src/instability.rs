@@ -24,10 +24,11 @@ use tokio::time::Instant;
 /// `ProfileEvent::InstabilityHit` / `SmEvent::InstabilityHit`) will branch on
 /// `self.cfg.instability.action` to choose the response. `MarkDegraded` keeps
 /// the current path; the other variants are wired there.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum InstabilityAction {
     /// Move the profile to the degraded/`Unstable` state and escalate backoff
     /// (today's fixed behavior — the default).
+    #[default]
     MarkDegraded,
     /// Trigger a failover to another endpoint.
     Failover,
@@ -39,13 +40,6 @@ pub enum InstabilityAction {
     EmitEvent,
     /// Tear down and restart the current session immediately.
     RestartSession,
-}
-
-impl Default for InstabilityAction {
-    fn default() -> Self {
-        // Matches today's fixed behavior: trip → degraded + backoff escalation.
-        Self::MarkDegraded
-    }
 }
 
 /// Configuration for [`InstabilityDetector`].

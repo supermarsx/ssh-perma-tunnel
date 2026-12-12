@@ -179,7 +179,7 @@ mod tests {
         };
         let cfg = build_server_config(&tls, &StatusApiAuthMode::None).unwrap();
         // Just check ALPN list is empty (default) — we got a valid config.
-        assert!(cfg.alpn_protocols.is_empty());
+        assert_eq!(cfg.alpn_protocols, [] as [std::vec::Vec<u8>; 0]);
     }
 
     #[test]
@@ -212,6 +212,6 @@ mod tests {
             allowed_subjects: vec!["CN=localhost".into()],
         };
         let cfg = build_server_config(&tls, &auth).unwrap();
-        assert!(cfg.alpn_protocols.is_empty());
+        assert_eq!(cfg.alpn_protocols, [] as [std::vec::Vec<u8>; 0]);
     }
 }

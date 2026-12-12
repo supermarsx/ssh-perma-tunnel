@@ -536,8 +536,7 @@ fn now_ms() -> i64 {
     use std::time::{SystemTime, UNIX_EPOCH};
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map(|d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
-        .unwrap_or(0)
+        .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
 }
 
 #[cfg(test)]
@@ -875,7 +874,7 @@ mod tests {
             .await
             .unwrap_err();
         assert!(matches!(err, crate::Error::InvalidParams(_)));
-        assert!(ctrl.snapshot().is_empty());
+        assert_eq!(ctrl.snapshot().len(), 0);
     }
 
     #[tokio::test]
@@ -904,7 +903,7 @@ mod tests {
         let c = ServerCapabilities::default();
         assert_eq!(c.name, "spt-mcp");
         assert_eq!(c.protocol_version, "2024-11-05");
-        assert!(!c.version.is_empty());
+        assert_ne!(c.version.len(), 0);
     }
 
     #[tokio::test]

@@ -1001,7 +1001,7 @@ pin_sha256 = ["SHA256:dummy"]
         // forward_id format is "<profile>/<forward>" but remove takes just the name.
         ctl.forward_remove("p", "rrt").await.unwrap();
         let cached = ctl.cell.snapshot().await;
-        assert!(cached.profiles[0].forwards.is_empty());
+        assert_eq!(cached.profiles[0].forwards, [] as [spt_config::Forward; 0]);
     }
 
     // ---------------------------------------------------------------------

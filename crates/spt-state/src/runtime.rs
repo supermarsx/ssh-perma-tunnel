@@ -499,7 +499,7 @@ mod tests {
         // Empty object => daemon-not-running-shaped default; absent subsystems.
         let r: RuntimeStatus = serde_json::from_str("{}").unwrap();
         assert_eq!(r.pid, 0);
-        assert!(r.version.is_empty());
+        assert_eq!(r.version, "");
         assert!(r.written_at.is_none());
         assert!(r.subsystems.status_api.is_none());
         assert!(r.subsystems.events.is_none());

@@ -167,7 +167,7 @@ fn parse_identity(user: &str, password: &str) -> Result<AuthIdentity> {
 
 impl SspiProvider {
     fn new_kerberos(cfg: &SspiConfig, creds: &SspiCredentials) -> Result<Self> {
-        let kerb_cfg = KerberosConfig::new(&creds.kdc_url, hostname_or_localhost());
+        let kerb_cfg = KerberosConfig::new_with_kdc_url(&creds.kdc_url, hostname_or_localhost());
         let mut kerberos =
             Kerberos::new_client_from_config(kerb_cfg).map_err(|e| map_sspi_err(&e))?;
         let identity = parse_identity(&creds.username, &creds.password)?;
@@ -208,14 +208,14 @@ impl SspiProvider {
     }
 
     fn new_negotiate(cfg: &SspiConfig, creds: &SspiCredentials) -> Result<Self> {
-        let kerb_cfg = KerberosConfig::new(&creds.kdc_url, hostname_or_localhost());
+        let kerb_cfg = KerberosConfig::new_with_kdc_url(&creds.kdc_url, hostname_or_localhost());
         let pkg_list = if cfg.allow_ntlm_fallback {
             Some("kerberos,ntlm".to_owned())
         } else {
             Some("kerberos".to_owned())
         };
         let neg_cfg = NegotiateConfig::new(Box::new(kerb_cfg), pkg_list, hostname_or_localhost());
-        let mut negotiate = Negotiate::new(neg_cfg).map_err(|e| map_sspi_err(&e))?;
+        let mut negotiate = Negotiate::new_client(neg_cfg).map_err(|e| map_sspi_err(&e))?;
         let identity = parse_identity(&creds.username, &creds.password)?;
         let acq = negotiate
             .acquire_credentials_handle()
@@ -249,8 +249,7 @@ fn hostname_or_localhost() -> String {
 impl GssProvider for SspiProvider {
     fn initialize(&mut self, target: &str, input_token: Option<&[u8]>) -> Result<GssOutput> {
         let mut input = input_token
-            .map(|t| vec![SecurityBuffer::new(t.to_vec(), BufferType::Token)])
-            .unwrap_or_default();
+            .map_or_default(|t| vec![SecurityBuffer::new(t.to_vec(), BufferType::Token)]);
         let mut output = vec![SecurityBuffer::new(Vec::new(), BufferType::Token)];
 
         let status = {
@@ -333,11 +332,7 @@ impl GssProvider for SspiProvider {
         );
 
         let token = {
-            let buf = output
-                .into_iter()
-                .next()
-                .map(|b| b.buffer)
-                .unwrap_or_default();
+            let buf = output.into_iter().next().map_or_default(|b| b.buffer);
             if buf.is_empty() {
                 None
             } else {

@@ -207,10 +207,8 @@ pub mod reqwest_transport {
                     return RedirectDecision::BlockPrivateIp;
                 }
             }
-            Some(url::Host::Ipv6(ip)) => {
-                if ip_is_blocked(IpAddr::V6(ip)) {
-                    return RedirectDecision::BlockPrivateIp;
-                }
+            Some(url::Host::Ipv6(ip)) if ip_is_blocked(IpAddr::V6(ip)) => {
+                return RedirectDecision::BlockPrivateIp;
             }
             // Domain (resolved later by the connector) or no host: allowed
             // through the https gate above.
@@ -551,7 +549,7 @@ mod tests {
         assert_eq!(req.method, "PUT");
         assert_eq!(req.content_type, "application/x-www-form-urlencoded");
         assert_eq!(req.body, b"x=1");
-        assert!(req.extra_headers.is_empty());
+        assert_eq!(req.extra_headers.len(), 0);
     }
 
     #[tokio::test(flavor = "current_thread")]

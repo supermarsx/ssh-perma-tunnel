@@ -116,7 +116,7 @@ fn hop_fields(idx: usize) -> Vec<FieldDef> {
             label: "name",
             help: "Hop identifier (unique within the chain)",
             get: Box::new(move |p: &Profile| {
-                FieldValue::Text(p.hops.get(i).map(|h| h.name.clone()).unwrap_or_default())
+                FieldValue::Text(p.hops.get(i).map_or_default(|h| h.name.clone()))
             }),
             set: Box::new(move |p, v| {
                 if let FieldValue::Text(s) = v {
@@ -165,7 +165,7 @@ fn hop_fields(idx: usize) -> Vec<FieldDef> {
             label: "host",
             help: "Hop hostname or IP",
             get: Box::new(move |p: &Profile| {
-                FieldValue::Text(p.hops.get(i).map(|h| h.host.clone()).unwrap_or_default())
+                FieldValue::Text(p.hops.get(i).map_or_default(|h| h.host.clone()))
             }),
             set: Box::new(move |p, v| {
                 if let FieldValue::Text(s) = v {
@@ -189,12 +189,7 @@ fn hop_fields(idx: usize) -> Vec<FieldDef> {
             label: "port",
             help: "Hop port (1-65535)",
             get: Box::new(move |p: &Profile| {
-                FieldValue::Numeric(
-                    p.hops
-                        .get(i)
-                        .map(|h| h.port.to_string())
-                        .unwrap_or_default(),
-                )
+                FieldValue::Numeric(p.hops.get(i).map_or_default(|h| h.port.to_string()))
             }),
             set: Box::new(move |p, v| {
                 if let FieldValue::Numeric(s) = v {

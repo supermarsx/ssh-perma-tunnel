@@ -865,7 +865,7 @@ mod tests {
         assert_eq!(beta, vec![r3.clone()]);
 
         let none = v.list_refs(Some("gamma")).unwrap();
-        assert!(none.is_empty());
+        assert_eq!(none.len(), 0);
     }
 
     #[test]
@@ -918,8 +918,8 @@ mod tests {
         let dir = tempdir().unwrap();
         let v = VaultBackend::init_with_passphrase(dir.path(), b"pw").unwrap();
         fs::remove_file(&v.vault_path).unwrap();
-        assert!(v.list().unwrap().is_empty());
-        assert!(v.list_refs(None).unwrap().is_empty());
+        assert_eq!(v.list().unwrap().len(), 0);
+        assert_eq!(v.list_refs(None).unwrap().len(), 0);
     }
 
     #[test]
@@ -1098,6 +1098,6 @@ mod tests {
         );
         v.write(&file).unwrap();
         let refs = v.list_refs(None).unwrap();
-        assert!(refs.is_empty());
+        assert_eq!(refs.len(), 0);
     }
 }

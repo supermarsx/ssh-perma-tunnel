@@ -506,7 +506,7 @@ mod tests {
     #[test]
     fn display_is_non_empty() {
         for (err, _) in sample_errors() {
-            assert!(!format!("{err}").is_empty());
+            assert_ne!(format!("{err}"), "");
         }
     }
 

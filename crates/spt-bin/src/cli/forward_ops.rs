@@ -1153,7 +1153,10 @@ sni_name = "web.example.local"
         assert_eq!(v.target, "internal-web.corp:8080");
         assert_eq!(v.limits.max_connections, Some(256));
         assert_eq!(v.dns_names, vec!["web.example.local"]);
-        assert!(v.health.instability_action.as_deref() == Some("mark_degraded"));
+        assert_eq!(
+            v.health.instability_action.as_deref(),
+            Some("mark_degraded")
+        );
     }
 
     #[tokio::test]
@@ -1369,7 +1372,7 @@ sni_name = "web.example.local"
         let r = resolve_bind_view("not-a-literal:1234", &fwd);
         assert_eq!(r.canonical, "not-a-literal:1234");
         // specific_ip with no interface info falls through to no-resolve.
-        assert!(r.resolved.is_empty());
+        assert_eq!(r.resolved, [] as [std::net::SocketAddr; 0]);
     }
 
     #[test]

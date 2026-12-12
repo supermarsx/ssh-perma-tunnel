@@ -165,10 +165,7 @@ impl BindingMatch {
             }
         }
         // Custom exprs.
-        if !self.exprs.iter().all(|e| e.matches(event)) {
-            return false;
-        }
-        true
+        self.exprs.iter().all(|e| e.matches(event))
     }
 }
 
@@ -555,8 +552,8 @@ mod tests {
     #[test]
     fn binding_default_is_empty() {
         let b = Binding::default();
-        assert!(b.name.is_empty());
-        assert!(b.sinks.is_empty());
+        assert_eq!(b.name.len(), 0);
+        assert_eq!(b.sinks.len(), 0);
         assert!(b.dedupe.is_none());
     }
 

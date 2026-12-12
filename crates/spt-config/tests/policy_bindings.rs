@@ -114,7 +114,7 @@ fn apply_mode_distinguishes_enforced_from_advisory() {
         .insert(k("Logging", "Level"), PolicyValue::String("debug".into()));
     // Advisory: existing value wins.
     let r = PolicyOverlay::apply(&mut cfg, &b);
-    assert!(r.applied.is_empty());
+    assert_eq!(r.applied, [] as [std::string::String; 0]);
     assert_eq!(cfg.logging.as_ref().unwrap().level.as_deref(), Some("info"));
 
     // Enforced: policy wins, key recorded as locked.
@@ -235,7 +235,7 @@ fn type_mismatch_records_key_and_does_not_apply() {
         PolicyValue::String("yes".into()),
     );
     let r: OverlayReport = PolicyOverlay::apply(&mut cfg, &b);
-    assert!(r.applied.is_empty());
+    assert_eq!(r.applied, [] as [std::string::String; 0]);
     assert!(r.type_mismatch.iter().any(|s| s == "Logging\\MaxFiles"));
     assert!(r.type_mismatch.iter().any(|s| s == "Firewall\\ApplyRules"));
 }
@@ -253,7 +253,7 @@ fn unknown_keys_appear_in_overlay_report() {
     let r = PolicyOverlay::apply(&mut cfg, &b);
     assert!(r.unknown.iter().any(|s| s == "Phantom\\Field"));
     assert!(r.unknown.iter().any(|s| s == "AnotherGhost\\Field"));
-    assert!(r.applied.is_empty());
+    assert_eq!(r.applied, [] as [std::string::String; 0]);
 }
 
 #[test]

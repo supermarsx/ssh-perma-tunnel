@@ -833,7 +833,10 @@ mod tests {
         assert!(mgr.stop("a/b").await.is_err());
         assert!(mgr.status("a/b").await.is_err());
         assert!(mgr.reload("a/b").await.is_err());
-        assert!(mock.calls().is_empty());
+        assert_eq!(
+            mock.calls(),
+            [] as [(std::string::String, std::vec::Vec<std::string::String>); 0]
+        );
     }
 
     // ---- E7-F9: env exports ----------------------------------------------

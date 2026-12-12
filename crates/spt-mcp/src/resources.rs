@@ -245,8 +245,8 @@ mod tests {
         let d = h.descriptor();
         assert_eq!(d.uri, "spt://status");
         assert_eq!(d.mime_type, "application/json");
-        assert!(!d.name.is_empty());
-        assert!(!d.description.is_empty());
+        assert_ne!(d.name.len(), 0);
+        assert_ne!(d.description.len(), 0);
     }
 
     #[test]

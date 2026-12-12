@@ -24,7 +24,7 @@ use spt_secrets::{Resolver, SecretBackend, SecretRef};
 #[test]
 fn config_default_has_no_profiles_and_no_mcp_section() {
     let cfg = Config::default();
-    assert!(cfg.profiles.is_empty());
+    assert_eq!(cfg.profiles, [] as [spt_config::Profile; 0]);
     assert!(cfg.mcp.is_none());
     assert!(cfg.events.is_none());
     assert!(cfg.benchmark.is_none());
@@ -45,7 +45,7 @@ fn validate_default_config_emits_version_error() {
     let diag = spt_config::validate(&cfg);
     // Default `version = 0` trips the version_unsupported rule. That's the
     // expected validator behaviour the doctor in cli/config_ops.rs surfaces.
-    assert!(!diag.errors.is_empty());
+    assert_ne!(diag.errors, [] as [spt_config::Diagnostic; 0]);
     assert!(diag
         .errors
         .iter()
@@ -69,9 +69,9 @@ fn validate_minimal_profile_passes() {
 #[test]
 fn profile_default_name_is_empty_string() {
     let p = Profile::default();
-    assert!(p.name.is_empty());
-    assert!(p.endpoints.is_empty());
-    assert!(p.forwards.is_empty());
+    assert_eq!(p.name, "");
+    assert_eq!(p.endpoints, [] as [spt_config::Endpoint; 0]);
+    assert_eq!(p.forwards, [] as [spt_config::Forward; 0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -239,10 +239,10 @@ fn policy_overlay_apply_empty_bundle_emits_no_report() {
     let mut cfg = Config::default();
     let b = spt_config::PolicyBundle::empty();
     let r = spt_config::PolicyOverlay::apply(&mut cfg, &b);
-    assert!(r.applied.is_empty());
-    assert!(r.unknown.is_empty());
-    assert!(r.locked.is_empty());
-    assert!(r.type_mismatch.is_empty());
+    assert_eq!(r.applied, [] as [std::string::String; 0]);
+    assert_eq!(r.unknown, [] as [std::string::String; 0]);
+    assert_eq!(r.locked, [] as [std::string::String; 0]);
+    assert_eq!(r.type_mismatch, [] as [std::string::String; 0]);
 }
 
 // ---------------------------------------------------------------------------

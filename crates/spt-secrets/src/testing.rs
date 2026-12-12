@@ -285,7 +285,7 @@ impl AlwaysFailBackend {
     fn make_err(&self, r: Option<&SecretRef>) -> Error {
         match self.err_kind {
             AlwaysFailKind::SecretUnavailable => Error::SecretUnavailable {
-                reference: r.map(SecretRef::to_string).unwrap_or_default(),
+                reference: r.map_or_default(SecretRef::to_string),
                 reason: self.reason.clone(),
             },
             AlwaysFailKind::SecretCryptoFailed => Error::SecretCryptoFailed(self.reason.clone()),
@@ -798,7 +798,7 @@ mod tests {
         let _ = rec.get(&r2);
         assert_eq!(rec.calls(), vec![r1, r2]);
         rec.clear();
-        assert!(rec.calls().is_empty());
+        assert_eq!(rec.calls().len(), 0);
     }
 
     #[test]
@@ -814,7 +814,7 @@ mod tests {
     #[test]
     fn memory_backend_default_is_empty() {
         let b: MemoryBackend = MemoryBackend::default();
-        assert!(b.list().unwrap().is_empty());
+        assert_eq!(b.list().unwrap().len(), 0);
         assert_eq!(b.kind(), BackendKind::Vault);
     }
 
@@ -881,7 +881,7 @@ mod tests {
         let d = rec.doctor();
         assert!(matches!(d.status, crate::BackendStatus::Ok));
         // Only `get` is recorded; the helpers above never touched `get`.
-        assert!(rec.calls().is_empty());
+        assert_eq!(rec.calls().len(), 0);
     }
 
     #[test]

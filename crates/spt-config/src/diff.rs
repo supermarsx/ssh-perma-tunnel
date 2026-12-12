@@ -265,7 +265,7 @@ mod tests {
     fn equal_configs_have_empty_diff() {
         let (a, _) = load_str(A, false).unwrap();
         let (b, _) = load_str(A, false).unwrap();
-        assert!(diff(&a, &b).is_empty());
+        assert_eq!(diff(&a, &b).len(), 0);
     }
 
     #[test]

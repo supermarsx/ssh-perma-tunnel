@@ -28,18 +28,14 @@ use tokio::io::{AsyncBufReadExt, AsyncWrite, AsyncWriteExt};
 /// Transport variant marker. Used by config and metrics labelling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum TransportKind {
     /// Line-delimited JSON-RPC over stdin/stdout.
+    #[default]
     Stdio,
     /// Loopback TCP — multiple concurrent clients.
     #[serde(alias = "loopback_tcp")]
     Loopback,
-}
-
-impl Default for TransportKind {
-    fn default() -> Self {
-        Self::Stdio
-    }
 }
 
 /// Loopback TCP bind config (`[mcp.loopback_tcp]`).
@@ -637,7 +633,7 @@ mod tests {
         let cursor = std::io::Cursor::new(b"\n".to_vec());
         let mut reader = tokio::io::BufReader::new(cursor);
         let req = read_request(&mut reader).await.unwrap().unwrap();
-        assert!(req.method.is_empty());
+        assert_eq!(req.method.len(), 0);
         assert!(req.id.is_none());
     }
 
@@ -762,7 +758,7 @@ mod tests {
         run_connection(inner, &mut reader, &mut writer)
             .await
             .unwrap();
-        assert!(writer.is_empty());
+        assert_eq!(writer.len(), 0);
     }
 
     /// A malformed JSON frame must NOT tear down the connection: the loop
@@ -899,7 +895,7 @@ mod tests {
         let cursor = std::io::Cursor::new(Vec::<u8>::new());
         let mut reader = tokio::io::BufReader::new(cursor);
         let line = read_line_capped(&mut reader, 1024).await.unwrap();
-        assert!(line.is_empty());
+        assert_eq!(line.len(), 0);
     }
 
     /// An over-long line (no newline within the cap) is rejected rather than
@@ -920,10 +916,7 @@ mod tests {
         let mut reader = tokio::io::BufReader::new(cursor);
         assert_eq!(read_line_capped(&mut reader, 1024).await.unwrap(), "one\n");
         assert_eq!(read_line_capped(&mut reader, 1024).await.unwrap(), "two\n");
-        assert!(read_line_capped(&mut reader, 1024)
-            .await
-            .unwrap()
-            .is_empty());
+        assert_eq!(read_line_capped(&mut reader, 1024).await.unwrap(), "");
     }
 
     /// An over-long frame must close the connection rather than allocate

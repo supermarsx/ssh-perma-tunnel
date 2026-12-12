@@ -1003,7 +1003,7 @@ host = "h.example.com"
         app.on_key(k(KeyCode::Tab));
         // Tab doesn't fall through to clear confirm_quit (it returns early),
         // but pressing a forwarded key should. Verify status was set.
-        assert!(!app.status.is_empty());
+        assert_ne!(app.status, "");
     }
 
     #[test]
@@ -1012,7 +1012,7 @@ host = "h.example.com"
         // path() is <memory>; save will fail because the file can't be written.
         app.on_key(ctrl('s'));
         // Either success or failure is OK; we just want the status updated.
-        assert!(!app.status.is_empty());
+        assert_ne!(app.status, "");
     }
 
     #[test]
@@ -1098,7 +1098,7 @@ host = "h.example.com"
         for p in PageKind::all() {
             let i = p.index();
             assert_eq!(PageKind::all()[i], p);
-            assert!(!p.title().is_empty());
+            assert_ne!(p.title(), "");
         }
     }
 

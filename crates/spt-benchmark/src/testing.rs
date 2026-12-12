@@ -118,7 +118,6 @@ impl MockConnector {
     }
 
     /// Convert into a boxed [`Connector`] callable by drivers.
-    #[must_use]
     pub fn into_connector(self) -> Connector {
         let buf_size = self.buf_size;
         Box::new(move || {
@@ -292,8 +291,8 @@ mod tests {
         let cmp = synthetic_compare();
         assert_eq!(cmp.drivers.len(), 1);
         assert_eq!(cmp.drivers[0].driver, "latency");
-        assert!(cmp.baseline_only.is_empty());
-        assert!(cmp.candidate_only.is_empty());
+        assert_eq!(cmp.baseline_only, [] as [std::string::String; 0]);
+        assert_eq!(cmp.candidate_only, [] as [std::string::String; 0]);
     }
 
     #[tokio::test]

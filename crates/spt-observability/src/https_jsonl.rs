@@ -503,7 +503,7 @@ mod tests {
     fn pinned_config_default_fields_present() {
         // Sanity check that the t5-e2 fields are wired into defaults.
         let cfg = HttpsJsonlConfig::new("https://x", PathBuf::from("/tmp"));
-        assert!(cfg.pin_spki_sha256.is_empty());
+        assert_eq!(cfg.pin_spki_sha256, [] as [std::string::String; 0]);
         assert!(!cfg.allow_self_signed);
         assert_eq!(cfg.max_cert_chain_depth, None);
     }

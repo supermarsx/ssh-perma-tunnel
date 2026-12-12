@@ -323,7 +323,7 @@ mod tests {
         };
         let cfg = UpdaterConfig::from_schema(&s).unwrap();
         match cfg.schedule {
-            ScheduleKind::Interval(d) => assert_eq!(d, Duration::from_secs(12 * 3600)),
+            ScheduleKind::Interval(d) => assert_eq!(d, Duration::from_hours(12)),
             ScheduleKind::Cron(_) => panic!("expected Interval"),
         }
     }

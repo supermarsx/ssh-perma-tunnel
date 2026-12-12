@@ -592,6 +592,10 @@ impl Agent {
 
     /// Verifies the inbound message's USM parameters and decrypts the
     /// scoped-PDU if `authPriv`. Returns the parsed scoped-PDU on success.
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn usm_verify(
         self: &Arc<Self>,
         msg: &mut Message,
@@ -994,6 +998,10 @@ impl Agent {
 
     /// Builds a complete reply message at the requested security level.
     /// `user_keys` MUST be supplied for `AuthNoPriv` / `AuthPriv` levels.
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn build_response_message(
         &self,
         request: &Message,
@@ -1004,8 +1012,7 @@ impl Agent {
         let scoped_bytes = scoped.to_bytes()?;
         let user_name_bytes = user_keys
             .as_ref()
-            .map(|k| k.user.name.clone().into_bytes())
-            .unwrap_or_default();
+            .map_or_default(|k| k.user.name.clone().into_bytes());
 
         match level {
             SecurityLevel::NoAuthNoPriv => {
@@ -1095,7 +1102,7 @@ impl Agent {
             flags |= FLAG_PRIV;
         }
 
-        let priv_params = priv_info.map(|(_, s)| s.to_vec()).unwrap_or_default();
+        let priv_params = priv_info.map_or_default(|(_, s)| s.to_vec());
 
         let mut sec = SecurityParameters {
             engine_id: self.engine_id.as_bytes().to_vec(),

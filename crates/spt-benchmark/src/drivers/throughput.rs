@@ -219,7 +219,7 @@ mod tests {
         let d = ThroughputDriver;
         let r = d.run(&ctx(failing_connector(), 2, 64)).await;
         assert_eq!(r.iterations_completed, 0);
-        assert!(!r.errors.is_empty());
+        assert_ne!(r.errors, [] as [std::string::String; 0]);
         assert!(
             r.errors.iter().any(|s| s.starts_with("connect:")),
             "errors = {:?}",

@@ -228,7 +228,7 @@ mod tests {
     #[test]
     fn tls_pin_from_cert_der_with_garbage_yields_empty() {
         let pin = fixtures::tls_pin_from_cert_der(&[0u8, 1, 2, 3]);
-        assert!(pin.spki_sha256.is_empty());
+        assert_eq!(pin.spki_sha256, [] as [[u8; 32]; 0]);
     }
 
     #[test]

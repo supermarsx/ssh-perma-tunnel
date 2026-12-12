@@ -323,13 +323,10 @@ pub fn evaluate(
     // Guard against a zero-second interval (degenerate config / tests): when
     // we cannot compute a meaningful rate, fall back to the net-growth floor
     // already cleared above and skip the rate gate.
-    let rate_bytes_per_min = if window_secs == 0 {
-        cfg.growth_rate_bytes_per_min // neutral: passes the gate below
-    } else {
-        // bytes / sec * 60 = bytes / min, computed without precision loss on
-        // the numerator.
-        growth.saturating_mul(60) / window_secs
-    };
+    let rate_bytes_per_min = growth
+        .saturating_mul(60)
+        .checked_div(window_secs)
+        .unwrap_or(cfg.growth_rate_bytes_per_min); // neutral: passes the gate below
     if rate_bytes_per_min < cfg.growth_rate_bytes_per_min {
         return None;
     }

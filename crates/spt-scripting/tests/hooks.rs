@@ -436,7 +436,10 @@ fn script_absent_in_config_hooks_are_noops() {
     eng.invoke(HookName::OnForwardState, &ev).unwrap();
     eng.invoke(HookName::OnDisconnect, &ev).unwrap();
     eng.invoke(HookName::OnEvent, &ev).unwrap();
-    assert!(eng.recorder_snapshot().calls.is_empty());
+    assert_eq!(
+        eng.recorder_snapshot().calls,
+        [] as [(spt_scripting::HookName, std::string::String); 0]
+    );
 }
 
 // Sandbox MUST: each hook runs against a *fresh* scope clone — no shared
@@ -617,7 +620,10 @@ fn fresh_scope_per_invocation_no_leak() {
         eng.invoke(HookName::PreConnect, &ev).unwrap();
     }
     assert_eq!(eng.recorder_snapshot().calls.len(), 3);
-    assert!(eng.recorder_snapshot().aborts.is_empty());
+    assert_eq!(
+        eng.recorder_snapshot().aborts,
+        [] as [(spt_scripting::HookName, std::string::String); 0]
+    );
 }
 
 // 16. End-to-end via `Ssh2Session::dispatch_script_event`. We construct a
@@ -697,7 +703,10 @@ fn end_to_end_dispatch_via_arc_engine_handle() {
         4,
         "on_event co-fires once per lifecycle dispatch"
     );
-    assert!(rec.aborts.is_empty());
+    assert_eq!(
+        rec.aborts,
+        [] as [(spt_scripting::HookName, std::string::String); 0]
+    );
 
     // `None` engine handle — every dispatch is a no-op.
     let absent: Option<Arc<ScriptEngine>> = None;
@@ -726,6 +735,9 @@ fn uncaught_script_error_classified_as_hook_failed() {
     let err = eng.invoke(HookName::PreConnect, &ev).unwrap_err();
     assert!(matches!(err, ScriptError::HookFailed { .. }), "got {err:?}");
     let rec = eng.recorder_snapshot();
-    assert!(rec.calls.is_empty());
+    assert_eq!(
+        rec.calls,
+        [] as [(spt_scripting::HookName, std::string::String); 0]
+    );
     assert_eq!(rec.aborts.len(), 1);
 }

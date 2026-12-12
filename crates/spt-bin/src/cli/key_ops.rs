@@ -206,7 +206,7 @@ pub async fn sign_cert(_global: &GlobalOpts, args: KeySignCertArgs) -> Result<()
 
     let lifetime = match args.validity.as_deref() {
         Some(s) => spt_core::duration::parse_duration(s)?,
-        None => Duration::from_secs(24 * 60 * 60),
+        None => Duration::from_hours(24),
     };
 
     let cert_type = args.cert_type.map_or(CertType::User, Into::into);

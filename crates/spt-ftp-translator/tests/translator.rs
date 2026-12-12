@@ -1014,7 +1014,7 @@ async fn pbsz_prot_p_wraps_data_channel_in_tls() {
         .expect("data tls connect");
     let mut body = Vec::new();
     dc_tls.read_to_end(&mut body).await.expect("data read");
-    assert_eq!(body, b"hello-tls", "TLS-wrapped RETR diverged: {body:?}",);
+    assert_eq!(body, b"hello-tls", "TLS-wrapped RETR diverged: {body:?}");
 
     // 226 follows on the control channel.
     br.read_line(&mut line).await.unwrap();
@@ -1059,6 +1059,10 @@ mod russh_sftp_bridge {
     impl russh::server::Handler for SshHandler {
         type Error = russh::Error;
 
+        #[expect(
+            clippy::unused_async_trait_impl,
+            reason = "Maintain the async contract: the operation runs only when polled"
+        )]
         async fn auth_password(
             &mut self,
             _user: &str,

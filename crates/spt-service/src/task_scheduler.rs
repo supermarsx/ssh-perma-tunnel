@@ -34,18 +34,13 @@ use crate::{unsupported, ServiceState, ServiceStatus};
 use crate::{ServiceCapabilities, ServiceManager, ServiceSpec};
 
 /// Trigger to attach to the scheduled task.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Trigger {
     /// Run at system startup.
+    #[default]
     AtStartup,
     /// Run when the current user logs on.
     AtLogon,
-}
-
-impl Default for Trigger {
-    fn default() -> Self {
-        Self::AtStartup
-    }
 }
 
 #[cfg(target_os = "windows")]

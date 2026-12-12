@@ -511,7 +511,7 @@ mod tests {
             forward_id: None,
         };
         assert!(z.add(bad).is_err());
-        assert!(z.records.is_empty());
+        assert_eq!(z.records.len(), 0);
     }
 
     #[test]

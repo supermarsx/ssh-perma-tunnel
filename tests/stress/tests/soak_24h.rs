@@ -36,10 +36,10 @@ use tokio::net::TcpStream;
 /// `#[ignore]` and operators set `SPT_SOAK_DURATION_SECS` to whatever they
 /// can afford. Any value ≥ [`MIN_SOAK_FOR_ASSERTIONS`] enables the hourly
 /// assertion loop; shorter runs still execute the steady-state body.
-const SOAK_DURATION: Duration = Duration::from_secs(24 * 60 * 60);
+const SOAK_DURATION: Duration = Duration::from_hours(24);
 /// Below this duration we skip the hourly RSS-trend assertion (we still
 /// verify liveness once at the end). Lets a 60-s smoke run pass cleanly.
-const MIN_SOAK_FOR_ASSERTIONS: Duration = Duration::from_secs(60 * 60);
+const MIN_SOAK_FOR_ASSERTIONS: Duration = Duration::from_hours(1);
 /// Steady-state target rate (connections per second).
 const TARGET_CONN_PER_SEC: u32 = 100;
 /// Number of one-shot echo listeners to rotate through. This keeps the same

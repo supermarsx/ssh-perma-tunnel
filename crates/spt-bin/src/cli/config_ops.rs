@@ -1334,7 +1334,7 @@ fn decode_psk_bytes(reference: &str, raw: &[u8]) -> Result<[u8; 32]> {
 /// Decode a hex string to bytes. Returns an error on odd length or non-hex
 /// digits. Kept dep-free (no new crate).
 fn decode_hex(s: &str) -> Result<Vec<u8>> {
-    if s.len() % 2 != 0 {
+    if !s.len().is_multiple_of(2) {
         return Err(Error::InvalidArgs("hex string has odd length".into()));
     }
     let mut out = Vec::with_capacity(s.len() / 2);
@@ -1824,7 +1824,7 @@ mod tests {
         assert!(diag.errors.is_empty(), "errors: {:?}", diag.errors);
         // Has the expected shape: at least one profile + remote logging
         // sinks + an mcp listen address.
-        assert!(!cfg.profiles.is_empty());
+        assert_ne!(cfg.profiles, [] as [spt_config::Profile; 0]);
         assert!(cfg
             .logging
             .as_ref()
@@ -2063,7 +2063,7 @@ mod tests {
         let warns: Vec<String> = Vec::new();
         let path = std::path::PathBuf::from("/tmp/syn.toml");
         let report = run_config_doctor(&cfg, &warns, &path, &doctor_args()).await;
-        assert!(!report.checks.is_empty());
+        assert_ne!(report.checks, [] as [spt_diagnostics::Check; 0]);
         // Profile count check is always present.
         assert!(report
             .checks
@@ -2128,7 +2128,7 @@ host = "h.example.com"
         let mut k = [0u8; 32];
         rand::thread_rng().fill_bytes(&mut k);
         // Clamp to a valid X25519 scalar.
-        k[0] &= 248;
+        k[0] &= 0xf8;
         k[31] &= 127;
         k[31] |= 64;
         let ss = x25519_dalek::StaticSecret::from(k);

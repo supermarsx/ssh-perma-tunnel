@@ -52,9 +52,7 @@ impl Diagnostic for ServiceDiagnostic {
                     vec![Check::new("service.status", Severity::High, Status::Fail)
                         .with_evidence(format!(
                             "service `{name}` is in a failed state{}",
-                            s.exit_code
-                                .map(|c| format!(" (last exit {c})"))
-                                .unwrap_or_default()
+                            s.exit_code.map_or_default(|c| format!(" (last exit {c})"))
                         ))
                         .with_remediation(format!(
                             "inspect logs and run `spt service restart {name}`"

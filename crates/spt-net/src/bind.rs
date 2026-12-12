@@ -243,7 +243,7 @@ mod tests {
             5555,
         )
         .unwrap();
-        assert!(!addrs.is_empty());
+        assert_ne!(addrs.len(), 0);
         assert!(addrs.iter().all(|a| a.port() == 5555));
         assert!(addrs.iter().all(|a| a.ip().is_loopback()));
     }

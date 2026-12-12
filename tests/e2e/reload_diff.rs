@@ -144,7 +144,7 @@ async fn empty_reload_is_a_noop() {
 
     let cfg = config_with(&["p"]);
     let plan = ReloadPlan::compute(&cfg, &cfg);
-    assert!(plan.actions.is_empty());
+    assert_eq!(plan.actions, [] as [spt_supervisor::ReloadAction; 0]);
 
     orch.apply(&plan, |_name| None).await;
     assert_eq!(orch.len(), 1);

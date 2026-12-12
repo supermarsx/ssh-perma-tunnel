@@ -383,8 +383,7 @@ pub fn locate_binary(name: &str) -> Option<PathBuf> {
                 let mut candidate = dir.join(name);
                 let stem = candidate
                     .file_name()
-                    .map(|s| s.to_string_lossy().into_owned())
-                    .unwrap_or_default();
+                    .map_or_default(|s| s.to_string_lossy().into_owned());
                 candidate.set_file_name(format!("{stem}{ext}"));
                 if candidate.is_file() {
                     return Some(candidate);

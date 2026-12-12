@@ -37,20 +37,15 @@ pub enum AboutSub {
 }
 
 /// Output format for `spt about list` / `spt about export`.
-#[derive(Copy, Clone, Debug, Eq, PartialEq, ValueEnum)]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, ValueEnum, Default)]
 pub enum AboutOutputFormat {
     /// Human-readable text (default).
+    #[default]
     Text,
     /// Structured JSON array.
     Json,
     /// Distribution-friendly Markdown attribution block.
     Markdown,
-}
-
-impl Default for AboutOutputFormat {
-    fn default() -> Self {
-        Self::Text
-    }
 }
 
 /// `spt about list` arguments.

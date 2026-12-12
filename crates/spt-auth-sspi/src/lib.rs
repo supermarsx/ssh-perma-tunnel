@@ -11,7 +11,7 @@
 //!
 //! | Target  | Library             | Mechanisms                 |
 //! |---------|---------------------|----------------------------|
-//! | Windows | `sspi = 0.15`       | Kerberos, NTLM, Negotiate  |
+//! | Windows | `sspi = 0.24`       | Kerberos, NTLM, Negotiate  |
 //! | Unix    | `libgssapi = 0.9`   | Kerberos-5 only            |
 //!
 //! The Unix dependency choice deviates from the t7-A3 plan's

@@ -25,30 +25,16 @@ tracing = { workspace = true }
 thiserror = { workspace = true }
 parking_lot = { workspace = true }
 
-# t7-A3: real backends.
+# The Rust SSPI client handles explicit credentials on Windows. The Unix
+# backend gets its separate GSSAPI provider below.
 #
-# Target-gated to keep the build hermetic on the opposite platform:
-#   * Windows pulls only `sspi` (which compiles purely against Win32 SSPI).
-#   * Unix pulls only `cross-krb5` (which wraps libgssapi-sys; that
-#     transitive crate requires krb5 headers at build time and would fail
-#     on Windows).
-#
-# Version selection: spec called for `sspi = "0.15"` (fallback `=0.14`) and
-# `cross-krb5 = "0.4"`. The latest `sspi 0.21` declares MSRV 1.89 (> 1.85);
-# `sspi 0.15.x` and `0.14.x` declare no MSRV in metadata and build cleanly
-# on 1.85, so we pin to the `0.15` major. `cross-krb5 0.4.x` declares no
-# MSRV and is the current latest. Both pinned with `=` per the t7
-# milestone's "documented dep" policy.
-#
-# t9-Bump: tried sspi 0.16.1 — pulls `picky-krb 0.11.2` which fails to
-# compile against the resolver-selected `crypto-bigint 0.7.3` (missing
-# `TryRng` impl on the generic rng path; `BoxedMontyForm::new` borrow
-# mismatch). `picky-krb 0.11.3` would require `inout 0.4`, conflicting with
-# `picky 7.0.0-rc.23 → inout 0.2`. Sspi 0.16+ is held until the upstream
-# graph stabilizes; 0.15.12 remains the workable pin.
+# SSPI 0.24 updates the Picky/RustCrypto graph; keep it exact so updates to
+# the credential and negotiation APIs are reviewed explicitly. This published
+# dependency requires Rust 1.93. Preserve the compatible Picky ASN.1 versions
+# in the lockfile when updating transitive dependencies.
 
 [target.'cfg(windows)'.dependencies]
-sspi = { version = "=0.15.12", default-features = false }
+sspi = { version = "=0.24.0", default-features = false }
 
 [target.'cfg(unix)'.dependencies]
 # t7-A3 deviation from spec: the spec called for `cross-krb5 0.4`, but

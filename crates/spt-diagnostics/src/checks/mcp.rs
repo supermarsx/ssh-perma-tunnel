@@ -264,7 +264,7 @@ mod tests {
     fn count_helper_for_zero_match() {
         let c = check_count("mcp.zero", 0, 0);
         assert_eq!(c.status, Status::Pass);
-        assert!(!c.evidence.is_empty());
+        assert_ne!(c.evidence.len(), 0);
     }
 
     #[test]

@@ -353,7 +353,7 @@ mod tests {
             std::process::id(),
             true,
         );
-        assert!(hits.is_empty());
+        assert_eq!(hits, [] as [(u32, std::string::String); 0]);
     }
 
     /// End-to-end: spawn a sacrificial child process, kill it via `run()`,

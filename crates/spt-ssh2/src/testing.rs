@@ -564,6 +564,10 @@ fn pubkey_eq(a: &russh::keys::ssh_key::PublicKey, b: &russh::keys::ssh_key::Publ
 impl russh::server::Handler for TestHandler {
     type Error = russh::Error;
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn auth_publickey(
         &mut self,
         _user: &str,
@@ -583,6 +587,10 @@ impl russh::server::Handler for TestHandler {
         Ok(russh::server::Auth::reject())
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn auth_password(
         &mut self,
         user: &str,
@@ -646,8 +654,7 @@ impl russh::server::Handler for TestHandler {
         // HTTP-CONNECT regression contracts.
         let is_loopback_target = host_to_connect
             .parse::<std::net::IpAddr>()
-            .map(|ip| ip.is_loopback())
-            .unwrap_or(false);
+            .is_ok_and(|ip| ip.is_loopback());
         if !is_loopback_target {
             reply.accept().await;
             return Ok(());
@@ -772,6 +779,10 @@ impl russh::server::Handler for TestHandler {
         Ok(true)
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn data(
         &mut self,
         channel: russh::ChannelId,

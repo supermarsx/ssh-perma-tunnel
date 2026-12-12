@@ -2,15 +2,15 @@
 name = "spt-property-tests"
 version = "0.0.0"
 edition = "2021"
-rust-version = "1.83"
+rust-version = "1.100.1"
 publish = false
 license = "MIT"
-description = "Property-based invariant tests for spt (no proptest, MSRV 1.83)."
+description = "Property-based invariant tests for spt (no proptest)."
 
 # Empty workspace block: this crate is decoupled from the main one (the root
 # workspace already lists `tests/` but NOT `tests/property/`). This mirrors
 # the `fuzz/` escape hatch and lets the crate keep its own Cargo.lock so
-# arbitrary's resolved version stays MSRV-1.83 regardless of upstream churn.
+# arbitrary's resolved version stays stable despite upstream churn.
 [workspace]
 
 [lib]

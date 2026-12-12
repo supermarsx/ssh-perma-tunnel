@@ -935,7 +935,7 @@ zone = "tunnel.local."
         let answers = spt_dns::query_resolver(addr, "nope.tunnel.local.", RecordKind::A)
             .await
             .unwrap();
-        assert!(answers.is_empty());
+        assert_eq!(answers, [] as [spt_dns::DnsAnswer; 0]);
         resolver.shutdown().await;
     }
 

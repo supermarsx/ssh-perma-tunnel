@@ -371,9 +371,7 @@ mod tests {
     #[test]
     fn miette_help_surfaces_how_to_fix() {
         let d = Diagnostic::what("X").how_to_fix("Do Y").build();
-        let help = MietteDiagnostic::help(&d)
-            .map(|h| h.to_string())
-            .unwrap_or_default();
+        let help = MietteDiagnostic::help(&d).map_or_default(|h| h.to_string());
         assert_eq!(help, "Do Y");
     }
 

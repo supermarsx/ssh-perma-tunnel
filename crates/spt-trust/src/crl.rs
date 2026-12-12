@@ -55,7 +55,7 @@ use x509_parser::prelude::*;
 ///
 /// 24 hours matches public-PKI guidance for short-lived CRLs and keeps
 /// stale revocation windows bounded.
-pub const DEFAULT_CRL_TTL: Duration = Duration::from_secs(24 * 60 * 60);
+pub const DEFAULT_CRL_TTL: Duration = Duration::from_hours(24);
 
 /// Operator-facing policy for what to do when the leaf names CRL
 /// distribution points but the cache cannot answer authoritatively.
@@ -263,7 +263,7 @@ impl CrlCache {
     #[doc(hidden)]
     #[must_use]
     pub fn issuer_count(&self) -> usize {
-        self.entries.lock().map(|g| g.len()).unwrap_or(0)
+        self.entries.lock().map_or(0, |g| g.len())
     }
 }
 

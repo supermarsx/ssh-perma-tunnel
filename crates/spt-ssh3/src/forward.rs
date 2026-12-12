@@ -368,10 +368,7 @@ async fn bind_local_listener(
 pub async fn open_local(conn: Connection, spec: &LocalForwardSpec) -> Result<ForwardHandle> {
     let name = spec.name.clone();
     let listener = bind_local_listener(&spec.listen, spec.on_bind_conflict, &name).await?;
-    let bound = listener
-        .local_addr()
-        .map(|a| a.to_string())
-        .unwrap_or_default();
+    let bound = listener.local_addr().map_or_default(|a| a.to_string());
 
     let (state_tx, state_rx) = watch::channel(ForwardState::Listening);
     let (close_tx, close_rx) = oneshot::channel();

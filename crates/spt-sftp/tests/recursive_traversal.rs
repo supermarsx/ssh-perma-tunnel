@@ -120,7 +120,7 @@ async fn drive_prefixed_entry_name_is_skipped() {
 
     assert_eq!(report.files, 0);
     assert!(!Path::new("C:\\spt-escape.txt").exists());
-    assert!(escaped_outside(&dest).is_empty());
+    assert_eq!(escaped_outside(&dest), [] as [std::path::PathBuf; 0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -140,7 +140,7 @@ async fn unc_prefixed_entry_name_is_skipped() {
         .unwrap();
 
     assert_eq!(report.files, 0);
-    assert!(escaped_outside(&dest).is_empty());
+    assert_eq!(escaped_outside(&dest), [] as [std::path::PathBuf; 0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -160,7 +160,7 @@ async fn separator_bearing_entry_name_is_skipped() {
         .unwrap();
 
     assert_eq!(report.files, 0);
-    assert!(escaped_outside(&dest).is_empty());
+    assert_eq!(escaped_outside(&dest), [] as [std::path::PathBuf; 0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -187,7 +187,7 @@ async fn nested_traversal_in_recursive_tree_is_skipped() {
     // all skipped.
     assert_eq!(report.files, 1);
     assert_eq!(std::fs::read(dest.join("sub/ok.txt")).unwrap(), b"ok");
-    assert!(escaped_outside(&dest).is_empty());
+    assert_eq!(escaped_outside(&dest), [] as [std::path::PathBuf; 0]);
     assert!(!dest.parent().unwrap().join("escape.txt").exists());
 }
 

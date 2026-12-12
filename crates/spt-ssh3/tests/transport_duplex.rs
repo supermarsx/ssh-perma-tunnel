@@ -178,7 +178,7 @@ async fn channel_open_request_response_roundtrip_over_duplex() {
     assert_eq!(resp.kind, Ssh3FrameKind::ForwardOpenResponse);
     let parsed = ForwardOpenResponse::decode(resp.payload).unwrap();
     assert!(parsed.ok);
-    assert!(parsed.reason.is_empty());
+    assert_eq!(parsed.reason, "");
 
     server_task.await.unwrap();
 }

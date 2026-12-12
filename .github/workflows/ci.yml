@@ -34,7 +34,7 @@
 # regardless of runner image availability. This is the manual escape hatch
 # when a native runner image is broken or quota-exhausted.
 #
-# MSRV (1.89) is the single toolchain we use — it is implicitly tested by
+# MSRV (1.100.1) is the single toolchain we use — it is implicitly tested by
 # every fmt / clippy / test / build job. There is no separate `msrv` job.
 # =============================================================================
 
@@ -50,7 +50,7 @@ on:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  MSRV: 1.89
+  MSRV: '1.100.1'
 
 # Cancel any in-progress run on the same ref when a new push arrives, EXCEPT
 # on `main` and tag refs — a release run (downstream of build) must always run
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt
       - run: cargo fmt --all -- --check
@@ -87,7 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
@@ -115,7 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
@@ -139,7 +139,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
           key: typecheck
@@ -174,7 +174,7 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
           key: chaos
@@ -220,7 +220,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
           key: property
@@ -264,7 +264,7 @@ jobs:
           # bump-version.sh inspects `git tag --list "${YY}.*"` to compute N;
           # shallow checkout has no tag refs.
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
       - name: Compute next YY.N and bump Cargo.toml + lockfiles
         id: bump
         shell: bash
@@ -327,7 +327,7 @@ jobs:
           # lockfiles with the prepare-release bumped copies so every cargo
           # invocation in this job sees the to-be-released version.
           path: .
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
         with:
           targets: ${{ matrix.target }}
           components: clippy
@@ -424,7 +424,7 @@ jobs:
         with:
           name: prepared-source
           path: .
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
         with:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
@@ -501,7 +501,7 @@ jobs:
         with:
           name: prepared-source
           path: .
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.100.1
         with:
           targets: ${{ matrix.target }}
       - name: Download release binary

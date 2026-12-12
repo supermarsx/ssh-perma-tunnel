@@ -117,7 +117,7 @@ impl BasicsPage {
                 label: "port",
                 help: "SSH2 target port (1-65535; blank = default 22)",
                 get: Box::new(|p| {
-                    FieldValue::Numeric(p.port.map(|n| n.to_string()).unwrap_or_default())
+                    FieldValue::Numeric(p.port.map_or_default(|n| n.to_string()))
                 }),
                 set: Box::new(|p, v| {
                     if let FieldValue::Numeric(s) = v {

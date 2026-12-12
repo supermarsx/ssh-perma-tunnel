@@ -114,12 +114,7 @@ fn forward_fields(idx: usize) -> Vec<FieldDef> {
             label: "name",
             help: "Forward identifier (unique within profile)",
             get: Box::new(move |p: &Profile| {
-                FieldValue::Text(
-                    p.forwards
-                        .get(i)
-                        .map(|f| f.name.clone())
-                        .unwrap_or_default(),
-                )
+                FieldValue::Text(p.forwards.get(i).map_or_default(|f| f.name.clone()))
             }),
             set: Box::new(move |p, v| {
                 if let FieldValue::Text(s) = v {
@@ -135,11 +130,7 @@ fn forward_fields(idx: usize) -> Vec<FieldDef> {
             label: "type",
             help: "`local` (listen here), `remote` (listen on peer), or `dynamic` (SOCKS).",
             get: Box::new(move |p: &Profile| FieldValue::Choice {
-                value: p
-                    .forwards
-                    .get(i)
-                    .map(|f| f.kind.clone())
-                    .unwrap_or_default(),
+                value: p.forwards.get(i).map_or_default(|f| f.kind.clone()),
                 options: KIND,
                 display: None,
                 option_help: Some(KIND_HELP),
@@ -158,11 +149,7 @@ fn forward_fields(idx: usize) -> Vec<FieldDef> {
             label: "transport",
             help: "`tcp` always; `udp` only with SSH3.",
             get: Box::new(move |p: &Profile| FieldValue::Choice {
-                value: p
-                    .forwards
-                    .get(i)
-                    .map(|f| f.transport.clone())
-                    .unwrap_or_default(),
+                value: p.forwards.get(i).map_or_default(|f| f.transport.clone()),
                 options: TRANSPORT,
                 display: None,
                 option_help: Some(TRANSPORT_HELP),
@@ -511,7 +498,7 @@ impl Page for ForwardsPage {
                 )),
                 Line::from(format!(
                     "expose:         {}",
-                    f.expose.map(|b| b.to_string()).unwrap_or_default()
+                    f.expose.map_or_default(|b| b.to_string())
                 )),
             ]);
             let block = Block::default().borders(Borders::ALL).title("Detail");

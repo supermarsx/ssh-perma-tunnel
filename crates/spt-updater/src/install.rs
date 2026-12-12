@@ -85,9 +85,7 @@ fn swap(new_binary: &Path, target: &Path) -> UpdaterResult<()> {
         .map_err(|e| UpdaterError::Install(format!("copy to {}: {e}", tmp.display())))?;
 
     // 2. Preserve the target's mode if it exists; else make it executable.
-    let mode = std::fs::metadata(target)
-        .map(|m| m.permissions().mode())
-        .unwrap_or(0o755);
+    let mode = std::fs::metadata(target).map_or(0o755, |m| m.permissions().mode());
     std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(mode)).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         UpdaterError::Install(format!("set perms on {}: {e}", tmp.display()))
@@ -201,8 +199,7 @@ fn temp_sibling(target: &Path) -> PathBuf {
     let pid = std::process::id();
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.subsec_nanos())
-        .unwrap_or(0);
+        .map_or(0, |d| d.subsec_nanos());
     dir.join(format!(".{stem}.new.{pid}.{nanos}"))
 }
 

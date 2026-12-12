@@ -174,8 +174,7 @@ impl Ssh3Session {
             negotiated: bs.negotiated,
             established_at: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
-                .map(|d| d.as_secs())
-                .unwrap_or_default(),
+                .map_or_default(|d| d.as_secs()),
         };
         Self::from_parts_with_redial(
             bs.connection,

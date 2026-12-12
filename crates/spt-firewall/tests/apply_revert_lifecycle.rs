@@ -295,5 +295,5 @@ fn lifecycle_holds_for_iptables_rendering_too() {
         sorted(&["block-ssh", "dns-out", "smtp-in"])
     );
     fw.revert(&plan);
-    assert!(fw.active_ids().is_empty());
+    assert_eq!(fw.active_ids(), [] as [std::string::String; 0]);
 }

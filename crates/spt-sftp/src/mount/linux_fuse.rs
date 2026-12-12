@@ -447,10 +447,7 @@ impl FuseFs {
     }
 
     fn alloc_ino(&self, path: &str) -> u64 {
-        self.inode_table
-            .lock()
-            .map(|mut t| t.allocate(path))
-            .unwrap_or(0)
+        self.inode_table.lock().map_or(0, |mut t| t.allocate(path))
     }
 
     fn join(parent: &str, name: &str) -> String {

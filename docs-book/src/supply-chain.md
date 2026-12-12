@@ -95,7 +95,7 @@ build.
 
 ## MSRV / pinned-toolchain policy
 
-Both jobs pin the repo's single contract toolchain, **Rust 1.89**, and neither
+Both jobs pin the repo's single contract toolchain, **Rust 1.100.1**, and neither
 runs `cargo update`: they read the committed `Cargo.lock` as-is, so results
 describe exactly what `spt` ships. `cargo-deny` is pinned to `0.19.9` (0.17 and
 earlier cannot parse the CVSS v4.0 advisory entries now in the RustSec DB);

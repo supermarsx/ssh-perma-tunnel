@@ -171,7 +171,7 @@ mod tests {
     #[test]
     fn per_attempt_resolves_localhost() {
         let addrs = resolve("localhost", 80, DnsResolution::PerAttempt).unwrap();
-        assert!(!addrs.is_empty());
+        assert_ne!(addrs, [] as [std::net::SocketAddr; 0]);
         assert!(addrs.iter().all(|a| a.port() == 80));
     }
 
@@ -181,7 +181,7 @@ mod tests {
         // per-attempt test (the cache is process-wide).
         let first = resolve("localhost", 7001, DnsResolution::Once).unwrap();
         let second = resolve("localhost", 7001, DnsResolution::Once).unwrap();
-        assert!(!first.is_empty());
+        assert_ne!(first, [] as [std::net::SocketAddr; 0]);
         // Pinned: the second call returns exactly what the first did, in order.
         assert_eq!(first, second);
     }

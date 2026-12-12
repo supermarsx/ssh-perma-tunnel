@@ -519,7 +519,7 @@ path = "hooks.rhai"
 "#,
         );
         let lines = other_settings_lines(&m);
-        assert!(!lines.is_empty());
+        assert_ne!(lines, [] as [ratatui::prelude::Line<'_>; 0]);
         let text: String = lines
             .iter()
             .flat_map(|l| l.spans.iter())

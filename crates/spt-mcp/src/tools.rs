@@ -1157,8 +1157,8 @@ mod tests {
         let list = r.list();
         assert_eq!(list.len(), ALL_TOOL_NAMES.len());
         for d in list {
-            assert!(!d.name.is_empty());
-            assert!(!d.description.is_empty());
+            assert_ne!(d.name.len(), 0);
+            assert_ne!(d.description.len(), 0);
         }
     }
 
@@ -1679,7 +1679,7 @@ mod log_set_level_tests {
                 "target '{bad}' should be rejected"
             );
         }
-        assert!(bridge.snapshot().is_empty());
+        assert_eq!(bridge.snapshot().len(), 0);
     }
 
     #[tokio::test]

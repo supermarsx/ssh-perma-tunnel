@@ -93,25 +93,18 @@ pub enum ProfileEvent {
 /// connect path). Wave C selects the probe implementation from this style;
 /// unimplemented styles are validated/REJECTED upstream (see validate.rs in
 /// Wave B2) so an unsupported style never silently no-ops.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum HealthCheckStyle {
     /// Bare TCP connect to the endpoint (cheapest; no SSH exchange).
     TcpConnect,
     /// SSH transport handshake / keepalive round-trip over the live session
     /// (today's fixed behavior — the default).
+    #[default]
     SshHandshake,
     /// Full SSH connect + auth preflight against the endpoint.
     SshAuthPreflight,
     /// SSH3 (QUIC) endpoint probe.
     Ssh3Endpoint,
-}
-
-impl Default for HealthCheckStyle {
-    fn default() -> Self {
-        // Matches today's probe: TunnelSession::keepalive() is an SSH-level
-        // liveness round-trip over the established session.
-        Self::SshHandshake
-    }
 }
 
 /// Tunables for a [`ProfileSupervisor`].

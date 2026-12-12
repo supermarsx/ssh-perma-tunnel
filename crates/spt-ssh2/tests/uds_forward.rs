@@ -57,6 +57,10 @@ struct UdsServerHandler {
 impl ServerHandler for UdsServerHandler {
     type Error = russh::Error;
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn auth_password(
         &mut self,
         _user: &str,
@@ -65,6 +69,10 @@ impl ServerHandler for UdsServerHandler {
         Ok(Auth::Accept)
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn auth_publickey(
         &mut self,
         _user: &str,
@@ -83,6 +91,10 @@ impl ServerHandler for UdsServerHandler {
         Ok(())
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn streamlocal_forward(
         &mut self,
         socket_path: &str,
@@ -100,6 +112,10 @@ impl ServerHandler for UdsServerHandler {
         Ok(accept)
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn cancel_streamlocal_forward(
         &mut self,
         _socket_path: &str,
@@ -118,6 +134,10 @@ struct ClientHandlerAcceptAll;
 impl client::Handler for ClientHandlerAcceptAll {
     type Error = russh::Error;
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn check_server_key(
         &mut self,
         _server_public_key: &russh::keys::PublicKeyOrCertificate,

@@ -116,7 +116,7 @@ mod tests {
     fn help_snapshot_root_non_empty() {
         let s = help_snapshot(None);
         assert!(s.contains("spt"));
-        assert!(!s.is_empty());
+        assert_ne!(s, "");
     }
 
     #[test]

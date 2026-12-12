@@ -165,7 +165,7 @@ mod tests {
         // Just exercise the derived `Debug` impl — output content isn't
         // asserted because ssh-key's Debug for PrivateKey is opaque.
         let s = format!("{kp:?}");
-        assert!(!s.is_empty());
+        assert_ne!(s, "");
     }
 
     #[test]

@@ -42,16 +42,16 @@
 # ---------------------------------------------------------------------------
 # Stage 1 — builder
 # ---------------------------------------------------------------------------
-# rust:1.89 matches the workspace MSRV (rust-version = "1.89"). The full image
-# (not -slim) already carries the C toolchain that `ring`/build scripts use, so
-# we avoid an apt step entirely; ca-certificates is present for the registry.
-FROM rust:1.89-bookworm AS builder
+# rust:1.100.1 matches the workspace MSRV (rust-version = "1.100.1"). The full image
+# (not -slim) already carries the C toolchain that native build scripts use;
+# the build step below installs only the additional native headers and tools.
+FROM rust:1.100.1-bookworm AS builder
 
 # Build deps for the DEFAULT feature set. The default build links libdbus
 # (spt-secrets' keyring sync-secret-service backend) and libgssapi (spt-auth-sspi
-# Unix backend); libgssapi's own dev package is provided by the vendored fork,
-# so the only system -dev package we add is D-Bus:
+# Unix backend); libgssapi is a Rust binding and needs the system Kerberos headers too:
 #   - libdbus-1-dev + pkg-config: locate and link libdbus.
+#   - libkrb5-dev: system MIT GSSAPI headers and link metadata.
 #   - clang + libclang: `libdbus-sys`'s build script runs `bindgen`, which needs
 #     libclang to parse the D-Bus headers.
 # (No libssh2 / OpenSSL / FUSE — those are opt-in features, not built here.)
@@ -60,6 +60,7 @@ RUN apt-get update \
         clang \
         libclang-dev \
         libdbus-1-dev \
+        libkrb5-dev \
         pkg-config \
     && rm -rf /var/lib/apt/lists/*
 

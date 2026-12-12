@@ -51,6 +51,10 @@ struct PassThroughHandler;
 impl client::Handler for PassThroughHandler {
     type Error = russh::Error;
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn check_server_key(
         &mut self,
         _server_public_key: &russh::keys::PublicKeyOrCertificate,

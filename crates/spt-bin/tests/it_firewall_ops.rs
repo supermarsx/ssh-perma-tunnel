@@ -91,7 +91,7 @@ fn policy_overlay_records_unknown_and_type_mismatch() {
     let r = PolicyOverlay::apply(&mut cfg, &bundle);
     assert!(r.type_mismatch.contains(&key("Logging", "MaxFiles")));
     assert!(r.unknown.contains(&"Mystery\\Foo".to_string()));
-    assert!(r.applied.is_empty());
+    assert_eq!(r.applied, [] as [std::string::String; 0]);
 }
 
 /// `gateway_show` reads `cfg.network` and `cfg.firewall`; assert the

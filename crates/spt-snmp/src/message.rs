@@ -422,10 +422,10 @@ mod tests {
     #[test]
     fn security_parameters_default_is_empty() {
         let d = SecurityParameters::default();
-        assert!(d.engine_id.is_empty());
+        assert_eq!(d.engine_id, [] as [u8; 0]);
         assert_eq!(d.engine_boots, 0);
         assert_eq!(d.engine_time, 0);
-        assert!(d.user_name.is_empty());
+        assert_eq!(d.user_name, [] as [u8; 0]);
     }
 
     #[test]

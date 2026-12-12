@@ -104,7 +104,7 @@ mod tests {
         let e = std::io::Error::from_raw_os_error(1);
         let s = short_errno(&e);
         assert!(!s.contains("os error"), "unexpected: {s}");
-        assert!(!s.is_empty());
+        assert_ne!(s, "");
     }
 
     #[test]

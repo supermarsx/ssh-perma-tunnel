@@ -78,7 +78,7 @@ pub fn prune(dir: &Path, keep_last: u32) -> UpdaterResult<u32> {
     }
 
     // Newest first; delete everything past `keep`.
-    archives.sort_by(|a, b| b.0.cmp(&a.0));
+    archives.sort_by_key(|(mtime, _)| std::cmp::Reverse(*mtime));
     let mut removed = 0u32;
     for (_, path) in archives.into_iter().skip(keep) {
         // Remove the artifact...

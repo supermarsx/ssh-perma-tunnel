@@ -421,7 +421,7 @@ mod tests {
     #[test]
     fn entries_have_versions() {
         for e in ABOUT_ENTRIES {
-            assert!(!e.name.is_empty());
+            assert_ne!(e.name, "");
             assert!(!e.version.is_empty(), "{} missing version", e.name);
         }
     }

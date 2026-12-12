@@ -601,7 +601,7 @@ mod tests {
     fn snapshot_deserialises_with_defaults_for_missing_fields() {
         let s: StatusSnapshot = serde_json::from_str("{}").unwrap();
         assert_eq!(s.pid, 0);
-        assert!(s.version.is_empty());
+        assert_eq!(s.version, "");
         assert!(s.profiles.is_empty());
         // Legacy files predating `written_at` must still parse; absence => None.
         assert!(s.written_at.is_none());

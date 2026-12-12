@@ -73,7 +73,7 @@ forwarding through libssh2; the assertion structure does not need to change.
 
 ## MSRV / lockfile
 
-- Edition 2021, `rust-version = "1.83"`.
+- Edition 2021, inherits the workspace Rust minimum.
 - No new transitive crates: every dev-dep version above already resolves in
   the parent `Cargo.lock`. Building this crate must NOT trigger a
   `cargo update`.

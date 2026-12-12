@@ -434,7 +434,7 @@ mod tests {
         assert_eq!(handle.mountpoint, PathBuf::from(target));
         assert_eq!(m.live.len(), 1);
         m.umount(handle).expect("umount");
-        assert!(m.live.is_empty());
+        assert_eq!(m.live, [] as [std::path::PathBuf; 0]);
     }
 
     #[test]
@@ -449,7 +449,7 @@ mod tests {
         m.umount(handle.clone()).expect("umount-1");
         m.umount(handle).expect("umount-2");
         assert_eq!(m.umount_calls, 2);
-        assert!(m.live.is_empty());
+        assert_eq!(m.live, [] as [std::path::PathBuf; 0]);
     }
 
     #[test]

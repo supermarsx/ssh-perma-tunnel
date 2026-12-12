@@ -787,7 +787,7 @@ fn forward_add(global: &GlobalOpts, args: groups::forward::ForwardAdd) -> Result
         .or_insert_with(|| toml_edit::Item::ArrayOfTables(toml_edit::ArrayOfTables::new()));
     if let toml_edit::Item::ArrayOfTables(a) = arr {
         let mut t = toml_edit::Table::new();
-        let name = format!("{}-{}", direction, a.len() + 1,);
+        let name = format!("{}-{}", direction, a.len() + 1);
         t["name"] = toml_edit::value(name.clone());
         t["type"] = toml_edit::value(direction);
         t["transport"] = toml_edit::value(transport);
@@ -10768,7 +10768,7 @@ mod tests {
         assert_eq!(ev.fields.get("window_secs"), Some(&serde_json::json!(120)));
         assert_eq!(ev.fields.get("samples"), Some(&serde_json::json!(30)));
         assert_eq!(ev.fields.get("pid"), Some(&serde_json::json!(4242)));
-        assert!(!ev.message.is_empty());
+        assert_ne!(ev.message, "");
     }
 
     #[test]

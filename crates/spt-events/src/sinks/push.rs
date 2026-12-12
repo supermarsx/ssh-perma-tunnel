@@ -242,7 +242,7 @@ impl WebPushSink {
             body_template: body_template.into(),
             subscriptions,
             vapid,
-            ttl: Duration::from_secs(12 * 60 * 60),
+            ttl: Duration::from_hours(12),
             urgency: Urgency::Normal,
             topic: None,
             transport,

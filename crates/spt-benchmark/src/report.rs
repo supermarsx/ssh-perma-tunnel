@@ -70,18 +70,8 @@ fn render_csv(results: &[BenchResult]) -> String {
         "errors",
     ]);
     for r in results {
-        let p50 = r
-            .metrics
-            .latency
-            .as_ref()
-            .map(|p| p.p50_ms)
-            .unwrap_or_default();
-        let p99 = r
-            .metrics
-            .latency
-            .as_ref()
-            .map(|p| p.p99_ms)
-            .unwrap_or_default();
+        let p50 = r.metrics.latency.as_ref().map_or_default(|p| p.p50_ms);
+        let p99 = r.metrics.latency.as_ref().map_or_default(|p| p.p99_ms);
         let tput = r.metrics.throughput_bps.unwrap_or_default();
         let _ = wtr.write_record([
             r.driver.as_str(),
@@ -105,18 +95,8 @@ fn render_markdown(results: &[BenchResult]) -> String {
     out.push_str("| driver | iters | duration_ms | p50_ms | p99_ms | throughput_bps | errors |\n");
     out.push_str("|---|---|---|---|---|---|---|\n");
     for r in results {
-        let p50 = r
-            .metrics
-            .latency
-            .as_ref()
-            .map(|p| p.p50_ms)
-            .unwrap_or_default();
-        let p99 = r
-            .metrics
-            .latency
-            .as_ref()
-            .map(|p| p.p99_ms)
-            .unwrap_or_default();
+        let p50 = r.metrics.latency.as_ref().map_or_default(|p| p.p50_ms);
+        let p99 = r.metrics.latency.as_ref().map_or_default(|p| p.p99_ms);
         let tput = r.metrics.throughput_bps.unwrap_or_default();
         let errs = if r.errors.is_empty() {
             String::new()
@@ -175,7 +155,7 @@ mod tests {
             let p = write_report(d.path(), &format!("r-{f:?}"), &[sample()], f).unwrap();
             assert!(p.exists());
             let body = std::fs::read_to_string(&p).unwrap();
-            assert!(!body.is_empty());
+            assert_ne!(body, "");
             match f {
                 ReportFormat::Json => assert!(body.starts_with('[')),
                 ReportFormat::Jsonl => assert!(body.contains("\"driver\":\"latency\"")),

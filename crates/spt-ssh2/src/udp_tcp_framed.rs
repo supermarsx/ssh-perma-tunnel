@@ -159,7 +159,7 @@ mod tests {
         let (mut a, mut b) = duplex(64);
         write_frame(&mut a, b"").await.unwrap();
         let got = read_frame(&mut b).await.unwrap();
-        assert!(got.is_empty());
+        assert_eq!(got, [] as [u8; 0]);
     }
 
     #[tokio::test]

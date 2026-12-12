@@ -666,8 +666,8 @@ mystery_key = "value"
     fn unknown_keys_empty_for_brand_new_profile() {
         let mut model = Model::from_str(RAW);
         model.create_profile("fresh", "ssh2");
-        assert!(unknown_keys(&model).is_empty());
-        assert!(present_non_wizard_keys(&model).is_empty());
+        assert_eq!(unknown_keys(&model), [] as [std::string::String; 0]);
+        assert_eq!(present_non_wizard_keys(&model), [] as [&str; 0]);
     }
 
     /// `present_non_wizard_keys` lists only the non-wizard tables actually
@@ -702,7 +702,7 @@ port = 22
     #[test]
     fn present_non_wizard_keys_empty_for_plain_profile() {
         let model = Model::from_str(RAW);
-        assert!(present_non_wizard_keys(&model).is_empty());
+        assert_eq!(present_non_wizard_keys(&model), [] as [&str; 0]);
     }
 
     /// Drift guard: round-trip a maximally-populated profile through serde

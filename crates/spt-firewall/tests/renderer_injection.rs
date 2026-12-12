@@ -445,7 +445,8 @@ fn empty_ruleset_renders_well_formed_per_backend() {
     ] {
         let plan = planner.plan(&[]);
         assert_eq!(plan.rule_count, 0);
-        assert!(!plan.script.is_empty());
+        let has_plan = !plan.script.is_empty();
+        assert!(has_plan, "expected a nonempty firewall plan");
     }
 }
 

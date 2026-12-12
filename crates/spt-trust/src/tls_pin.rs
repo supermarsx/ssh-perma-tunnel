@@ -576,7 +576,7 @@ mod tests {
     #[test]
     fn from_strings_empty_iterator_yields_empty_pin() {
         let pin = TlsPin::from_strings(std::iter::empty::<&str>()).unwrap();
-        assert!(pin.spki_sha256.is_empty());
+        assert_eq!(pin.spki_sha256, [] as [[u8; 32]; 0]);
         // ... and that empty pin set rejects on verify.
         let cert = CertificateDer::from(vec![0u8]);
         assert!(pin.verify(&cert).is_err());

@@ -346,7 +346,7 @@ mod tests {
         let r = ref_for("a");
         kc.set(&r, b"v").unwrap();
         let listed = kc.list().expect("list ok");
-        assert!(listed.is_empty());
+        assert_eq!(listed.len(), 0);
     }
 
     #[test]
@@ -420,7 +420,7 @@ mod tests {
         // Any of the four cfg-arms returns a non-empty string. We only
         // need the active one to compile and yield prose.
         let s = keychain_remediation();
-        assert!(!s.is_empty());
+        assert_ne!(s.len(), 0);
     }
 
     #[test]

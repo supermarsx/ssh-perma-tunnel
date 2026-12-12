@@ -487,7 +487,7 @@ impl SecretBackend for FileBackend {
             }
         };
         for ns_entry in root.flatten() {
-            if !ns_entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+            if !ns_entry.file_type().is_ok_and(|t| t.is_dir()) {
                 continue;
             }
             let Some(ns) = ns_entry.file_name().to_str().map(str::to_owned) else {
@@ -502,7 +502,7 @@ impl SecretBackend for FileBackend {
                 }
             };
             for name_entry in inner.flatten() {
-                if !name_entry.file_type().map(|t| t.is_file()).unwrap_or(false) {
+                if !name_entry.file_type().is_ok_and(|t| t.is_file()) {
                     continue;
                 }
                 let Some(name) = name_entry.file_name().to_str().map(str::to_owned) else {
@@ -670,7 +670,7 @@ mod tests {
         let nonexistent = dir.path().join("does-not-exist");
         let b = FileBackend::new(&nonexistent);
         let list = b.list().unwrap();
-        assert!(list.is_empty());
+        assert_eq!(list.len(), 0);
     }
 
     #[test]
@@ -678,7 +678,7 @@ mod tests {
         let dir = tempdir().unwrap();
         fs::write(dir.path().join("loose.txt"), b"x").unwrap();
         let b = FileBackend::new(dir.path());
-        assert!(b.list().unwrap().is_empty());
+        assert_eq!(b.list().unwrap().len(), 0);
     }
 
     #[test]
@@ -688,7 +688,7 @@ mod tests {
         fs::create_dir_all(&ns_dir).unwrap();
         fs::create_dir_all(ns_dir.join("subdir")).unwrap();
         let b = FileBackend::new(dir.path());
-        assert!(b.list().unwrap().is_empty());
+        assert_eq!(b.list().unwrap().len(), 0);
     }
 
     #[test]

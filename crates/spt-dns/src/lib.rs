@@ -290,7 +290,7 @@ mod tests {
             let answers = query_resolver(addr, "ghost.tunnel.local.", RecordKind::A)
                 .await
                 .unwrap();
-            assert!(answers.is_empty());
+            assert_eq!(answers.len(), 0);
             resolver.shutdown().await;
         });
     }

@@ -828,8 +828,8 @@ mod tests {
     fn derive_keys_no_auth_returns_empty() {
         let u = UsmUser::no_auth("none");
         let (a, p) = derive_keys(&u, &[1, 2, 3]);
-        assert!(a.is_empty());
-        assert!(p.is_empty());
+        assert_eq!(a, [] as [u8; 0]);
+        assert_eq!(p, [] as [u8; 0]);
     }
 
     #[test]
@@ -841,7 +841,7 @@ mod tests {
         );
         let (a, p) = derive_keys(&u, &[1, 2, 3, 4]);
         assert_eq!(a.len(), 20);
-        assert!(p.is_empty());
+        assert_eq!(p, [] as [u8; 0]);
     }
 
     #[test]

@@ -336,8 +336,7 @@ protocol = "ssh2"
             .profile()
             .auth
             .as_ref()
-            .map(|a| a.method.clone())
-            .unwrap_or_default();
+            .map_or_default(|a| a.method.clone());
         // First option is "public_key"; Down moves index to 1 = "agent".
         assert_eq!(method, "agent");
     }

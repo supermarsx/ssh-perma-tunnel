@@ -1,3 +1,8 @@
+#![expect(
+    clippy::assert_is_empty,
+    clippy::collapsible_match,
+    reason = "Keep integration assertions terse without dumping response data on failure"
+)]
 #![allow(
     clippy::missing_panics_doc,
     clippy::doc_markdown,

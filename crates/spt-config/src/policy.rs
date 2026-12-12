@@ -1759,8 +1759,8 @@ mod tests {
     fn empty_bundle_is_a_noop() {
         let mut cfg = Config::default();
         let report = PolicyOverlay::apply(&mut cfg, &PolicyBundle::empty());
-        assert!(report.applied.is_empty());
-        assert!(report.locked.is_empty());
+        assert_eq!(report.applied.len(), 0);
+        assert_eq!(report.locked.len(), 0);
         assert_eq!(cfg, Config::default());
     }
 
@@ -1776,7 +1776,7 @@ mod tests {
             Some("debug")
         );
         assert_eq!(r.applied, vec![key("Logging", "Level")]);
-        assert!(r.locked.is_empty());
+        assert_eq!(r.locked.len(), 0);
     }
 
     #[test]
@@ -1791,7 +1791,7 @@ mod tests {
             .insert(key("Logging", "Level"), PolicyValue::String("debug".into()));
         let r = PolicyOverlay::apply(&mut cfg, &b);
         assert_eq!(cfg.logging.as_ref().unwrap().level.as_deref(), Some("info"));
-        assert!(r.applied.is_empty());
+        assert_eq!(r.applied.len(), 0);
     }
 
     #[test]
@@ -1830,8 +1830,8 @@ mod tests {
         let r = PolicyOverlay::apply(&mut cfg, &b);
         // existing config wins
         assert_eq!(cfg.logging.as_ref().unwrap().level.as_deref(), Some("info"));
-        assert!(r.locked.is_empty());
-        assert!(r.applied.is_empty());
+        assert_eq!(r.locked.len(), 0);
+        assert_eq!(r.applied.len(), 0);
     }
 
     #[test]
@@ -1925,7 +1925,7 @@ mod tests {
             PolicyValue::String("not-a-number".into()),
         );
         let r = PolicyOverlay::apply(&mut cfg, &b);
-        assert!(r.applied.is_empty());
+        assert_eq!(r.applied.len(), 0);
         assert_eq!(r.type_mismatch, vec![key("Logging", "MaxFiles")]);
     }
 

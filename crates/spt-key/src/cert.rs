@@ -52,7 +52,7 @@ impl Default for CertOptions {
             all_principals: false,
             valid_after: None,
             valid_before: None,
-            default_lifetime: Duration::from_secs(60 * 60 * 24 * 30),
+            default_lifetime: Duration::from_hours(720),
             serial: 0,
             comment: String::new(),
             critical_options: Vec::new(),
@@ -215,16 +215,22 @@ mod tests {
     fn cert_options_default_shape() {
         let d = CertOptions::default();
         assert_eq!(d.cert_type, CertType::User);
-        assert!(d.key_id.is_empty());
-        assert!(d.principals.is_empty());
+        assert_eq!(d.key_id, "");
+        assert_eq!(d.principals, [] as [std::string::String; 0]);
         assert!(!d.all_principals);
         assert!(d.valid_after.is_none());
         assert!(d.valid_before.is_none());
-        assert_eq!(d.default_lifetime, Duration::from_secs(60 * 60 * 24 * 30));
+        assert_eq!(d.default_lifetime, Duration::from_hours(720));
         assert_eq!(d.serial, 0);
-        assert!(d.comment.is_empty());
-        assert!(d.critical_options.is_empty());
-        assert!(d.extensions.is_empty());
+        assert_eq!(d.comment, "");
+        assert_eq!(
+            d.critical_options,
+            [] as [(std::string::String, std::string::String); 0]
+        );
+        assert_eq!(
+            d.extensions,
+            [] as [(std::string::String, std::string::String); 0]
+        );
     }
 
     #[test]

@@ -3,8 +3,8 @@
 # packaging/docker/Dockerfile — production runtime image for `spt`.
 #
 # Multi-stage build:
-#   - builder: rust:1.83-slim-bookworm, builds `spt` with --release --locked
-#     against system libssh2 + vendored OpenSSL (glibc target).
+#   - builder: rust:1.100.1-slim-bookworm, builds `spt` with --release --locked
+#     against system libraries (glibc target).
 #   - runtime: debian:bookworm-slim, copies the binary + man pages + license,
 #     creates non-root spt:1000, prepares /etc/spt and /var/lib/spt.
 #
@@ -16,25 +16,25 @@
 # ---------------------------------------------------------------------------
 # Stage 1 — builder
 # ---------------------------------------------------------------------------
-FROM rust:1.83-slim-bookworm AS builder
+FROM rust:1.100.1-slim-bookworm AS builder
 
 # Build deps:
-#   - pkg-config + libssh2-1-dev + libssl-dev + zlib1g-dev: link spt-ssh2.
-#   - perl + make: required to build the vendored OpenSSL used by
-#     the `ssh2-vendored-openssl` feature.
+#   - clang + libclang-dev + libdbus-1-dev + libkrb5-dev: Rust bindings
+#     for D-Bus and Kerberos GSSAPI.
+#   - C toolchain and cmake: native Rust TLS library build.
 #   - ca-certificates: needed by `cargo` when fetching the registry.
 #   - git: cargo may need it for some VCS metadata.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential \
         ca-certificates \
+        cmake \
+        clang \
+        libclang-dev \
+        libdbus-1-dev \
+        libkrb5-dev \
         git \
-        libssh2-1-dev \
-        libssl-dev \
-        make \
-        perl \
         pkg-config \
-        zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
@@ -45,10 +45,8 @@ WORKDIR /build
 # the speedup with none of the staleness pitfalls.
 COPY . .
 
-# `--locked` enforces the committed Cargo.lock. We do NOT enable the
-# `ssh2-vendored-openssl` feature here because we already link the
-# distro-provided libssh2/openssl; the result is a smaller, faster build
-# that still ships a glibc-friendly runtime.
+# `--locked` enforces the committed Cargo.lock. The default Rust SSH and TLS
+# implementation does not need system libssh2 or OpenSSL.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/build/target \
@@ -69,10 +67,9 @@ ARG SPT_GID=1000
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
-        libssh2-1 \
-        libssl3 \
+        libdbus-1-3 \
+        libgssapi-krb5-2 \
         tini \
-        zlib1g \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid "${SPT_GID}" spt \
     && useradd  --system --uid "${SPT_UID}" --gid "${SPT_GID}" \

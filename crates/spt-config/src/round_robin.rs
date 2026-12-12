@@ -92,7 +92,7 @@ const fn default_cooldown() -> Duration {
 }
 
 const fn default_sticky_ttl() -> Duration {
-    Duration::from_secs(5 * 60)
+    Duration::from_mins(5)
 }
 
 #[cfg(test)]

@@ -112,6 +112,10 @@ impl Handler for MockHandler {
         StatusCode::OpUnsupported
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn init(
         &mut self,
         _version: u32,
@@ -176,6 +180,10 @@ impl Handler for MockHandler {
         Ok(Handle { id, handle })
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn readdir(&mut self, id: u32, handle: SftpHandle) -> Result<Name, Self::Error> {
         let dir = self.dirs.get_mut(&handle).ok_or(StatusCode::Failure)?;
         if let Some(entries) = dir.entries.take() {
@@ -193,6 +201,10 @@ impl Handler for MockHandler {
         }
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn close(&mut self, id: u32, handle: SftpHandle) -> Result<Status, Self::Error> {
         self.files.remove(&handle);
         self.dirs.remove(&handle);
@@ -365,6 +377,10 @@ impl Handler for MockHandler {
         })
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn fsetstat(
         &mut self,
         id: u32,

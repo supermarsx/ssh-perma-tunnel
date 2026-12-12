@@ -2828,7 +2828,7 @@ fn decode_base64_standard(s: &str) -> std::result::Result<Vec<u8>, &'static str>
     }
 
     let bytes = s.as_bytes();
-    if bytes.len() % 4 != 0 {
+    if !bytes.len().is_multiple_of(4) {
         return Err("length is not a multiple of four");
     }
     if bytes.is_empty() {

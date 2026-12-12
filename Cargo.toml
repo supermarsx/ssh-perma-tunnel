@@ -109,7 +109,7 @@ libgssapi-sys = { path = "vendor/libgssapi-fork/libgssapi-sys" }
 # `releasing.md` and `docs/releases/readme.md`.
 version = "0.26.59"  # rolling
 edition = "2021"
-rust-version = "1.89"
+rust-version = "1.100.1"
 license = "MIT"
 repository = "https://github.com/supermarsx/ssh-perma-tunnel"
 homepage = "https://github.com/supermarsx/ssh-perma-tunnel"

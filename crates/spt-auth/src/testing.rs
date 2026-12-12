@@ -493,7 +493,7 @@ mod tests {
         ];
         for c in cases {
             let dbg = format!("{c:?}");
-            assert!(!dbg.is_empty());
+            assert_ne!(dbg, "");
             // Each variant clones cleanly.
             let _ = c.clone();
         }

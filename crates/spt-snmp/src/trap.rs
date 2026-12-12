@@ -156,6 +156,10 @@ impl TrapSender {
         Ok(())
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn assemble(&self, scoped: ScopedPdu, msg_id: i32) -> Result<Vec<u8>> {
         let level = self.user.security_level();
         let scoped_bytes = scoped.to_bytes()?;
@@ -237,7 +241,7 @@ impl TrapSender {
         if priv_bit {
             flags |= FLAG_PRIV;
         }
-        let priv_params = priv_info.map(|(_, s)| s.to_vec()).unwrap_or_default();
+        let priv_params = priv_info.map_or_default(|(_, s)| s.to_vec());
 
         let mut sec = SecurityParameters {
             engine_id: self.engine_id.as_bytes().to_vec(),

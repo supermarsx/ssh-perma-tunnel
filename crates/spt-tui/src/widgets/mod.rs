@@ -744,7 +744,7 @@ mod tests {
             state: crossterm::event::KeyEventState::NONE,
         };
         assert!(!t.on_key(&mut v, k));
-        assert!(v.is_empty());
+        assert_eq!(v, "");
     }
 
     #[test]
@@ -975,7 +975,7 @@ mod tests {
         let opts: [&str; 0] = [];
         // Empty options + Enter: index stays 0 and no value written.
         assert!(!s.on_key(&opts, &mut out, key(KeyCode::Enter)));
-        assert!(out.is_empty());
+        assert_eq!(out, "");
     }
 
     #[test]
@@ -1098,7 +1098,7 @@ mod tests {
         assert_eq!(sel, vec!["b".to_string()]);
         // Toggle again removes.
         m.on_key(&opts, &mut sel, key(KeyCode::Char(' ')));
-        assert!(sel.is_empty());
+        assert_eq!(sel, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -1111,7 +1111,7 @@ mod tests {
         m.on_key(&opts, &mut sel, key(KeyCode::Char('t')));
         assert_eq!(sel, vec!["a".to_string()]);
         m.on_key(&opts, &mut sel, key(KeyCode::Char('t')));
-        assert!(sel.is_empty());
+        assert_eq!(sel, [] as [std::string::String; 0]);
     }
 
     #[test]

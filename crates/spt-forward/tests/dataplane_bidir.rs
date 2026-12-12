@@ -347,7 +347,7 @@ async fn half_close_b_first_keeps_forward_open() {
     left_app.shutdown().await.unwrap();
     let mut trailing = Vec::new();
     right_app.read_to_end(&mut trailing).await.unwrap();
-    assert!(trailing.is_empty());
+    assert_eq!(trailing, [] as [u8; 0]);
 
     let stats = bridge.await.unwrap().unwrap();
     assert_eq!(stats.a_to_b, 12);

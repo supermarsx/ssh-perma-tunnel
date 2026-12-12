@@ -137,7 +137,7 @@ mod tests {
     #[test]
     fn list_is_always_empty() {
         let b = EnvBackend::new();
-        assert!(b.list().unwrap().is_empty());
+        assert_eq!(b.list().unwrap().len(), 0);
     }
 
     #[test]

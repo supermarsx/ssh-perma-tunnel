@@ -16,15 +16,15 @@ you touch when you change behaviour.
 
 | Requirement | Value |
 |-------------|-------|
-| Rust MSRV | **1.89** (also the edition-2021 pin in `[workspace.package]`) |
+| Rust MSRV | **1.100.1** (the `rust-version` in `[workspace.package]`) |
 | Components | `rustfmt`, `clippy` |
-| Toolchain policy | MSRV is the *contract* — `fmt`, `clippy`, `typecheck`, and every `test`/`build` matrix job pin `1.89.0`. There is no separate "MSRV job"; MSRV is tested implicitly everywhere. |
+| Toolchain policy | MSRV is the *contract* — `fmt`, `clippy`, `typecheck`, and every `test`/`build` matrix job pin `1.100.1`. There is no separate "MSRV job"; MSRV is tested implicitly everywhere. |
 
 Install the toolchain and components:
 
 ```bash
-rustup toolchain install 1.89.0
-rustup component add rustfmt clippy --toolchain 1.89.0
+rustup toolchain install 1.100.1
+rustup component add rustfmt clippy --toolchain 1.100.1
 ```
 
 ### Platform system dependencies

@@ -268,7 +268,7 @@ mod tests {
     #[test]
     fn fake_registry_starts_empty() {
         let r = fake_metrics_registry();
-        assert!(snapshot_metrics(&r).is_empty());
+        assert_eq!(snapshot_metrics(&r), [] as [(std::string::String, f64); 0]);
     }
 
     #[test]

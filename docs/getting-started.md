@@ -20,7 +20,7 @@ for signatures and verification.
 
 ### From source
 
-Requires Rust 1.83 or later. From the workspace root:
+Requires Rust 1.100.1 or later. From the workspace root:
 
     cargo build --release -p spt-bin
     sudo install -m 0755 target/release/spt /usr/local/bin/spt

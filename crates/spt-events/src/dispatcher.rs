@@ -1309,6 +1309,6 @@ mod tests {
         let Err(err) = build_for_test(Vec::new(), HashMap::new(), cfg) else {
             panic!("expected an IO error")
         };
-        assert!(err.kind() != std::io::ErrorKind::NotFound);
+        assert_ne!(err.kind(), std::io::ErrorKind::NotFound);
     }
 }

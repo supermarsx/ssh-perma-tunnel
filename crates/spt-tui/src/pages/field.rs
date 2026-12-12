@@ -747,9 +747,7 @@ where
     FieldDef {
         label,
         help,
-        get: Box::new(move |p| {
-            FieldValue::Numeric(get(p).map(|n| n.to_string()).unwrap_or_default())
-        }),
+        get: Box::new(move |p| FieldValue::Numeric(get(p).map_or_default(|n| n.to_string()))),
         set: Box::new(move |p, v| {
             if let FieldValue::Numeric(s) = v {
                 if s.is_empty() {

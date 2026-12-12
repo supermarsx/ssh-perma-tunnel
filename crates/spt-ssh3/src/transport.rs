@@ -750,8 +750,7 @@ mod tests {
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_nanos())
-                .unwrap_or(0)
+                .map_or(0, |d| d.as_nanos())
         ));
         key_io::save_encrypted(&kp, &path, None).unwrap();
         let auth = AuthConfig::new(
@@ -1149,8 +1148,7 @@ mod tests {
             fields
                 .iter()
                 .find(|(n, _)| n == k)
-                .map(|(_, v)| v.clone())
-                .unwrap_or_default()
+                .map_or_default(|(_, v)| v.clone())
         };
         assert_eq!(by_name(b":method"), b"CONNECT");
         assert_eq!(by_name(b":scheme"), b"https");

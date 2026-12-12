@@ -233,7 +233,7 @@ mod tests {
     fn no_change_no_actions() {
         let (a, _) = load_str(BASE, false).unwrap();
         let plan = ReloadPlan::compute(&a, &a);
-        assert!(plan.actions.is_empty());
+        assert_eq!(plan.actions.len(), 0);
     }
 
     #[test]
@@ -328,7 +328,7 @@ mod tests {
             ..Default::default()
         });
         let plan = ReloadPlan::compute(&a, &b);
-        assert!(plan.actions.is_empty());
+        assert_eq!(plan.actions.len(), 0);
     }
 
     #[test]

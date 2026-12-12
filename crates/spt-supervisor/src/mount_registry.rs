@@ -278,7 +278,7 @@ mod tests {
         let reg = MountRegistry::new();
         assert!(reg.is_empty());
         assert_eq!(reg.len(), 0);
-        assert!(reg.list().is_empty());
+        assert_eq!(reg.list().len(), 0);
     }
 
     #[test]

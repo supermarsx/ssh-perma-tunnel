@@ -52,21 +52,16 @@ use crate::tls_pin::TlsPin;
 use x509_parser::prelude::*;
 
 /// Source of root certificates for the connector.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 enum RootSource {
     /// rustls-native-certs (OS trust store). Default.
+    #[default]
     System,
     /// PEM-encoded CA bundle on disk — replaces the system store.
     CaFile(PathBuf),
     /// Empty store (only valid with `allow_self_signed = true` and a
     /// non-empty pin set; the builder enforces this).
     Empty,
-}
-
-impl Default for RootSource {
-    fn default() -> Self {
-        Self::System
-    }
 }
 
 /// Builder for [`PinnedTlsConnector`].
@@ -911,7 +906,7 @@ mod tests {
             .build()
             .expect("system roots strict build must succeed");
         // alpn_protocols defaults to empty.
-        assert!(cfg.alpn_protocols.is_empty());
+        assert_eq!(cfg.alpn_protocols, [] as [std::vec::Vec<u8>; 0]);
     }
 
     // -----------------------------------------------------------------
@@ -962,7 +957,7 @@ mod tests {
             "self-signed cert must not validate against system roots"
         );
         // alpn_protocols defaults to empty.
-        assert!(cfg.alpn_protocols.is_empty());
+        assert_eq!(cfg.alpn_protocols, [] as [std::vec::Vec<u8>; 0]);
     }
 
     // -----------------------------------------------------------------
@@ -1080,7 +1075,7 @@ mod tests {
             .max_cert_chain_depth(Some(3))
             .build()
             .expect("ca_file + pin must build");
-        assert!(cfg.alpn_protocols.is_empty());
+        assert_eq!(cfg.alpn_protocols, [] as [std::vec::Vec<u8>; 0]);
     }
 
     // -----------------------------------------------------------------

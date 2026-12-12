@@ -12,7 +12,7 @@ apt-get install -y -qq \
   pkg-config libssl-dev clang \
   libdbus-1-dev libkrb5-dev libclang-dev >/dev/null 2>&1
 echo "gssapi.h locations:"; find / -name 'gssapi.h' 2>/dev/null | head
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.85.0 --profile minimal --component clippy >/dev/null 2>&1
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.100.1 --profile minimal --component clippy >/dev/null 2>&1
 . "$HOME/.cargo/env"
 rustc --version
 cd /work

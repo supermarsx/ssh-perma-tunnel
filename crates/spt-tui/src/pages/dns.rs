@@ -399,17 +399,17 @@ fn record_rows(r: &DnsRecord) -> Vec<EditorRow> {
         EditorRow::numeric(
             "priority",
             "SRV priority (u16, optional)",
-            r.priority.map(|n| n.to_string()).unwrap_or_default(),
+            r.priority.map_or_default(|n| n.to_string()),
         ),
         EditorRow::numeric(
             "weight",
             "SRV weight (u16, optional)",
-            r.weight.map(|n| n.to_string()).unwrap_or_default(),
+            r.weight.map_or_default(|n| n.to_string()),
         ),
         EditorRow::numeric(
             "port",
             "SRV port (u16, optional)",
-            r.port.map(|n| n.to_string()).unwrap_or_default(),
+            r.port.map_or_default(|n| n.to_string()),
         ),
     ]
 }
@@ -752,15 +752,15 @@ impl DnsPage {
                 Line::from(format!("ttl:      {}", r.ttl.clone().unwrap_or_default())),
                 Line::from(format!(
                     "priority: {}",
-                    r.priority.map(|n| n.to_string()).unwrap_or_default()
+                    r.priority.map_or_default(|n| n.to_string())
                 )),
                 Line::from(format!(
                     "weight:   {}",
-                    r.weight.map(|n| n.to_string()).unwrap_or_default()
+                    r.weight.map_or_default(|n| n.to_string())
                 )),
                 Line::from(format!(
                     "port:     {}",
-                    r.port.map(|n| n.to_string()).unwrap_or_default()
+                    r.port.map_or_default(|n| n.to_string())
                 )),
             ];
             let block = Block::default()
@@ -782,17 +782,12 @@ impl DnsPage {
 /// page's default (unfocused-region) presentation; keeping it byte-for-byte
 /// identical to the pre-editor layout preserves the default DNS snapshot.
 fn render_records_readonly(area: Rect, buf: &mut Buffer, model: &Model) {
-    let lines: Vec<Line<'_>> = model
-        .config()
-        .dns
-        .as_ref()
-        .map(|d| {
-            d.records
-                .iter()
-                .map(|r| Line::from(format!("{:<32} {:<5} {}", r.name, r.kind, r.value)))
-                .collect()
-        })
-        .unwrap_or_default();
+    let lines: Vec<Line<'_>> = model.config().dns.as_ref().map_or_default(|d| {
+        d.records
+            .iter()
+            .map(|r| Line::from(format!("{:<32} {:<5} {}", r.name, r.kind, r.value)))
+            .collect()
+    });
     let block = Block::default()
         .borders(Borders::ALL)
         .title("Global [[dns.records]] (read-only here — edit via `spt config render`)");

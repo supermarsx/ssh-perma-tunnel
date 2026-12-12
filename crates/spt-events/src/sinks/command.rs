@@ -218,7 +218,7 @@ mod tests {
             .unwrap();
         let calls = r.calls();
         assert_eq!(calls.len(), 1);
-        assert!(calls[0].1.is_empty());
+        assert_eq!(calls[0].1.len(), 0);
     }
 
     #[tokio::test(flavor = "current_thread")]

@@ -17,7 +17,7 @@ posture wherever data crosses a process boundary.
 
 ## Development setup
 
-`spt` targets **Rust 1.85**, pinned by [`rust-toolchain.toml`](rust-toolchain.toml)
+`spt` targets **Rust 1.100.1**, pinned by [`rust-toolchain.toml`](rust-toolchain.toml)
 (and `rust-version` in the root `Cargo.toml`). `rustup` will install the
 right toolchain on first invocation; you do not need to manage it yourself.
 
@@ -26,23 +26,24 @@ The day-to-day commands are:
 ```sh
 cargo build --workspace --locked
 cargo test  --workspace --locked
-cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo fmt --all -- --check
 ```
 
-CI runs the same set (`fmt`, `clippy`, `test`, `build`) across a 5-target
-cross-build matrix. There is **no** `cargo-deny` gate in CI (the
-`deny.toml` was removed); dependency-advisory scanning runs out-of-band in
-a non-gating scheduled `cargo audit` workflow (`.github/workflows/audit.yml`),
-which opens/updates an issue on findings rather than blocking PRs.
+CI runs formatting, Clippy, tests and a five-target build matrix. The
+separate supply-chain workflow runs the required `cargo deny` gate and
+generates SBOMs. A weekly advisory-only `cargo audit` run tracks findings
+without blocking pull requests.
 
-### Do not run `cargo update`
+### Prefer targeted lockfile updates
 
 The lockfile is **intentionally pinned for MSRV reasons** — see
 [Why the lockfile is pinned](#why-the-lockfile-is-pinned) below.
 Dependabot opens upgrade PRs for review; humans then verify the result
-still builds on Rust 1.83 before merging. Running `cargo update`
-locally and committing the result will almost always fail CI.
+passes the locked checks on Rust 1.100.1 before merging. Use
+`cargo update -p <package>` for targeted upgrades, and regenerate each
+independent lockfile if its graph includes the affected dependency. Avoid
+updating unrelated lock entries.
 
 If you need to add a dependency, add it with the minimum version that
 satisfies your needs and let `cargo` resolve the rest against the
@@ -52,7 +53,7 @@ existing lockfile.
 
 Several transitive dependencies in the ecosystem regularly bump their
 own MSRV ahead of ours. Letting `cargo update` run unconstrained will
-silently pull in versions that require Rust 1.86+ — and that breakage
+pull in versions that require a newer compiler — and that breakage
 only shows up after the fact, often on a contributor's machine that
 happens to ship a newer toolchain. Pinning the lockfile keeps the
 "works on every supported toolchain" property checkable in one place.

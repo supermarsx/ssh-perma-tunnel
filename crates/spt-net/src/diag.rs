@@ -164,7 +164,7 @@ pub fn classify_io_error(err: &io::Error) -> NetworkErrorKind {
         io::ErrorKind::NotFound => NetworkErrorKind::Other,
         _ => {
             // stdlib leaves `ENETUNREACH` / `EHOSTUNREACH` in
-            // `ErrorKind::Uncategorized` on stable Rust 1.85, so reach
+            // `ErrorKind::Uncategorized` on stable Rust, so reach
             // through to `raw_os_error()` for the well-known errno values
             // on Unix. On Windows the values differ
             // (WSAENETUNREACH = 10051, WSAEHOSTUNREACH = 10065).

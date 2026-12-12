@@ -78,7 +78,7 @@ async fn null_mount_handle_round_trips_through_umount() {
     let handle = m.mount(opts).expect("mount");
     assert_eq!(handle.backend(), "null");
     m.umount(handle).expect("umount");
-    assert!(m.live.is_empty());
+    assert_eq!(m.live, [] as [std::path::PathBuf; 0]);
 }
 
 #[tokio::test]

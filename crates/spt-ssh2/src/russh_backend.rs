@@ -89,6 +89,10 @@ struct ClientHandler {
 impl client::Handler for ClientHandler {
     type Error = russh::Error;
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn check_server_key(
         &mut self,
         server_public_key: &russh::keys::PublicKeyOrCertificate,
@@ -126,6 +130,10 @@ impl client::Handler for ClientHandler {
         }
     }
 
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "Maintain the async contract: the operation runs only when polled"
+    )]
     async fn kex_done(
         &mut self,
         _shared_secret: Option<&[u8]>,
@@ -1026,8 +1034,7 @@ async fn connect_inner(params: ReconnectParams) -> Result<RusshSsh2Session> {
             negotiated,
             established_at: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
-                .map(|d| d.as_secs())
-                .unwrap_or(0),
+                .map_or(0, |d| d.as_secs()),
         };
         return Ok(RusshSsh2Session {
             handle: final_shared,
@@ -1132,8 +1139,7 @@ async fn connect_inner(params: ReconnectParams) -> Result<RusshSsh2Session> {
         negotiated,
         established_at: SystemTime::now()
             .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or(0),
+            .map_or(0, |d| d.as_secs()),
     };
 
     Ok(RusshSsh2Session {

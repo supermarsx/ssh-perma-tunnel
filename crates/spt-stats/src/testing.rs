@@ -51,8 +51,9 @@ pub fn populated_counter(window: Duration, ticks: &[(Duration, u64)]) -> Rolling
     let counter = RollingCounter::with_clock(window, 10, clock.clone());
     let mut last = Duration::ZERO;
     for (offset, value) in ticks {
-        assert!(*offset >= last, "tick offsets must be monotonic");
-        let delta = *offset - last;
+        let delta = offset
+            .checked_sub(last)
+            .expect("tick offsets must be monotonic");
         if !delta.is_zero() {
             clock.advance(delta);
         }

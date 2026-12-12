@@ -99,7 +99,7 @@ async fn read_file_to_handles_empty_file() {
     let mut sink: Vec<u8> = Vec::new();
     let copied = client.read_file_to("/empty.bin", &mut sink).await.unwrap();
     assert_eq!(copied, 0);
-    assert!(sink.is_empty());
+    assert_eq!(sink, [] as [u8; 0]);
 }
 
 #[tokio::test]
@@ -214,7 +214,7 @@ async fn tail_of_empty_file_returns_empty() {
     let (dir, _server, client) = setup().await;
     write_local(dir.path(), "empty.log", b"");
     let got = client.tail("/empty.log", 4096).await.unwrap();
-    assert!(got.is_empty());
+    assert_eq!(got, [] as [u8; 0]);
 }
 
 #[tokio::test]

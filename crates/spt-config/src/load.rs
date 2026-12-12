@@ -146,7 +146,7 @@ fn decrypt_sealed(bytes: &[u8], key: Option<&KeySource>) -> Result<spt_config_cr
             unseal(bytes, &KeySource::Passphrase(bytes_pp))
         }
         other => Err(Error::invalid_config(
-            spt_core::Diagnostic::what(format!("Sealed config uses an unsupported KDF `{other}`",))
+            spt_core::Diagnostic::what(format!("Sealed config uses an unsupported KDF `{other}`"))
                 .why("the interactive-passphrase path only handles `argon2id`-sealed envelopes")
                 .how_to_fix(
                     "Either re-seal with `spt config seal --kdf argon2id`, or call \
@@ -443,7 +443,7 @@ mod tests {
     fn parses_minimum() {
         let (c, w) = load_str(MIN, false).unwrap();
         assert_eq!(c.version, 1);
-        assert!(w.is_empty());
+        assert_eq!(w.len(), 0);
         assert_eq!(c.profiles.len(), 1);
     }
 
@@ -495,7 +495,7 @@ mod tests {
             strict = false
         "#;
         let (c, warnings) = load_str(raw, true).unwrap();
-        assert!(warnings.is_empty());
+        assert_eq!(warnings.len(), 0);
         let hop = &c.profiles[0].hops[0];
         assert_eq!(hop.auth.as_ref().unwrap().method, "public_key");
         assert_eq!(
@@ -841,7 +841,7 @@ mod tests {
         // for converted sites — this is the contract callers depend on.
         let err = load_str("not valid toml = = =", false).unwrap_err();
         let d = err.diagnostic().expect("converted site has Diagnostic");
-        assert!(!d.what.is_empty());
+        assert_ne!(d.what.len(), 0);
         assert!(d.how_to_fix.is_some());
     }
 }

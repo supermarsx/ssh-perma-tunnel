@@ -219,15 +219,15 @@ mod tests {
     fn dual_stack_has_v4_and_v6_on_eth0() {
         let v = fake_dual_stack();
         let eth = v.iter().find(|i| i.name == "eth0").unwrap();
-        assert!(!eth.ipv4.is_empty());
-        assert!(!eth.ipv6.is_empty());
+        assert_ne!(eth.ipv4.len(), 0);
+        assert_ne!(eth.ipv6.len(), 0);
     }
 
     #[test]
     fn v6_only_has_no_v4_on_eth0() {
         let v = fake_with_v6_only();
         let eth = v.iter().find(|i| i.name == "eth0").unwrap();
-        assert!(eth.ipv4.is_empty());
+        assert_eq!(eth.ipv4.len(), 0);
     }
 
     #[tokio::test(flavor = "current_thread")]

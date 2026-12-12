@@ -314,7 +314,7 @@ mod tests {
     fn accessors_expose_registry_and_standard() {
         let me = MetricsExporter::new().unwrap();
         let r = me.registry();
-        assert!(!r.gather().is_empty());
+        assert_ne!(r.gather(), [] as [prometheus::proto::MetricFamily; 0]);
         let _s = me.standard();
         let me2 = me.clone();
         let _r2 = me2.registry();

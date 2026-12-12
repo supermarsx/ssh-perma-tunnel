@@ -537,7 +537,7 @@ mod tests {
 
         let mut client = TestSnmpClient::new(agent.addr(), user).await;
         client.discover().await;
-        assert!(!client.engine_id().is_empty());
+        assert_ne!(client.engine_id(), []);
 
         let vb = client.get(oid, SecurityLevel::AuthPriv).await;
         assert_eq!(vb.value, Value::OctetString(b"hello".to_vec()));

@@ -25,20 +25,17 @@ sha256sums=('<SHA256_SRC_TAR>')
 
 prepare() {
     cd "ssh-perma-tunnel-${pkgver}"
-    export RUSTUP_TOOLCHAIN=stable
     cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
 }
 
 build() {
     cd "ssh-perma-tunnel-${pkgver}"
-    export RUSTUP_TOOLCHAIN=stable
     export CARGO_TARGET_DIR=target
     cargo build --frozen --release --bin spt
 }
 
 check() {
     cd "ssh-perma-tunnel-${pkgver}"
-    export RUSTUP_TOOLCHAIN=stable
     cargo test --frozen --release --bin spt -- --skip integration
 }
 

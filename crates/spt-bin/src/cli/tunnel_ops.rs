@@ -1522,7 +1522,7 @@ mod tests {
     fn truncate_clips_long_strings() {
         assert_eq!(truncate("hello", 10), "hello");
         let s = truncate("hello-world-extra", 8);
-        assert!(s.chars().count() == 8);
+        assert_eq!(s.chars().count(), 8);
         assert!(s.ends_with('…'));
     }
 

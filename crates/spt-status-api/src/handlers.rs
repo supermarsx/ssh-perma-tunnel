@@ -225,7 +225,7 @@ pub async fn version() -> Json<Value> {
     Json(json!({
         "version": env!("CARGO_PKG_VERSION"),
         "git_sha": option_env!("SPT_GIT_SHA").unwrap_or("unknown"),
-        "msrv": "1.83",
+        "msrv": env!("CARGO_PKG_RUST_VERSION"),
     }))
 }
 
@@ -361,7 +361,7 @@ mod tests {
     #[tokio::test]
     async fn version_returns_msrv() {
         let v = version().await;
-        assert_eq!(v.0["msrv"], "1.83");
+        assert_eq!(v.0["msrv"], env!("CARGO_PKG_RUST_VERSION"));
         assert!(v.0["version"].is_string());
     }
 }

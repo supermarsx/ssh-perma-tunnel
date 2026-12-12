@@ -20,20 +20,16 @@ use subtle::ConstantTimeEq;
 /// can spell them naturally (`algo = "sha1"`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum TotpAlgo {
     /// SHA-1 — the RFC 6238 default and the only algorithm Google Authenticator
     /// supports universally.
+    #[default]
     Sha1,
     /// SHA-256.
     Sha256,
     /// SHA-512.
     Sha512,
-}
-
-impl Default for TotpAlgo {
-    fn default() -> Self {
-        Self::Sha1
-    }
 }
 
 /// Generate a TOTP code per RFC 6238.

@@ -119,7 +119,7 @@ state_dir = "/var/lib/spt"
     let before = cfg.clone();
 
     let report = PolicyOverlay::apply(&mut cfg, &PolicyBundle::empty());
-    assert!(report.applied.is_empty());
-    assert!(report.locked.is_empty());
+    assert_eq!(report.applied, [] as [std::string::String; 0]);
+    assert_eq!(report.locked, [] as [std::string::String; 0]);
     assert_eq!(cfg, before);
 }

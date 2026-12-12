@@ -112,12 +112,7 @@ fn endpoint_fields(idx: usize, profile: &Profile) -> Vec<FieldDef> {
             label: "name",
             help: "Endpoint identifier (must be unique — checked on Review)",
             get: Box::new(move |p: &Profile| {
-                FieldValue::Text(
-                    p.endpoints
-                        .get(i)
-                        .map(|e| e.name.clone())
-                        .unwrap_or_default(),
-                )
+                FieldValue::Text(p.endpoints.get(i).map_or_default(|e| e.name.clone()))
             }),
             set: Box::new(move |p, v| {
                 if let FieldValue::Text(s) = v {
@@ -141,12 +136,7 @@ fn endpoint_fields(idx: usize, profile: &Profile) -> Vec<FieldDef> {
             label: "host",
             help: "Hostname or IP",
             get: Box::new(move |p: &Profile| {
-                FieldValue::Text(
-                    p.endpoints
-                        .get(i)
-                        .map(|e| e.host.clone())
-                        .unwrap_or_default(),
-                )
+                FieldValue::Text(p.endpoints.get(i).map_or_default(|e| e.host.clone()))
             }),
             set: Box::new(move |p, v| {
                 if let FieldValue::Text(s) = v {
@@ -171,12 +161,7 @@ fn endpoint_fields(idx: usize, profile: &Profile) -> Vec<FieldDef> {
             label: "port",
             help: "Port (1-65535)",
             get: Box::new(move |p: &Profile| {
-                FieldValue::Numeric(
-                    p.endpoints
-                        .get(i)
-                        .map(|e| e.port.to_string())
-                        .unwrap_or_default(),
-                )
+                FieldValue::Numeric(p.endpoints.get(i).map_or_default(|e| e.port.to_string()))
             }),
             set: Box::new(move |p, v| {
                 if let FieldValue::Numeric(s) = v {
@@ -329,11 +314,11 @@ impl Page for EndpointsPage {
                 Line::from(format!("port:     {}", e.port)),
                 Line::from(format!(
                     "priority: {}",
-                    e.priority.map(|n| n.to_string()).unwrap_or_default()
+                    e.priority.map_or_default(|n| n.to_string())
                 )),
                 Line::from(format!(
                     "weight:   {}",
-                    e.weight.map(|n| n.to_string()).unwrap_or_default()
+                    e.weight.map_or_default(|n| n.to_string())
                 )),
                 Line::from(format!("user:     {}", e.user.clone().unwrap_or_default())),
                 Line::from(format!("auth:     {}", auth_marker(e))),

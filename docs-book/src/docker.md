@@ -8,7 +8,7 @@ published to GitHub Container Registry; you can also build it locally.
 ## What the image contains
 
 The build uses a two-stage Dockerfile. The builder stage compiles the workspace
-with `--release --locked` against the committed `Cargo.lock` using `rust:1.89-bookworm`.
+with `--release --locked` against the committed `Cargo.lock` using `rust:1.100.1-bookworm`.
 The runtime stage is `debian:bookworm-slim` with:
 
 - `/usr/local/bin/spt` — the stripped `spt` binary, built with **default

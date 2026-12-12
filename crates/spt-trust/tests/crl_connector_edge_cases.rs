@@ -524,7 +524,7 @@ fn builder_system_roots_no_pin_builds() {
         .system_roots()
         .build()
         .expect("system-roots, no pin must build");
-    assert!(cfg.alpn_protocols.is_empty());
+    assert_eq!(cfg.alpn_protocols, [] as [std::vec::Vec<u8>; 0]);
 }
 
 #[test]
@@ -543,7 +543,7 @@ fn builder_with_pin_only_mode_requires_pin() {
         .pin_spki_sha256(build_pin(&[[7u8; 32]]))
         .build()
         .expect("self-signed + pin builds");
-    assert!(cfg.alpn_protocols.is_empty());
+    assert_eq!(cfg.alpn_protocols, [] as [std::vec::Vec<u8>; 0]);
 }
 
 #[test]
@@ -592,7 +592,7 @@ fn builder_from_config_parts_smoke() {
     // Empty pin + no self-signed + no explicit cap → strict system-roots.
     let cfg = PinnedTlsConnector::from_config_parts(&[], false, None)
         .expect("from_config_parts strict build");
-    assert!(cfg.alpn_protocols.is_empty());
+    assert_eq!(cfg.alpn_protocols, [] as [std::vec::Vec<u8>; 0]);
 
     // A bogus pin string must surface a config error rather than panic.
     let bad = PinnedTlsConnector::from_config_parts(&["not-base64-!!!".to_string()], true, None);

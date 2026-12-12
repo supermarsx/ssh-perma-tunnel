@@ -17,9 +17,8 @@
 #
 # MSRV note: this workflow does not `cargo update` — `cargo audit` reads the
 # committed Cargo.lock as-is, so the report reflects the deps we actually ship.
-# (The old "never cargo update" rule was an MSRV-1.85 artifact; MSRV is now 1.89
-# and targeted updates are sanctioned — but they belong in a PR with a green
-# build/clippy/test gate, not silently inside this advisory-only scan.)
+# Targeted dependency updates belong in a change validated by the pinned
+# build, Clippy, and test gates, not silently inside this advisory-only scan.
 # =============================================================================
 
 name: audit
@@ -48,6 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
 
       # Prebuilt binary via taiki-e/install-action — same pattern the package
       # job uses for cargo-deb/cargo-wix. Avoids a multi-minute source compile
