@@ -10,14 +10,13 @@
 #![allow(clippy::missing_panics_doc)]
 #![allow(clippy::too_many_lines)]
 
-use rand::rngs::OsRng;
 use ssh_key::{Algorithm, PrivateKey, PublicKey};
 
 use spt_trust::known_hosts::Marker;
 use spt_trust::{KnownHosts, KnownHostsResult};
 
 fn ed25519_pub() -> PublicKey {
-    PrivateKey::random(&mut OsRng, Algorithm::Ed25519)
+    PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519)
         .unwrap()
         .public_key()
         .clone()
@@ -27,7 +26,7 @@ fn rsa_pub() -> PublicKey {
     // RSA keygen is slow; use the smallest workable size (2048) and only
     // one per test.
     PrivateKey::random(
-        &mut OsRng,
+        &mut rand010::rng(),
         Algorithm::Rsa {
             hash: Some(ssh_key::HashAlg::Sha256),
         },

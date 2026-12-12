@@ -69,14 +69,14 @@ fn format_host_key(host: &str, port: u16) -> String {
 
 #[cfg(test)]
 mod tests {
-    use rand::rngs::OsRng;
+
     use ssh_key::{Algorithm, PrivateKey};
 
     use super::*;
 
     #[test]
     fn match_and_mismatch() {
-        let pk = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
+        let pk = PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519).unwrap();
         let key = pk.public_key().clone();
         let fp = key.fingerprint(HashAlg::Sha256).to_string();
 
@@ -85,7 +85,7 @@ mod tests {
 
         assert_eq!(p.verify("h.example", 22, &key), KnownHostsResult::Match);
 
-        let other = PrivateKey::random(&mut OsRng, Algorithm::Ed25519)
+        let other = PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519)
             .unwrap()
             .public_key()
             .clone();

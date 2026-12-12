@@ -57,7 +57,7 @@ impl KeyPair {
             } => Some(KeyAlgorithm::EcdsaP256),
             ssh_key::Algorithm::Rsa { .. } => match self.private.key_data() {
                 ssh_key::private::KeypairData::Rsa(rsa) => {
-                    let bits = rsa.public.n.as_bytes().len() * 8;
+                    let bits = rsa.key_size();
                     if bits >= 4090 {
                         Some(KeyAlgorithm::Rsa4096)
                     } else if bits >= 3060 {
@@ -78,11 +78,11 @@ mod tests {
     use super::*;
     use crate::algorithm::KeyAlgorithm;
     use crate::io::generate;
-    use rand::rngs::OsRng;
+
     use ssh_key::Algorithm;
 
     fn ed25519_pk() -> PrivateKey {
-        PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap()
+        PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519).unwrap()
     }
 
     #[test]
@@ -115,7 +115,7 @@ mod tests {
         // Set a comment via private_mut() — proves we got &mut and that the
         // mutation sticks.
         kp.private_mut().set_comment("changed");
-        assert_eq!(kp.private().comment(), "changed");
+        assert_eq!(kp.private().comment().as_bytes(), b"changed");
     }
 
     #[test]
@@ -135,7 +135,7 @@ mod tests {
     /// of [`KeyPair::algorithm`] (the `None` branch under `Rsa { .. }`).
     #[test]
     fn algorithm_rsa_below_3060_is_none() {
-        let rsa = ssh_key::private::RsaKeypair::random(&mut OsRng, 2048).unwrap();
+        let rsa = ssh_key::private::RsaKeypair::random(&mut rand010::rng(), 2048).unwrap();
         let kd = ssh_key::private::KeypairData::from(rsa);
         let priv_key = PrivateKey::new(kd, "rsa-2048-test").unwrap();
         let kp = KeyPair::from_private(priv_key);

@@ -161,7 +161,7 @@ pub fn seal(plaintext: &[u8], key: &KeySource) -> Result<Vec<u8>, Error> {
             // → wrap key, AES-GCM-wrap the body key under it.
             let mut recs: Vec<Recipient> = Vec::with_capacity(recipients.len());
             for pk in recipients {
-                let eph = EphemeralSecret::random_from_rng(&mut rng);
+                let eph = EphemeralSecret::random_from_rng(&mut rand010::rng());
                 let eph_pub = X25519PublicKey::from(&eph);
                 let shared = eph.diffie_hellman(pk);
                 let mut info = Vec::with_capacity(64 + 32 + 32);

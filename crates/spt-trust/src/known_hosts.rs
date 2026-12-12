@@ -454,11 +454,11 @@ fn keys_equal(a: &PublicKey, b: &PublicKey) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rand::rngs::OsRng;
+
     use ssh_key::{Algorithm, PrivateKey};
 
     fn one_key() -> PublicKey {
-        PrivateKey::random(&mut OsRng, Algorithm::Ed25519)
+        PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519)
             .unwrap()
             .public_key()
             .clone()

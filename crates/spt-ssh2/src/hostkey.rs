@@ -361,7 +361,7 @@ mod tests {
     use ssh_key::{Algorithm as SkAlgorithm, PrivateKey};
 
     fn fresh_pub() -> PublicKey {
-        let mut rng = ssh_key::rand_core::OsRng;
+        let mut rng = rand010::rng();
         PrivateKey::random(&mut rng, SkAlgorithm::Ed25519)
             .unwrap()
             .public_key()

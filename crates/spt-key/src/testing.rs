@@ -6,8 +6,8 @@
 
 use std::path::PathBuf;
 
-use rand_chacha::rand_core::SeedableRng;
-use rand_chacha::ChaCha20Rng;
+use rand_chacha010::rand_core::SeedableRng;
+use rand_chacha010::ChaCha20Rng;
 use ssh_key::PrivateKey;
 use tempfile::TempDir;
 
@@ -19,8 +19,8 @@ use crate::keypair::KeyPair;
 
 /// Generate a fully deterministic [`KeyPair`] from `(seed, alg)`.
 ///
-/// Backed by `ChaCha20Rng::seed_from_u64`. `ssh-key 0.6` consumes any
-/// `CryptoRng + RngCore` (`rand_core` 0.6), which `ChaCha20Rng` satisfies — no
+/// Backed by `ChaCha20Rng::seed_from_u64`. `ssh-key 0.7` consumes any
+/// `CryptoRng` (`rand_core` 0.10), which `ChaCha20Rng` satisfies — no
 /// OS-RNG fallback is required for any of [`KeyAlgorithm`]'s variants.
 ///
 /// ```

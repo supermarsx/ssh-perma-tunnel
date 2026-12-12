@@ -1023,7 +1023,7 @@ impl OpenSshTestServer {
         // Generate a host key with ssh-key (no external `ssh-keygen` needed).
         let host_key_path = dir_path.join("ssh_host_rsa_key");
         let host_key_pub_path = dir_path.join("ssh_host_rsa_key.pub");
-        let mut rng = ssh_key::rand_core::OsRng;
+        let mut rng = rand010::rng();
         let host_key =
             ssh_key::PrivateKey::random(&mut rng, ssh_key::Algorithm::Rsa { hash: None })
                 .map_err(|e| std::io::Error::other(format!("genkey: {e}")))?;

@@ -87,6 +87,38 @@ fn roundtrip_x25519_single_recipient() {
     assert_eq!(out.expose_secret().as_slice(), plaintext);
 }
 
+// Fixed envelope emitted by the pre-upgrade X25519/Ed25519 v2 build.
+// The public test keys deliberately protect only synthetic fixture data.
+#[test]
+fn old_x25519_signed_envelope_still_verifies_and_decrypts() {
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+    use secrecy::ExposeSecret;
+
+    let sealed = STANDARD
+        .decode(concat!(
+            "U1BURU5DMQoAAAFAW21ldGFdCnZlcnNpb24gPSAxCmFlYWQgPSAiYWVzLTI1Ni1nY20iCmtkZiA9",
+            "ICJ4MjU1MTkiCgpbW21ldGEucmVjaXBpZW50c11dCnB1YmtleV9iNjQgPSAiRTc1UDZ1cnlCTWY5",
+            "TTFqOG5BQnlHSUhSZENlQktDSit4blR6ZjMvcGUyMD0iCmVwaGVtZXJhbF9iNjQgPSAiamwvdUt0",
+            "ZkVDLzViUUlnVzM5NXc5SnRBN2JMRkxQZGtYcis3dVVCdnlnST0iCndyYXBfbm9uY2VfYjY0ID0g",
+            "IkZGVGZCaGhsRWRqV1BMNVMiCndyYXBwZWRfa2V5X2I2NCA9ICJlWHAyUmxSV1pWR2NDWkFUOVh4",
+            "blZwWHRnVjQ2VUVnYXlBZy94UFN1d1BiWFY1bmR4RGt2R284M2lKb0lKZmxuIgoAAAB6W2JvZHld",
+            "Cm5vbmNlX2I2NCA9ICJRSlh6ODZhTHVLYjJFcXFlIgpjaXBoZXJ0ZXh0X2I2NCA9ICJrNnYxa2U4",
+            "OHdnY0pwNHJ2STRuZ3pxakx3NHNYczdQc3QyS1U5Q1ROV21aRjhxdHNlQktrc0phTHFNNVRPMGM9",
+            "IgoAAACtW3NpZ25hdHVyZV0KcHVia2V5X2I2NCA9ICJacjUrTXl4NlJUTXl2WjBLZjMyd1ZmWEY3",
+            "eG9HcmFadG1MT2Z0b0VNUnpvPSIKc2lnX2I2NCA9ICI3SG5qKzkzbFFVU1orY0tvRmQreTZoUzFs",
+            "UEtvSlJWQUptTW9NMGZGZ2NCOEhXcTJrOFZ1ODdHNGNSamJGS09JRk9wT2E0MUFOZkh0WVRjR0Fw",
+            "VmNBdz09Igo=",
+        ))
+        .unwrap();
+    let signer = SigningKey::from_bytes(&[11; 32]);
+    verify(&sealed, &[signer.verifying_key()]).unwrap();
+    let clear = unseal(&sealed, &KeySource::X25519Secrets(vec![[7; 32]])).unwrap();
+    assert_eq!(
+        clear.expose_secret().as_slice(),
+        b"[server]\nhost = \"example.test\"\n"
+    );
+}
+
 // ---------------------------------------------------------------------------
 // 4. Round-trip: x25519 multi-recipient (any holder can unseal).
 // ---------------------------------------------------------------------------

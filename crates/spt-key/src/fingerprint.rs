@@ -15,14 +15,14 @@ pub fn fingerprint_sha256(key: &PublicKey) -> String {
 
 #[cfg(test)]
 mod tests {
-    use rand::rngs::OsRng;
+
     use ssh_key::{Algorithm, PrivateKey};
 
     use super::*;
 
     #[test]
     fn format_is_sha256_colon_b64nopad() {
-        let pk = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
+        let pk = PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519).unwrap();
         let fp = fingerprint_sha256(pk.public_key());
         assert!(fp.starts_with("SHA256:"));
         // Base64 NoPad — no '=' tail.
@@ -33,8 +33,8 @@ mod tests {
 
     #[test]
     fn different_keys_have_different_fingerprints() {
-        let a = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
-        let b = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
+        let a = PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519).unwrap();
+        let b = PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519).unwrap();
         assert_ne!(
             fingerprint_sha256(a.public_key()),
             fingerprint_sha256(b.public_key())

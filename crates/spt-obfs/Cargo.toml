@@ -48,7 +48,7 @@ hmac = { workspace = true }
 sha2 = { workspace = true }
 blake3 = "1"
 hkdf = "0.12"
-x25519-dalek = { version = "2", features = ["static_secrets"] }
+x25519-dalek = { version = "3", features = ["static_secrets"] }
 rand = { workspace = true }
 subtle = { workspace = true }
 zeroize = { workspace = true }

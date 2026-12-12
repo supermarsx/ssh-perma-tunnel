@@ -251,11 +251,12 @@ russh = "0.65.4"
 # (RUSTSEC-2026-0154/-0153). Its sole consumers — `spt-key`,
 # `spt-ftp-translator` test matrices and `tests/stress` — were migrated to
 # `russh::keys::ssh_key` (ssh-key 0.7-rc, bundled with russh 0.61) / the
-# workspace `ssh-key 0.6`, dropping russh 0.46 + russh-cryptovec 0.7.3 from
+# workspace `ssh-key`, dropping russh 0.46 + russh-cryptovec 0.7.3 from
 # the lock entirely.
 # t9-Bump: was `=2.1.2`. t-msrv-russh: 2.3.0 is API-compatible with russh 0.61.
 russh-sftp = "2.3"
-ssh-key = { version = "0.6", default-features = false, features = ["std", "alloc", "ed25519", "p256", "rsa", "encryption", "rand_core", "ecdsa", "getrandom"] }
+# Match the exact prerelease Russh uses to keep one SSH key backend.
+ssh-key = { version = "=0.7.0-rc.12", default-features = false, features = ["std", "alloc", "ed25519", "p256", "rsa", "encryption", "rand_core", "ecdsa", "getrandom"] }
 quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 rustls-native-certs = "0.8"

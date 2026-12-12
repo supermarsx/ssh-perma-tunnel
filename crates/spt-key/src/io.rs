@@ -5,7 +5,7 @@ use std::path::Path;
 
 #[cfg(not(unix))]
 use atomicwrites::{AtomicFile, OverwriteBehavior};
-use rand::rngs::OsRng;
+
 use ssh_key::{LineEnding, PrivateKey};
 
 use spt_core::{Error, Result};
@@ -21,11 +21,12 @@ pub fn generate(alg: KeyAlgorithm) -> Result<KeyPair> {
     let private = match alg {
         KeyAlgorithm::Rsa3072 | KeyAlgorithm::Rsa4096 => {
             let bits = alg.rsa_bits().unwrap_or(4096);
-            let rsa = ssh_key::private::RsaKeypair::random(&mut OsRng, bits).map_err(map_err)?;
+            let rsa =
+                ssh_key::private::RsaKeypair::random(&mut rand010::rng(), bits).map_err(map_err)?;
             let kd = ssh_key::private::KeypairData::from(rsa);
             PrivateKey::new(kd, "spt").map_err(map_err)?
         }
-        _ => PrivateKey::random(&mut OsRng, alg.to_ssh_key()).map_err(map_err)?,
+        _ => PrivateKey::random(&mut rand010::rng(), alg.to_ssh_key()).map_err(map_err)?,
     };
     Ok(KeyPair::from_private(private))
 }
@@ -40,7 +41,7 @@ pub fn save_encrypted(kp: &KeyPair, path: &Path, passphrase: Option<&str>) -> Re
         Some(pw) if !pw.is_empty() => {
             let encrypted = kp
                 .private()
-                .encrypt(&mut OsRng, pw.as_bytes())
+                .encrypt(&mut rand010::rng(), pw.as_bytes())
                 .map_err(map_err)?;
             encrypted.to_openssh(LineEnding::LF).map_err(map_err)?
         }

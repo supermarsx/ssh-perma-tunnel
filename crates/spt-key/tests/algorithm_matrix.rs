@@ -2,30 +2,13 @@
 //!
 //! For every algorithm in the spec's accepted set we exercise:
 //!
-//! 1. **Keygen** — `ssh-key 0.6` `PrivateKey::random(...)` (or
-//!    `spt_key::generate` for the subset our [`KeyAlgorithm`] enum can express).
-//! 2. **Sign + verify** — `ssh-key`'s `Signer<Signature>` / `Verifier<Signature>`
-//!    impls for ed25519 and ECDSA; **`ssh-key 0.7-rc`** (via
-//!    `russh::keys::ssh_key`) for RSA, because the workspace `ssh-key 0.6.7`
-//!    ships an upstream bug in `private/rsa.rs:192-204` that reconstructs
-//!    `rsa::RsaPrivateKey` with `p` repeated twice instead of `(p, q)`,
-//!    breaking every RSA signing path that flows through
-//!    `Signer<Signature> for RsaKeypair`. RSA *verification* works because
-//!    `RsaPublicKey` uses `(n, e)` only — so we sign with 0.7-rc and verify
-//!    with both 0.7-rc and the workspace 0.6. (This replaces the old
-//!    `russh-keys 0.46` dependency, removed to clear RUSTSEC-2026-0154/-0153.)
-//! 3. **Cross-library round-trip** — bridge the OpenSSH wire-format public key
-//!    plus raw signature bytes between the workspace `ssh-key 0.6` and russh's
-//!    bundled `ssh-key 0.7-rc`. Both libraries verify the other's signature for
-//!    the algorithms we ship.
-//! 4. **OpenSSH PEM round-trip** — serialize + parse + assert byte-exact PEM
-//!    equality on a second serialize (unencrypted path; encrypted KDF uses a
-//!    fresh salt every time so we cannot byte-compare ciphertext).
-//! 5. **OpenSSH user-certificate signing** — pass each subject through
-//!    `spt_key::sign_cert` / `verify_cert` with a single fixed **Ed25519 CA**
-//!    (RSA-CA signing is blocked by the same ssh-key 0.6.7 bug above). The
-//!    resulting certificate is byte-round-tripped to confirm principals +
-//!    serial survive.
+//! 1. Generate, sign, and verify Ed25519, ECDSA (P-256/P-384/P-521),
+//!    and RSA keys with the allowed SHA-2 algorithms.
+//! 2. Parse public keys and signatures on both sides of the SPT/Russh
+//!    boundary using the SSH binary encoding. Both now share one ssh-key
+//!    release; this exercises wire boundaries, not independent crypto backends.
+//! 3. Round-trip unencrypted OpenSSH PEM and signed user certificates
+//!    without byte drift.
 //!
 //! Plus the policy gates: legacy `ssh-rsa` (SHA-1) auth MUST be rejected by
 //! default and accepted only with the explicit escape hatch.
@@ -43,20 +26,13 @@
 
 use std::sync::OnceLock;
 
-use rand::rngs::OsRng;
 use signature::{Signer, Verifier};
 use spt_key::{generate, load, save_encrypted, sign_cert, verify_cert, CertOptions, KeyAlgorithm};
 use ssh_key::public::KeyData;
 use ssh_key::{Algorithm, EcdsaCurve, HashAlg, PrivateKey};
 use tempfile::tempdir;
 
-// The "other" SSH key library: upstream russh 0.61's bundled `ssh-key 0.7-rc`,
-// re-exported as `russh::keys::ssh_key`. Distinct from the workspace
-// `ssh-key 0.6` imported above; the two coexist and we cross-verify wire bytes
-// between them. Its RSA signing path is correct (the 0.6.7 `(p, p)` bug is
-// fixed in 0.7-rc), so all RSA signing flows through it.
-use russh::keys::signature::Signer as RkSigner;
-use russh::keys::signature::Verifier as RkVerifier;
+// Use the Russh re-export where the test crosses the transport boundary.
 use russh::keys::ssh_key as rk;
 use russh::keys::ssh_key::Signature as RkSignature;
 
@@ -68,7 +44,8 @@ use russh::keys::ssh_key::Signature as RkSignature;
 fn shared_ssh_key_rsa() -> &'static PrivateKey {
     static RSA: OnceLock<PrivateKey> = OnceLock::new();
     RSA.get_or_init(|| {
-        let rsa = ssh_key::private::RsaKeypair::random(&mut OsRng, 3072).expect("rsa-3072 keygen");
+        let rsa = ssh_key::private::RsaKeypair::random(&mut rand010::rng(), 3072)
+            .expect("rsa-3072 keygen");
         let kd = ssh_key::private::KeypairData::from(rsa);
         PrivateKey::new(kd, "spt-rsa-test").expect("wrap rsa keypair")
     })
@@ -95,12 +72,12 @@ fn rk_rsa_sign(msg: &[u8], hash: rk::HashAlg) -> RkSignature {
     let rk::private::KeypairData::Rsa(kp) = priv_key.key_data() else {
         panic!("shared rk key is not RSA");
     };
-    RkSigner::try_sign(&(kp, Some(hash)), msg).expect("rk rsa sign")
+    Signer::try_sign(&(kp, Some(hash)), msg).expect("rk rsa sign")
 }
 
 /// Generate a non-RSA private key for the given ssh-key `Algorithm`.
 fn fresh_non_rsa(alg: &Algorithm) -> PrivateKey {
-    PrivateKey::random(&mut OsRng, alg.clone()).expect("keygen")
+    PrivateKey::random(&mut rand010::rng(), alg.clone()).expect("keygen")
 }
 
 /// The non-RSA algorithm set used by tests that route signing through
@@ -136,11 +113,10 @@ fn signing_safe_algorithms() -> Vec<(&'static str, Algorithm)> {
 
 #[test]
 fn modern_algorithms_sign_verify_pem_roundtrip_cert() {
-    // Fixed Ed25519 CA used to sign every subject certificate. (RSA CA
-    // signing path is blocked by ssh-key 0.6.7 RsaKeypair → RsaPrivateKey
-    // bug; the Ed25519 CA covers every subject algorithm cleanly.)
-    let ca =
-        spt_key::KeyPair::from_private(PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap());
+    // A single Ed25519 CA signs every subject. RSA CA signing has its own test.
+    let ca = spt_key::KeyPair::from_private(
+        PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519).unwrap(),
+    );
 
     for (label, alg) in signing_safe_algorithms() {
         let priv_key = fresh_non_rsa(&alg);
@@ -214,13 +190,10 @@ fn modern_algorithms_sign_verify_pem_roundtrip_cert() {
 }
 
 // ---------------------------------------------------------------------------
-// 2. RSA via ssh-key 0.7-rc (russh::keys): sha2-256 and sha2-512 signing
-//    paths, then verify with the workspace ssh-key 0.6 `Verifier<Signature>`
-//    for the cross-library round-trip.
+// 2. RSA SHA2-256/512 signing and verification across the SSH wire boundary.
 // ---------------------------------------------------------------------------
 
-/// Bridge an ssh-key 0.7-rc public key into the workspace `ssh-key 0.6`
-/// `KeyData` via the SSH binary wire format the two versions share.
+/// Decode the Russh public key's SSH binary encoding as SPT key data.
 fn rk_pub_to_ssh_key_data(pubkey: &rk::PublicKey) -> KeyData {
     let wire = pubkey.to_bytes().expect("rk public to_bytes");
     let mut reader: &[u8] = &wire;
@@ -238,7 +211,7 @@ fn rk_signs_rsa_sha2_256_ssh_key_verifies() {
         }
     );
 
-    // Wrap into a workspace ssh-key 0.6 Signature with the matching algorithm
+    // Decode as an SPT signature with the matching algorithm
     // and verify against the bridged public key.
     let sk_sig = ssh_key::Signature::new(
         Algorithm::Rsa {
@@ -295,15 +268,14 @@ fn ssh_rsa_sha1_accepted_with_escape_hatch() {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Cross-library matrix in both directions for ed25519 and ECDSA.
+// 4. SSH wire matrix in both directions for ed25519 and ECDSA.
 // ---------------------------------------------------------------------------
 
 #[test]
-fn cross_lib_rk_signs_ssh_key_verifies_ed25519() {
-    // Sign with ssh-key 0.7-rc (via russh), verify with workspace ssh-key 0.6.
+fn ssh_wire_rk_signs_ssh_key_verifies_ed25519() {
     let rk_priv = rk::PrivateKey::random(&mut rand010::rng(), rk::Algorithm::Ed25519).unwrap();
     let msg = b"cross-lib ed25519";
-    let rk_sig: RkSignature = RkSigner::try_sign(&rk_priv, msg).expect("rk try_sign");
+    let rk_sig: RkSignature = Signer::try_sign(&rk_priv, msg).expect("rk try_sign");
     assert_eq!(rk_sig.algorithm(), rk::Algorithm::Ed25519);
 
     let sk_pub_data = rk_pub_to_ssh_key_data(rk_priv.public_key());
@@ -312,16 +284,15 @@ fn cross_lib_rk_signs_ssh_key_verifies_ed25519() {
     Verifier::verify(&sk_pub_data, msg, &sk_sig).expect("ssh-key verify");
 }
 
-/// Bridge a workspace ssh-key 0.6 public key into an ssh-key 0.7-rc
-/// `PublicKey` via the shared SSH binary wire format.
+/// Parse an SPT public key through the Russh API's binary format.
 fn ssh_key_pub_to_rk(pubkey: &ssh_key::PublicKey) -> rk::PublicKey {
     let wire = pubkey.to_bytes().expect("public to_bytes");
     rk::PublicKey::from_bytes(&wire).expect("rk PublicKey::from_bytes")
 }
 
 #[test]
-fn cross_lib_ssh_key_signs_rk_verifies_ed25519() {
-    let sk_priv = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
+fn ssh_wire_ssh_key_signs_rk_verifies_ed25519() {
+    let sk_priv = PrivateKey::random(&mut rand010::rng(), Algorithm::Ed25519).unwrap();
     let msg = b"cross-lib reverse";
     let sk_sig: ssh_key::Signature = sk_priv.try_sign(msg).expect("raw try_sign");
     assert_eq!(sk_sig.algorithm(), Algorithm::Ed25519);
@@ -329,13 +300,13 @@ fn cross_lib_ssh_key_signs_rk_verifies_ed25519() {
     let rk_pub = ssh_key_pub_to_rk(sk_priv.public_key());
     let rk_sig =
         RkSignature::new(rk::Algorithm::Ed25519, sk_sig.as_bytes().to_vec()).expect("rk sig wrap");
-    RkVerifier::verify(rk_pub.key_data(), msg, &rk_sig).expect("rk verify failed");
+    Verifier::verify(rk_pub.key_data(), msg, &rk_sig).expect("rk verify failed");
 }
 
 #[test]
-fn cross_lib_ecdsa_p256_ssh_key_signs_rk_verifies() {
+fn ssh_wire_ecdsa_p256_ssh_key_signs_rk_verifies() {
     let sk_priv = PrivateKey::random(
-        &mut OsRng,
+        &mut rand010::rng(),
         Algorithm::Ecdsa {
             curve: EcdsaCurve::NistP256,
         },
@@ -352,7 +323,7 @@ fn cross_lib_ecdsa_p256_ssh_key_signs_rk_verifies() {
         sk_sig.as_bytes().to_vec(),
     )
     .expect("rk sig wrap");
-    RkVerifier::verify(rk_pub.key_data(), msg, &rk_sig).expect("rk ECDSA verify failed");
+    Verifier::verify(rk_pub.key_data(), msg, &rk_sig).expect("rk ECDSA verify failed");
 }
 
 // ---------------------------------------------------------------------------

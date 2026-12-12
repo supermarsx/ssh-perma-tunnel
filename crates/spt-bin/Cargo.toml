@@ -216,7 +216,7 @@ spt-auth-sspi = { workspace = true }
 # t5-e6 sealed-config tests need to derive X25519 public keys from a raw
 # scalar. Pinned to a version already present in Cargo.lock via spt-config-crypt
 # so this addition does NOT trigger `cargo update`.
-x25519-dalek = { version = "2", default-features = false, features = ["static_secrets", "zeroize"] }
+x25519-dalek = { version = "3", default-features = false, features = ["static_secrets", "zeroize"] }
 
 [features]
 default = []
