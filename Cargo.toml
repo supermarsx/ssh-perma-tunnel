@@ -69,6 +69,7 @@ exclude = [
     # it here keeps the outer resolver from absorbing its members. The patch
     # entries below route the registry names to the vendored paths.
     "vendor/libgssapi-fork",
+    "vendor/async-dnssd",
     # Standalone icon-rasterisation tool (resvg + ico + icns). Run via
     # `cargo run --manifest-path tools/icon-build/Cargo.toml`. Kept outside
     # the main workspace so its image-codec dependency tree doesn't bloat
@@ -81,6 +82,8 @@ exclude = [
 # bounds on `auth::Signer`/`Signer::Future` itself, so no patch is needed.
 # Only the libgssapi fork patch remains below.
 [patch.crates-io]
+# Replace pin-utils in the Apple-target DNS-SD dependency; see vendor/async-dnssd/SPT-PATCH.md.
+async-dnssd = { path = "vendor/async-dnssd" }
 # t7-P3: route the registry `libgssapi` and `libgssapi-sys` names to the
 # vendored fork under `vendor/libgssapi-fork/`. The fork is identical to
 # upstream 0.9.1 / 0.3.3 except for additive `gss_get_mic` / `gss_verify_mic`
