@@ -133,7 +133,7 @@ impl Default for TempStateDir {
 /// use spt_state::testing::FakeClock;
 /// use spt_core::timestamp::UtcTimestamp;
 /// let c = FakeClock::new(UtcTimestamp::from_utc(2026, 5, 5, 12, 0, 0).unwrap());
-/// assert_eq!(c.now().date_naive().to_string(), "2026-05-05");
+/// assert_eq!(c.now().civil().date().to_string(), "2026-05-05");
 /// ```
 #[derive(Debug, Clone)]
 pub struct FakeClock {
