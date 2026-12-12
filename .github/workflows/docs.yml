@@ -66,7 +66,7 @@ jobs:
           ref: main
           persist-credentials: false
           sparse-checkout: packaging/feed
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
       - name: Collect stable package assets by GitHub digest
