@@ -303,6 +303,9 @@ impl Handler for MockHandler {
             .write_all(&data)
             .await
             .map_err(|_| StatusCode::Failure)?;
+        // Tokio can finish write_all before the blocking file write completes.
+        // Ack only after the bytes are visible to readers of the backing file.
+        entry.file.flush().await.map_err(|_| StatusCode::Failure)?;
         Ok(Status {
             id,
             status_code: StatusCode::Ok,

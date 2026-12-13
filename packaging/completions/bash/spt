@@ -2445,7 +2445,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__about__subcmd__export)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2687,7 +2687,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__about__subcmd__show)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2913,7 +2913,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__auth__subcmd__test)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -3509,7 +3509,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__benchmark__subcmd__report__subcmd__export)
-            opts="-q -v -h -V --format --out --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <RUN-ID>"
+            opts="-q -v -h -V --format --out --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -4105,7 +4105,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__config__subcmd__crypt__subcmd__rotate)
-            opts="-q -v -h -V --new-passphrase-from --new-recipient --old-psk-from --new-psk-from --vault-path --vault-passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <SEALED>"
+            opts="-q -v -h -V --new-passphrase-from --new-recipient --old-psk-from --new-psk-from --vault-path --vault-passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -4179,7 +4179,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__config__subcmd__decrypt)
-            opts="-q -v -h -V --out --passphrase-from --recipient-key --psk-from --vault-path --vault-passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <IN>"
+            opts="-q -v -h -V --out --passphrase-from --recipient-key --psk-from --vault-path --vault-passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -4361,7 +4361,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__config__subcmd__edit)
-            opts="-q -v -h -V --passphrase-from --vault-path --vault-passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <SEALED>"
+            opts="-q -v -h -V --passphrase-from --vault-path --vault-passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -4423,7 +4423,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__config__subcmd__encrypt)
-            opts="-q -v -h -V --out --passphrase-from --recipient --psk-from --use-vault-master --vault-path --vault-passphrase-from --force --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <IN>"
+            opts="-q -v -h -V --out --passphrase-from --recipient --psk-from --use-vault-master --vault-path --vault-passphrase-from --force --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -5339,7 +5339,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__diagnose__subcmd__auth)
-            opts="-q -v -h -V --probe --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version [PROFILE]"
+            opts="-q -v -h -V --probe --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -6117,7 +6117,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__diagnose__subcmd__trust)
-            opts="-q -v -h -V --probe --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version [PROFILE]"
+            opts="-q -v -h -V --probe --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -6691,7 +6691,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__dns__subcmd__query)
-            opts="-q -v -h -V --type --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --type --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -6795,7 +6795,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__dns__subcmd__record__subcmd__add)
-            opts="-q -v -h -V --addr --ttl --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --addr --ttl --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -6909,7 +6909,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__dns__subcmd__record__subcmd__remove)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -7151,7 +7151,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__dns__subcmd__upstream__subcmd__set)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <ADDR:PORT>..."
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -7627,7 +7627,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__event__subcmd__sink__subcmd__test)
-            opts="-q -v -h -V --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <SINK-NAME>"
+            opts="-q -v -h -V --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -7677,7 +7677,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__event__subcmd__test)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <BINDING-NAME>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -8707,7 +8707,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__firewall__subcmd__policy__subcmd__set)
-            opts="-q -v -h -V --scope --enforced --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <SECTION.NAME> <VALUE>"
+            opts="-q -v -h -V --scope --enforced --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -8811,7 +8811,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__firewall__subcmd__policy__subcmd__unset)
-            opts="-q -v -h -V --scope --clear-enforced --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <SECTION.NAME>"
+            opts="-q -v -h -V --scope --clear-enforced --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -9317,7 +9317,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__forward__subcmd__explain)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE/FORWARD>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -9585,7 +9585,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__forward__subcmd__remove)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE/FORWARD>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -9635,7 +9635,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__forward__subcmd__show)
-            opts="-q -v -h -V --friendly --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE/FORWARD>"
+            opts="-q -v -h -V --friendly --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -9685,7 +9685,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__forward__subcmd__test)
-            opts="-q -v -h -V --connect --dns-name --timeout --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE/FORWARD>"
+            opts="-q -v -h -V --connect --dns-name --timeout --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -9743,7 +9743,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__forward__subcmd__throttle)
-            opts="-q -v -h -V --in --out --connections --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE/FORWARD>"
+            opts="-q -v -h -V --in --out --connections --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -13299,7 +13299,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__key__subcmd__change__subcmd__passphrase)
-            opts="-q -v -h -V --new-passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --new-passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -13545,7 +13545,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__key__subcmd__inspect)
-            opts="-q -v -h -V --fingerprint --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --fingerprint --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -13661,7 +13661,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__key__subcmd__public)
-            opts="-q -v -h -V --out --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --out --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -13797,7 +13797,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__key__subcmd__verify__subcmd__cert)
-            opts="-q -v -h -V --trusted-cas --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --trusted-cas --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -14915,7 +14915,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__mcp__subcmd__policy__subcmd__set)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <KEY=VALUE>..."
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -15635,7 +15635,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__profile__subcmd__add)
-            opts="-q -v -h -V --protocol --host --user --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --protocol --host --user --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -15763,7 +15763,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__profile__subcmd__disable)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -15813,7 +15813,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__profile__subcmd__enable)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -16067,7 +16067,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__profile__subcmd__remove)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -16117,7 +16117,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__profile__subcmd__set)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME> <KEY=VALUE>..."
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -16167,7 +16167,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__profile__subcmd__show)
-            opts="-q -v -h -V --redacted --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --redacted --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -16217,7 +16217,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__profile__subcmd__test)
-            opts="-J -q -v -h -V --connect-only --bind-only --auth-only --trust-only --dns-only --jump --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-J -q -v -h -V --connect-only --bind-only --auth-only --trust-only --dns-only --jump --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -16375,7 +16375,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__secret__subcmd__get)
-            opts="-q -v -h -V --reveal --vault-path --passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --reveal --vault-path --passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -16635,7 +16635,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__secret__subcmd__remove)
-            opts="-q -v -h -V --new-value-from --vault-path --passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --new-value-from --vault-path --passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -16697,7 +16697,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__secret__subcmd__rotate)
-            opts="-q -v -h -V --new-value-from --vault-path --passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --new-value-from --vault-path --passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -16759,7 +16759,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__secret__subcmd__set)
-            opts="-q -v -h -V --prompt --from-env --from-file --vault-path --passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <NAME>"
+            opts="-q -v -h -V --prompt --from-env --from-file --vault-path --passphrase-from --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -17779,7 +17779,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__session__subcmd__close)
-            opts="-q -v -h -V --grace --reason --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <SESSION-ID>"
+            opts="-q -v -h -V --grace --reason --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -17837,7 +17837,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__session__subcmd__drain)
-            opts="-q -v -h -V --forward --grace --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE>"
+            opts="-q -v -h -V --forward --grace --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -18043,7 +18043,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__session__subcmd__show)
-            opts="-q -v -h -V --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <SESSION-ID>"
+            opts="-q -v -h -V --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -18201,7 +18201,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__cat)
-            opts="-q -v -h -V --profile --size-cap --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --size-cap --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -18255,7 +18255,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__chmod)
-            opts="-q -v -h -V --profile --mode --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --mode --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -18625,7 +18625,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__drive__subcmd__remove)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE/MOUNT>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -18675,7 +18675,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__get)
-            opts="-q -v -h -V --profile --out --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <REMOTE>"
+            opts="-q -v -h -V --profile --out --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -18729,7 +18729,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__get__subcmd__recursive)
-            opts="-q -v -h -V --profile --resume --bps --checksum --follow-symlinks --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <SOURCE> <DESTINATION>"
+            opts="-q -v -h -V --profile --resume --bps --checksum --follow-symlinks --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -19235,7 +19235,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__list)
-            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -19285,7 +19285,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__mkdir)
-            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -19679,7 +19679,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__mount__subcmd__remove)
-            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE/MOUNT>"
+            opts="-q -v -h -V --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -19791,7 +19791,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__mount__subcmd__stop)
-            opts="-q -v -h -V --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -19841,7 +19841,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__put)
-            opts="-q -v -h -V --profile --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <LOCAL> <REMOTE>"
+            opts="-q -v -h -V --profile --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -19891,7 +19891,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__put__subcmd__recursive)
-            opts="-q -v -h -V --profile --resume --bps --checksum --follow-symlinks --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <SOURCE> <DESTINATION>"
+            opts="-q -v -h -V --profile --resume --bps --checksum --follow-symlinks --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -19949,7 +19949,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__readlink)
-            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -19999,7 +19999,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__realpath)
-            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -20049,7 +20049,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__rename)
-            opts="-q -v -h -V --profile --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <OLD_PATH> <NEW_PATH>"
+            opts="-q -v -h -V --profile --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -20099,7 +20099,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__rm)
-            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -20149,7 +20149,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__rmdir)
-            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -20199,7 +20199,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__stat)
-            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -20249,7 +20249,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__symlink)
-            opts="-q -v -h -V --profile --target --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <LINKPATH>"
+            opts="-q -v -h -V --profile --target --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -20303,7 +20303,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__tail)
-            opts="-q -v -h -V --profile --bytes --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --profile --bytes --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -20407,7 +20407,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__sftp__subcmd__umount)
-            opts="-q -v -h -V --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version <PATH>"
+            opts="-q -v -h -V --json --config --config-dir --config-url --config-fingerprint --state-dir --portable --profile --output --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -21525,7 +21525,7 @@ _spt() {
             return 0
             ;;
         spt__subcmd__tunnel__subcmd__failover)
-            opts="-q -v -h -V --endpoint --reason --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version <PROFILE>"
+            opts="-q -v -h -V --endpoint --reason --config --config-dir --config-url --config-fingerprint --state-dir --portable --output --json --log-level --color --quiet --verbose --no-color --dry-run --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
