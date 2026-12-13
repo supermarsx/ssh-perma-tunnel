@@ -29,7 +29,6 @@ with the host service manager.
 - [Command map](#command-map)
 - [Operations and security](#operations-and-security)
 - [Documentation](#documentation)
-- [Development](#development)
 - [License](#license)
 
 ## What spt is for
@@ -72,18 +71,7 @@ Package-specific verification and install notes live in
 
 ### From source
 
-Requires Rust 1.100.1 or newer, pinned by [rust-toolchain.toml](rust-toolchain.toml).
-
-```sh
-cargo build --release -p spt-bin
-sudo install -m 0755 target/release/spt /usr/local/bin/spt
-```
-
-On Windows, use the generated binary at:
-
-```powershell
-.\target\release\spt.exe --help
-```
+See [Building from source](https://supermarsx.github.io/ssh-perma-tunnel/installation.html#building-from-source) in the installation guide.
 
 ## 60-second quick start
 
@@ -225,39 +213,9 @@ Deeper topics:
 - [Updater](docs/updater.md)
 - [Versioning](docs/versioning.md)
 
+Contributing? See the [Development Guide](https://supermarsx.github.io/ssh-perma-tunnel/development.html) for builds, tests, and docs maintenance.
+
 The full product specification lives at [spec.md](spec.md).
-
-## Development
-
-Common local checks:
-
-```sh
-cargo fmt --all -- --check
-cargo check --workspace --locked
-cargo clippy --workspace --all-targets --locked -- -D warnings
-```
-
-Refresh the README screenshot from the live CLI help:
-
-```sh
-python scripts/docs/render-readme-screenshot.py
-python scripts/docs/render-readme-screenshot.py --check
-```
-
-Clean generated Rust build output from every nested workspace:
-
-```powershell
-.\scripts\clean-targets.ps1 -DryRun
-.\scripts\clean-targets.ps1
-```
-
-```sh
-bash scripts/clean-targets.sh --dry-run
-bash scripts/clean-targets.sh
-```
-
-The screenshot renderer uses `CARGO_TARGET_DIR` under the system temp directory
-by default, so refreshing docs does not recreate a project-local `target/`.
 
 ## License
 

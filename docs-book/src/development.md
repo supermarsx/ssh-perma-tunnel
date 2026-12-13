@@ -266,17 +266,41 @@ assert!(events.iter().any(|e| e.target.starts_with("spt_")));
 
 ### Local pre-push gate
 
-Run these three before every push — they are the same gates CI applies (and
-`fmt` runs first in CI, skipping everything downstream on failure):
+Run these checks before pushing. Use [`Makefile` targets](https://github.com/supermarsx/ssh-perma-tunnel/blob/main/Makefile) if you prefer a wrapper for Cargo.
 
 ```bash
 cargo fmt --all --check
+cargo check --workspace --locked
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-cargo test
+cargo test --workspace --locked
 ```
 
 Clippy is `pedantic`-level workspace-wide (with a curated allow-list in the root
 `Cargo.toml`) and warnings are denied — treat a clippy warning as a build break.
+
+### Maintain the README screenshot and build output
+
+Refresh the README screenshot from the live CLI help:
+
+```sh
+python scripts/docs/render-readme-screenshot.py
+python scripts/docs/render-readme-screenshot.py --check
+```
+
+Clean generated Rust build output from every nested workspace:
+
+```powershell
+.\scripts\clean-targets.ps1 -DryRun
+.\scripts\clean-targets.ps1
+```
+
+```sh
+bash scripts/clean-targets.sh --dry-run
+bash scripts/clean-targets.sh
+```
+
+The screenshot renderer uses `CARGO_TARGET_DIR` under the system temp directory
+by default, so refreshing docs does not recreate a project-local `target/`.
 
 ## 5. CI/CD
 
