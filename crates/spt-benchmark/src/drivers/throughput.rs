@@ -21,95 +21,153 @@ impl BenchmarkDriver for ThroughputDriver {
         ImpactLevel::Synthetic
     }
     async fn run(&self, ctx: &BenchContext) -> BenchResult {
-        let total = (ctx.payload_size as u64).saturating_mul(ctx.iterations);
-        let block = vec![0x5Au8; ctx.payload_size.max(1)];
+        let block_len = ctx.payload_size.max(1) as u64;
+        let target = block_len.checked_mul(ctx.iterations);
+        let started_at = spt_core::timestamp::UtcTimestamp::now().to_rfc3339();
         let start = Instant::now();
+        let deadline = tokio::time::Instant::now() + ctx.max_duration;
         let mut errors = Vec::new();
-        let mut written: u64 = 0;
-        let mut read_back: u64 = 0;
+        let mut written = 0u64;
+        let mut read_back = 0u64;
+        let mut dial_ms = None;
+        let mut transfer = None;
 
-        let conn = (ctx.connector)();
-        match conn.await {
-            Ok(mut stream) => {
-                let (mut reader, mut writer) = tokio::io::split(s_into(&mut stream));
-                let iters = ctx.iterations;
-                let write_fut = async {
-                    for _ in 0..iters {
-                        if let Err(e) = writer.write_all(&block).await {
-                            return Err(format!("write: {e}"));
+        if let Some(total) = target {
+            let conn = tokio::time::timeout_at(deadline, (ctx.connector)()).await;
+            dial_ms = Some(start.elapsed().as_secs_f64() * 1000.0);
+            match conn {
+                Ok(Ok(stream)) => {
+                    let started = Instant::now();
+                    let (mut reader, mut writer) = tokio::io::split(stream);
+                    let write_fut = async {
+                        let mut buf = vec![0; CHUNK];
+                        while written < total {
+                            let len = (total - written).min(CHUNK as u64) as usize;
+                            fill_fixture(written, &mut buf[..len]);
+                            let mut sent = 0;
+                            while sent < len {
+                                let n = writer
+                                    .write(&buf[sent..len])
+                                    .await
+                                    .map_err(|e| format!("write: {e}"))?;
+                                if n == 0 {
+                                    return Err("write: stream made no progress".into());
+                                }
+                                sent += n;
+                                written += n as u64;
+                            }
                         }
-                    }
-                    if let Err(e) = writer.shutdown().await {
-                        return Err(format!("shutdown: {e}"));
-                    }
-                    Ok(iters.saturating_mul(block.len() as u64))
-                };
-                let read_fut = async {
-                    let mut buf = vec![0u8; 64 * 1024];
-                    let mut total: u64 = 0;
-                    loop {
-                        match reader.read(&mut buf).await {
-                            Ok(0) => break,
-                            Ok(k) => total += k as u64,
-                            Err(e) => return Err(format!("read: {e}")),
+                        writer
+                            .shutdown()
+                            .await
+                            .map_err(|e| format!("shutdown: {e}"))
+                    };
+                    let read_fut = async {
+                        let mut buf = vec![0; CHUNK];
+                        let mut expected = vec![0; CHUNK];
+                        let mut matches = true;
+                        loop {
+                            let n = reader
+                                .read(&mut buf)
+                                .await
+                                .map_err(|e| format!("read: {e}"))?;
+                            if n == 0 {
+                                break;
+                            }
+                            if matches && (n as u64) <= total.saturating_sub(read_back) {
+                                fill_fixture(read_back, &mut expected[..n]);
+                                matches = buf[..n] == expected[..n];
+                            } else {
+                                matches = false;
+                            }
+                            read_back = read_back.saturating_add(n as u64);
+                            if read_back > total {
+                                return Err("echo: returned more than the target length".into());
+                            }
                         }
-                    }
-                    Ok(total)
-                };
-                match tokio::join!(write_fut, read_fut) {
-                    (Ok(w_n), Ok(r_n)) => {
-                        written = w_n;
-                        read_back = r_n;
-                    }
-                    (we, re) => {
-                        if let Err(e) = we {
-                            errors.push(e);
+                        if read_back != total {
+                            return Err("echo: ended before the target length".into());
                         }
-                        if let Err(e) = re {
-                            errors.push(e);
+                        if !matches {
+                            return Err("echo: returned data differs from the fixture".into());
+                        }
+                        Ok(())
+                    };
+                    let (w, r) = tokio::join!(
+                        tokio::time::timeout_at(deadline, write_fut),
+                        tokio::time::timeout_at(deadline, read_fut),
+                    );
+                    transfer = Some(started.elapsed());
+                    for (phase, outcome) in [("write", w), ("read", r)] {
+                        match outcome {
+                            Ok(Ok(())) => {}
+                            Ok(Err(err)) => errors.push(err),
+                            Err(_) => errors.push(format!("{phase}: benchmark deadline exceeded")),
                         }
                     }
                 }
+                Ok(Err(e)) => errors.push(format!("connect: {e}")),
+                Err(_) => errors.push("connect: benchmark deadline exceeded".into()),
             }
-            Err(e) => errors.push(format!("connect: {e}")),
+        } else {
+            errors.push("payload size times iterations exceeds the byte counter".into());
         }
 
         let elapsed = start.elapsed();
-        let secs = elapsed.as_secs_f64().max(0.000_001);
-        let bytes = read_back.max(written);
+        let mut extras = std::collections::BTreeMap::from([
+            ("bytes_written".into(), written as f64),
+            ("bytes_read".into(), read_back as f64),
+        ]);
+        if let Some(total) = target {
+            extras.insert("bytes_target".into(), total as f64);
+        }
+        if let Some(ms) = dial_ms {
+            extras.insert("dial_ms".into(), ms);
+        }
+        if let Some(duration) = transfer {
+            extras.insert("transfer_ms".into(), duration.as_secs_f64() * 1000.0);
+        }
+        let goodput = if errors.is_empty() {
+            transfer.map(|d| read_back as f64 / d.as_secs_f64().max(0.000_001))
+        } else {
+            None
+        };
         BenchResult {
             driver: self.name().into(),
             duration_ms: u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX),
-            iterations_completed: written / (block.len() as u64).max(1),
+            iterations_completed: written / block_len,
             iterations_attempted: ctx.iterations,
             payload_size: ctx.payload_size,
             errors,
             metrics: MetricSet {
-                throughput_bps: Some(bytes as f64 / secs),
-                extras: [
-                    ("bytes_written".into(), written as f64),
-                    ("bytes_read".into(), read_back as f64),
-                    ("bytes_target".into(), total as f64),
-                ]
-                .into_iter()
-                .collect(),
+                throughput_bps: goodput,
+                extras,
                 ..Default::default()
             },
             throttles_applied: Vec::new(),
             env: ctx.env.clone(),
-            started_at: spt_core::timestamp::UtcTimestamp::now().to_rfc3339(),
+            started_at,
         }
     }
 }
 
-// We need to split a `BoxedStream`. Pin<Box<dyn AsyncStream + Send + Unpin>>
-// implements AsyncRead+AsyncWrite via deref of Box, but `tokio::io::split`
-// wants `AsyncRead + AsyncWrite + Sized`. We borrow it through this helper
-// function which returns a `&mut` reference that itself implements both.
-fn s_into(
-    s: &mut crate::driver::BoxedStream,
-) -> impl tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + '_ {
-    s
+const CHUNK: usize = 64 * 1024;
+
+/// Generate a reproducible, non-repeating fixture by absolute byte offset.
+/// Avoids compressible repeated blocks and lets arbitrary read boundaries verify
+/// against exactly the same stream without keeping all transmitted bytes.
+fn fill_fixture(mut offset: u64, mut out: &mut [u8]) {
+    while !out.is_empty() {
+        let mut z = (offset / 8 + 1).wrapping_mul(0x9E3779B97F4A7C15);
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
+        let bytes = (z ^ (z >> 31)).to_le_bytes();
+        let skip = (offset % 8) as usize;
+        let n = (8 - skip).min(out.len());
+        out[..n].copy_from_slice(&bytes[skip..skip + n]);
+        offset += n as u64;
+        out = &mut out[n..];
+    }
 }
 
 #[cfg(test)]
@@ -304,5 +362,64 @@ mod tests {
         let r = d.run(&ctx(echo_connector(16 * 1024), 2, 512)).await;
         // duration_ms is always set (u64::MAX is the fallback).
         assert!(r.duration_ms < u64::MAX);
+    }
+    #[tokio::test]
+    async fn truncated_echo_retains_both_partial_counters() {
+        let connector: Connector = Box::new(|| {
+            Box::pin(async {
+                let (client, mut peer) = tokio::io::duplex(16);
+                tokio::spawn(async move {
+                    let mut prefix = [0; 7];
+                    peer.read_exact(&mut prefix).await.unwrap();
+                    peer.write_all(&prefix).await.unwrap();
+                    peer.shutdown().await.unwrap();
+                });
+                Ok(Box::pin(client) as BoxedStream)
+            })
+        });
+        let result = ThroughputDriver.run(&ctx(connector, 3, CHUNK)).await;
+        assert!(result.errors.iter().any(|e| e.starts_with("write:")));
+        assert!(result.errors.iter().any(|e| e.starts_with("echo:")));
+        assert_eq!(result.metrics.extras["bytes_read"], 7.0);
+        assert!(result.metrics.extras["bytes_written"] >= 7.0);
+        assert!(result.metrics.extras["bytes_written"] < (3 * CHUNK) as f64);
+        assert!(result.metrics.throughput_bps.is_none());
+    }
+
+    #[tokio::test]
+    async fn equal_length_corruption_is_not_goodput() {
+        let connector: Connector = Box::new(|| {
+            Box::pin(async {
+                let (client, mut peer) = tokio::io::duplex(64);
+                tokio::spawn(async move {
+                    let mut fixture = Vec::new();
+                    peer.read_to_end(&mut fixture).await.unwrap();
+                    fixture[3] ^= 1;
+                    peer.write_all(&fixture).await.unwrap();
+                    peer.shutdown().await.unwrap();
+                });
+                Ok(Box::pin(client) as BoxedStream)
+            })
+        });
+        let result = ThroughputDriver.run(&ctx(connector, 1, 21)).await;
+        assert_eq!(result.metrics.extras["bytes_written"], 21.0);
+        assert_eq!(result.metrics.extras["bytes_read"], 21.0);
+        assert!(result.metrics.throughput_bps.is_none());
+        assert_eq!(
+            result.errors,
+            ["echo: returned data differs from the fixture"]
+        );
+    }
+
+    #[test]
+    fn fixture_matches_unaligned_chunks_and_varies_across_buffers() {
+        let mut full = vec![0; CHUNK + 13];
+        fill_fixture(0, &mut full);
+        let mut piece = [0; 13];
+        fill_fixture(CHUNK as u64, &mut piece);
+        assert_eq!(full[CHUNK..], piece);
+        assert_ne!(full[..13], piece);
+        fill_fixture(3, &mut piece);
+        assert_eq!(full[3..16], piece);
     }
 }
