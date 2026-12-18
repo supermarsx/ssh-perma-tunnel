@@ -742,3 +742,48 @@ async fn throttled_but_idle_still_closes() {
     // Sanity: it did wait for at least one idle window, not close instantly.
     assert!(start.elapsed() >= Duration::from_secs(1));
 }
+
+#[tokio::test]
+async fn relay_reuses_initialized_read_buffer_without_replaying_bytes() {
+    struct InitializingReader {
+        next: usize,
+    }
+
+    impl AsyncRead for InitializingReader {
+        fn poll_read(
+            mut self: Pin<&mut Self>,
+            _cx: &mut Context<'_>,
+            buf: &mut ReadBuf<'_>,
+        ) -> Poll<io::Result<()>> {
+            const CHUNKS: [&[u8]; 3] = [b"12345678", b"xy", b"END"];
+            assert!(buf.filled().is_empty());
+            if self.next > 0 {
+                assert_eq!(buf.initialized().len(), buf.capacity());
+            }
+            if let Some(chunk) = CHUNKS.get(self.next) {
+                buf.initialize_unfilled()[..chunk.len()].copy_from_slice(chunk);
+                buf.advance(chunk.len());
+                self.next += 1;
+            }
+            Poll::Ready(Ok(()))
+        }
+    }
+
+    let mut source = tokio::io::join(InitializingReader { next: 0 }, tokio::io::sink());
+    let (mut bridge, mut peer) = duplex(64);
+    peer.shutdown().await.unwrap();
+
+    let mut payload = Vec::new();
+    let (stats, received) = tokio::join!(
+        copy_bidirectional_throttled(
+            &mut source,
+            &mut bridge,
+            TokenBucket::unlimited(),
+            TokenBucket::unlimited(),
+        ),
+        peer.read_to_end(&mut payload),
+    );
+    assert_eq!(received.unwrap(), 13);
+    assert_eq!(stats.unwrap(), CopyStats { a_to_b: 13, b_to_a: 0 });
+    assert_eq!(payload, b"12345678xyEND");
+}

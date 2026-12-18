@@ -208,13 +208,12 @@ where
     // `ReadBuf::filled()` (the initialised portion) to `write_all`. We never
     // expose uninitialised memory to safe code or to the writer.
     let mut buf: Box<[MaybeUninit<u8>; BUF_SIZE]> = Box::new([MaybeUninit::uninit(); BUF_SIZE]);
+    let mut read_buf = ReadBuf::uninit(buf.as_mut_slice());
     let mut total: u64 = 0;
     loop {
-        // Wrap the scratch buffer in a fresh `ReadBuf` for every iteration so
-        // `filled()` starts at zero. `ReadBuf::uninit` tracks how much of the
-        // underlying memory the reader has initialised; only that initialised
-        // prefix is exposed via `filled()`.
-        let mut read_buf = ReadBuf::uninit(buf.as_mut_slice());
+        // Reset the filled cursor, but keep the initialized prefix. Readers
+        // requiring initialized memory needn't zero it again on each read.
+        read_buf.clear();
         poll_fn(|cx| Pin::new(&mut *src).poll_read(cx, &mut read_buf)).await?;
         let n = read_buf.filled().len();
         if n == 0 {
