@@ -31,7 +31,13 @@ use tokio::time::Instant;
 /// mutex.
 #[derive(Debug, Clone)]
 pub struct TokenBucket {
-    inner: Arc<TokenBucketInner>,
+    mode: TokenBucketMode,
+}
+
+#[derive(Debug, Clone)]
+enum TokenBucketMode {
+    Unlimited { burst: u64 },
+    Limited(Arc<TokenBucketInner>),
 }
 
 /// Scaling factor: 1 second expressed in nanoseconds. Internal token
@@ -65,9 +71,14 @@ impl TokenBucket {
     #[must_use]
     pub fn new(rate_bps: u64, burst: u64) -> Self {
         let burst = burst.max(rate_bps.max(1));
+        if rate_bps == 0 {
+            return Self {
+                mode: TokenBucketMode::Unlimited { burst },
+            };
+        }
         let capacity_scaled = (burst as u128).saturating_mul(NANOS_PER_SEC);
         Self {
-            inner: Arc::new(TokenBucketInner {
+            mode: TokenBucketMode::Limited(Arc::new(TokenBucketInner {
                 rate_bps,
                 burst,
                 capacity_scaled,
@@ -75,7 +86,7 @@ impl TokenBucket {
                     tokens_scaled: capacity_scaled,
                     last: Instant::now(),
                 }),
-            }),
+            })),
         }
     }
 
@@ -89,19 +100,25 @@ impl TokenBucket {
     /// Whether this bucket actually throttles. `false` when `rate_bps == 0`.
     #[must_use]
     pub fn is_active(&self) -> bool {
-        self.inner.rate_bps > 0
+        matches!(self.mode, TokenBucketMode::Limited(_))
     }
 
     /// Configured rate, in bytes/second.
     #[must_use]
     pub fn rate_bps(&self) -> u64 {
-        self.inner.rate_bps
+        match &self.mode {
+            TokenBucketMode::Unlimited { .. } => 0,
+            TokenBucketMode::Limited(inner) => inner.rate_bps,
+        }
     }
 
     /// Configured burst, in bytes.
     #[must_use]
     pub fn burst(&self) -> u64 {
-        self.inner.burst
+        match &self.mode {
+            TokenBucketMode::Unlimited { burst } => *burst,
+            TokenBucketMode::Limited(inner) => inner.burst,
+        }
     }
 
     /// Try to consume `n` tokens without blocking.
@@ -109,14 +126,14 @@ impl TokenBucket {
     /// Returns the [`Duration`] the caller must wait if there aren't enough,
     /// or `None` if the request was satisfied.
     pub fn try_acquire(&self, n: u64) -> Option<Duration> {
-        if !self.is_active() {
+        let TokenBucketMode::Limited(inner) = &self.mode else {
             return None;
-        }
-        let rate = self.inner.rate_bps as u128;
-        let cap = self.inner.capacity_scaled;
+        };
+        let rate = inner.rate_bps as u128;
+        let cap = inner.capacity_scaled;
         let need_scaled = (n as u128).saturating_mul(NANOS_PER_SEC);
 
-        let mut s = self.inner.state.lock();
+        let mut s = inner.state.lock();
         let now = Instant::now();
         let elapsed_nanos = now.duration_since(s.last).as_nanos();
         s.last = now;
@@ -150,12 +167,15 @@ impl TokenBucket {
     /// Requests larger than `burst` are split into chunks of `burst` to keep
     /// progress; the cumulative wait still reflects the full byte count.
     pub async fn acquire(&self, n: u64) {
-        if !self.is_active() || n == 0 {
+        let TokenBucketMode::Limited(inner) = &self.mode else {
+            return;
+        };
+        if n == 0 {
             return;
         }
         let mut remaining = n;
         while remaining > 0 {
-            let take = remaining.min(self.inner.burst);
+            let take = remaining.min(inner.burst);
             loop {
                 match self.try_acquire(take) {
                     None => break,
@@ -359,6 +379,19 @@ impl RateGate {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn disabled_bucket_preserves_burst_and_clone_behavior() {
+        for burst in [0, 1, 256, u64::MAX] {
+            let b = TokenBucket::new(0, burst).clone();
+            assert!(!b.is_active());
+            assert_eq!(b.rate_bps(), 0);
+            assert_eq!(b.burst(), burst.max(1));
+            assert_eq!(b.try_acquire(u64::MAX), None);
+            b.acquire(u64::MAX).await;
+        }
+    }
+
 
     #[tokio::test(start_paused = true)]
     async fn unlimited_bucket_is_immediate() {
