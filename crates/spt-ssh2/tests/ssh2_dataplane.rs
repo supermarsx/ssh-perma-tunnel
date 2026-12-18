@@ -577,3 +577,63 @@ async fn local_forward_enforces_max_connections_without_disrupting_active() {
     handle.close().await;
     server.shutdown().await;
 }
+
+
+/// Local, authenticated SSH2 timing only. Setup/authentication is reported
+/// separately; the data samples use one already-authenticated local forward.
+#[tokio::test]
+#[ignore = "explicit owned localhost SSH2 timing, not a CI speed assertion"]
+async fn ssh2_owned_loopback_latency_profile() {
+    let setup_start = Instant::now();
+    let (server, mut session) = connect_session().await;
+    println!("embedded_ssh2_start_and_auth_ms={:.3}", setup_start.elapsed().as_secs_f64() * 1_000.0);
+    let echo_port = spawn_loopback_echo().await;
+    let port = free_loopback_port().await;
+    let handle = session.open_local_forward(&echo_local_spec(
+        "profile-local", port, echo_port, None, ForwardRateLimits::default(), None,
+    )).await.expect("open owned loopback forward");
+    for len in [4 * 1024, 256 * 1024] {
+        let mut transfer_times = Vec::new();
+        let mut first_byte_times = Vec::new();
+        for index in 0..28u64 {
+            let input = make_payload(len, index + 41);
+            let mut output = vec![0u8; len];
+            let (mut reader, mut writer) = connect_with_retry(port).await.into_split();
+            let start = Instant::now();
+            let (sent, received) = tokio::time::timeout(
+                Duration::from_secs(8),
+                async {
+                    tokio::join!(
+                        writer.write_all(&input),
+                        async {
+                            reader.read_exact(&mut output[..1]).await?;
+                            let first = start.elapsed();
+                            reader.read_exact(&mut output[1..]).await?;
+                            Ok::<_, std::io::Error>((first, start.elapsed()))
+                        }
+                    )
+                },
+            ).await.expect("owned synthetic echo timed out");
+            sent.expect("write owned synthetic payload");
+            let (first, transfer) = received.expect("read owned synthetic echo");
+            assert_eq!(output, input);
+            if index >= 4 {
+                first_byte_times.push(first);
+                transfer_times.push(transfer);
+            }
+        }
+        first_byte_times.sort_unstable();
+        transfer_times.sort_unstable();
+        let ms = |d: Duration| d.as_secs_f64() * 1_000.0;
+        println!(
+            "ssh2_authenticated_echo_bytes={len} samples={} first_p50_ms={:.3} first_p95_ms={:.3} transfer_p50_ms={:.3} transfer_p95_ms={:.3}",
+            transfer_times.len(),
+            (ms(first_byte_times[11]) + ms(first_byte_times[12])) / 2.0,
+            ms(first_byte_times[22]),
+            (ms(transfer_times[11]) + ms(transfer_times[12])) / 2.0,
+            ms(transfer_times[22]),
+        );
+    }
+    handle.close().await;
+    server.shutdown().await;
+}
