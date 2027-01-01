@@ -16,7 +16,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1 — builder
 # ---------------------------------------------------------------------------
-FROM rust:1.100.1-slim-bookworm AS builder
+FROM rust:1.101.0-slim-bookworm AS builder
 
 # Build deps:
 #   - clang + libclang-dev + libdbus-1-dev + libkrb5-dev: Rust bindings
